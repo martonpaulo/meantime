@@ -41,7 +41,23 @@ check: ## Build + test + validate
 
 .PHONY: icon installer-assets regions web-assets screenshots
 
-icon: ## Regenerate the app icon (Support/AppIcon.icns)
+ICTOOL ?= $(shell xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool
+
+# Support/AppIcon.icon is the icon's source (#38). Until the canonical package-app.sh compiles it
+# with actool, the bundle still takes Support/AppIcon.icns from make-icon.swift.
+icon: ## Render Support/AppIcon.icon's appearances to artifacts/icon; regenerate Support/AppIcon.icns
+	@mkdir -p artifacts/icon
+	@for r in Default Dark ClearLight; do \
+		"$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --output-file "$(CURDIR)/artifacts/icon/$$r.png" \
+			--platform macOS --rendition $$r --width 512 --height 512 --scale 1 >/dev/null; done
+	@"$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --output-file "$(CURDIR)/artifacts/icon/TintedDark.png" \
+		--platform macOS --rendition TintedDark --tint-color 0.25 --tint-strength 0.75 \
+		--width 512 --height 512 --scale 1 >/dev/null
+	@"$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --output-file "$(CURDIR)/artifacts/icon/Default-32.png" \
+		--platform macOS --rendition Default --width 32 --height 32 --scale 1 >/dev/null
+	@"$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --output-file "$(CURDIR)/artifacts/icon/AppIcon-1024.png" \
+		--platform macOS --rendition Default --width 1024 --height 1024 --scale 1 >/dev/null
+	@echo "Wrote artifacts/icon/{Default,Dark,ClearLight,TintedDark,Default-32,AppIcon-1024}.png"
 	@$(SWIFT) scripts/make-icon.swift
 
 installer-assets: icon ## Regenerate the DMG volume icon and background art

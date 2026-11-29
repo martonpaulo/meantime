@@ -52,7 +52,7 @@
    "scripts/render-release-notes.sh"
   ],
   "counts": {
-   "Sources": 4,
+   "Sources": 3,
    "scripts": 1
   }
  },

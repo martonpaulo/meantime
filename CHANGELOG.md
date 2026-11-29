@@ -10,6 +10,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The Format Builder now lives at `https://meantime.martonpaulo.com/format/`, and Open Format Builder opens that address. The old `/format.html` address still works and forwards to it.
 - The update window shows the release notes from Meantime's website, without GitHub's menus, and grows or shrinks to fit them. Every version's notes are also on the website's new Releases page.
+- About shows the credit as "© 2026 Marton Paulo. Licensed under the MIT License.", the same text Finder's Get Info shows.
 
 ### Fixed
 

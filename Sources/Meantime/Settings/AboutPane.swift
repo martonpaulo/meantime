@@ -2,6 +2,10 @@ import SwiftUI
 
 /// Identity, version, and project links.
 struct AboutPane: View {
+    /// The bundle's `NSHumanReadableCopyright`, one or two lines; Info.plist is
+    /// its only source. A `swift run` build has no bundle plist and shows none.
+    var credit: String? = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
+
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     }
@@ -52,9 +56,12 @@ struct AboutPane: View {
                     .font(Token.Font.secondary)
                     .foregroundStyle(Token.Color.secondaryText)
             } footer: {
-                Text("© 2026 Marton Paulo. Open source under the MIT license.")
-                    .font(Token.Font.secondary)
-                    .foregroundStyle(Token.Color.secondaryText)
+                if let credit {
+                    Text(credit)
+                        .font(Token.Font.secondary)
+                        .foregroundStyle(Token.Color.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .formStyle(.grouped)

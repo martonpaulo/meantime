@@ -253,6 +253,24 @@ if grep -rq --exclude=validate.sh '—' CHANGELOG.md CONTEXT.md CONTRIBUTING.md 
     note "project copy and documentation must not contain em dashes"
 fi
 
+# The About credit has one source, NSHumanReadableCopyright, in the owner's
+# form (#37): line 1 `© <year> <holder>. Licensed under <licence>.`, line 2
+# only for a derived project. About reads it from the bundle, never a copy.
+CREDIT=$(/usr/libexec/PlistBuddy -c "Print :NSHumanReadableCopyright" Support/Info.plist)
+CREDIT_LINE1=$(printf '%s\n' "$CREDIT" | head -n 1)
+CREDIT_LINES=$(printf '%s\n' "$CREDIT" | wc -l | tr -d ' ')
+printf '%s\n' "$CREDIT_LINE1" | grep -qE '^© [0-9]{4}([–-][0-9]{4})? .+\. Licensed under .+\.$' \
+    || note "NSHumanReadableCopyright line 1 must be '© <year> <holder>. Licensed under <licence>.'"
+if [ "$CREDIT_LINES" -gt 2 ] || { [ "$CREDIT_LINES" -eq 2 ] \
+    && ! printf '%s\n' "$CREDIT" | tail -n 1 | grep -qE '^Originally based on .+\.$'; }; then
+    note "NSHumanReadableCopyright line 2 is only 'Originally based on <project> by <authors>.'"
+fi
+grep -q 'NSHumanReadableCopyright' Sources/Meantime/Settings/AboutPane.swift \
+    || note "About must read its credit from NSHumanReadableCopyright"
+if grep -q '©' Sources/Meantime/Settings/AboutPane.swift; then
+    note "About must not hardcode the copyright; it reads NSHumanReadableCopyright"
+fi
+
 # Never publish a known-dead updater enclosure.
 if grep -q '<sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>' appcast.xml; then
     note "appcast must not include the permanently unavailable 1.0.0 asset"

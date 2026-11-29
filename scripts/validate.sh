@@ -16,10 +16,20 @@ fi
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Support/Info.plist)
 [ "$BUNDLE_ID" = "com.perso.meantime" ] || note "bundle id must be com.perso.meantime (got $BUNDLE_ID)"
 
-[ -f Support/en.lproj/Localizable.strings ] \
-    || note "packaged app must include a base localization catalog"
-grep -q 'Support/en.lproj' scripts/package-app.sh \
-    || note "package script must copy localization resources"
+# UI text has one source, the String Catalog, which package-app.sh compiles (#27).
+[ -f Support/Localizable.xcstrings ] \
+    || note "Support/Localizable.xcstrings must hold the UI strings"
+if compiled=$(ls Support/*.lproj/Localizable.strings 2>/dev/null); then
+    note "a compiled Localizable table must not be committed: $compiled"
+fi
+grep -q 'xcstringstool compile' scripts/package-app.sh \
+    || note "package script must compile the String Catalog"
+
+# The app icon has one source, the Icon Composer file, which package-app.sh compiles (#38).
+[ -d Support/AppIcon.icon ] || note "Support/AppIcon.icon must hold the app icon"
+for stale in Support/AppIcon.icns scripts/make-icon.swift; do
+    [ ! -e "$stale" ] || note "$stale is retired; Support/AppIcon.icon is the icon's source"
+done
 
 # The domain kit stays pure: no UI or Sparkle imports.
 if grep -rqE "import (SwiftUI|AppKit|Sparkle)" Sources/MeantimeKit; then

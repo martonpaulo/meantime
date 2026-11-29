@@ -121,7 +121,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD: ${{ steps.version.outputs.build }}
-        run: scripts/package-app.sh "$VERSION" "$BUILD"
+        run: scripts/package-app.sh --version "$VERSION" --build-number "$BUILD"
 
       # The team App Store Connect API key is written to a private temporary file
       # for scripts/notarize.sh and removed by the always-run step at the end.

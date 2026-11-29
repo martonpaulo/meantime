@@ -77,8 +77,7 @@ Official releases are built by the **Release** workflow, which needs six reposit
 | `SPARKLE_PRIVATE_KEY` | Actions secret, Release | The Sparkle EdDSA private key that signs the update zip |
 | `DEVELOPER_ID_IDENTITY` | Shell, `make app` and `make dmg` | Optional. The Developer ID Application identity label; unset means an ad-hoc signature |
 | `NOTARY_PROFILE` | Shell, `make notarize` | Optional. The `notarytool` Keychain profile for a local rehearsal; default `skd-notary` |
-| `APP_OUTPUT` | Shell, packaging targets | Optional. Output path for the built `.app`; existing artifacts are never overwritten |
-| `ZIP_OUTPUT` | Shell, packaging targets | Optional. Output path for the release zip |
+| `APP_OUTPUT` | Shell, `make dmg` | Optional. Path of the built `.app` that `scripts/make-dmg.sh` packs; `scripts/package-app.sh` takes `--output` and `--archive` instead |
 | `DMG_OUTPUT` | Shell, packaging targets | Optional. Output path for the installer DMG |
 | `DMG_WORK_DIR` | Shell, packaging targets | Optional. Scratch directory used while building the DMG |
 | `SWIFT` | Shell, development targets | Optional. Path to a different `swift` executable |

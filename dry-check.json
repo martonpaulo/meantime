@@ -25,9 +25,6 @@
    "scripts/make-keys.sh": {
     "path": 1
    },
-   "scripts/package-app.sh": {
-    "path": 2
-   },
    "scripts/test-format-builder.js": {
     "number": 5
    },
@@ -52,8 +49,7 @@
    "scripts/render-release-notes.sh"
   ],
   "counts": {
-   "Sources": 3,
-   "scripts": 1
+   "Sources": 3
   }
  },
  "documents": {

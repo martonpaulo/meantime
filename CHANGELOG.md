@@ -12,6 +12,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The update window shows the release notes from Meantime's website, without GitHub's menus, and grows or shrinks to fit them. Every version's notes are also on the website's new Releases page.
 - The website's home page shows a live menu bar with Meantime's clocks playing Time Travel, with a button to pause it; it starts paused when Reduce Motion is on.
 - About shows the credit as "© 2026 Marton Paulo. Licensed under the MIT License.", the same text Finder's Get Info shows.
+- On macOS 26 the app icon follows the icon style chosen in System Settings › Appearance: Default, Dark, Clear or Tinted.
 
 ### Fixed
 

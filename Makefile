@@ -43,9 +43,9 @@ check: ## Build + test + validate
 
 ICTOOL ?= $(shell xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool
 
-# Support/AppIcon.icon is the icon's source (#38). Until the canonical package-app.sh compiles it
-# with actool, the bundle still takes Support/AppIcon.icns from make-icon.swift.
-icon: ## Render Support/AppIcon.icon's appearances to artifacts/icon; regenerate Support/AppIcon.icns
+# Support/AppIcon.icon is the icon's one source (#38): package-app.sh compiles it with actool, and the
+# installer icon and website sizes are drawn from the AppIcon-1024.png export below.
+icon: ## Render Support/AppIcon.icon's appearances and its 1024 export to artifacts/icon
 	@mkdir -p artifacts/icon
 	@for r in Default Dark ClearLight; do \
 		"$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --output-file "$(CURDIR)/artifacts/icon/$$r.png" \
@@ -58,7 +58,6 @@ icon: ## Render Support/AppIcon.icon's appearances to artifacts/icon; regenerate
 	@"$(ICTOOL)" "$(CURDIR)/Support/AppIcon.icon" --export-image --output-file "$(CURDIR)/artifacts/icon/AppIcon-1024.png" \
 		--platform macOS --rendition Default --width 1024 --height 1024 --scale 1 >/dev/null
 	@echo "Wrote artifacts/icon/{Default,Dark,ClearLight,TintedDark,Default-32,AppIcon-1024}.png"
-	@$(SWIFT) scripts/make-icon.swift
 
 installer-assets: icon ## Regenerate the DMG volume icon and background art
 	@$(SWIFT) scripts/render-installer-icon.swift
@@ -67,7 +66,7 @@ installer-assets: icon ## Regenerate the DMG volume icon and background art
 regions: ## Regenerate the time-zone → region table from the system tz database
 	@bash scripts/make-regions.sh
 
-web-assets: ## Regenerate the website's app-icon sizes
+web-assets: icon ## Regenerate the website's app-icon sizes
 	@$(SWIFT) scripts/render-web-assets.swift
 
 social-card: ## Render site/social-card.jpg from design/social-card/social-card.html (on a Mac)
@@ -83,7 +82,7 @@ screenshots: ## Refresh README/website screenshots from the real app
 
 .PHONY: app dmg notarize sign-update appcast keys
 
-app: ## Build the Release .app (ad-hoc unless DEVELOPER_ID_IDENTITY is set)
+app: ## Build the Release .app (ad-hoc unless LOCAL_SIGNING_IDENTITY or DEVELOPER_ID_IDENTITY is set)
 	@bash scripts/package-app.sh
 
 dmg: app installer-assets ## Build the installer DMG

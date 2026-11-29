@@ -8,8 +8,6 @@
 	<string>Meantime</string>
 	<key>CFBundleExecutable</key>
 	<string>Meantime</string>
-	<key>CFBundleIconFile</key>
-	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.perso.meantime</string>
 	<key>CFBundleInfoDictionaryVersion</key>

@@ -1,10 +1,10 @@
 #!/usr/bin/env swift
 // Generates Meantime's disk-image/volume icon: the app icon set into a subtle
 // drive body so it reads as "the installer", not a second app icon.
-// Usage: swift scripts/render-installer-icon.swift
+// Usage: make installer-assets (make icon writes its source, artifacts/icon/AppIcon-1024.png)
 import AppKit
 
-let sourcePath = "Support/AppIcon.icns"
+let sourcePath = "artifacts/icon/AppIcon-1024.png"
 let iconsetPath = "artifacts/AppInstallerIcon.iconset"
 let outputPath = "Support/AppInstallerIcon.icns"
 let fileManager = FileManager.default

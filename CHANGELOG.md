@@ -10,6 +10,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The Format Builder now lives at `https://meantime.martonpaulo.com/format/`, and Open Format Builder opens that address. The old `/format.html` address still works and forwards to it.
 
+### Fixed
+
+- Open Meantime at login can be switched on in a copy installed from the DMG. On macOS 26 a copy that had never been added to Login Items showed the switch dimmed with a note meant for development builds; it now shows Off and adds Meantime when you switch it on.
+
 ## [1.4.1] - 2026-09-09
 
 ### Changed

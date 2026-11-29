@@ -54,15 +54,19 @@ final class LoginItem {
     private(set) var lastFailure: LoginItemAction?
 
     @ObservationIgnored private let service: Service
+    /// Whether this copy runs from an application bundle. On macOS 26 a bundled app that has never
+    /// registered reads `notFound`, so only an unbundled executable (`swift run`) is unavailable (#32).
+    @ObservationIgnored private let isBundled: Bool
 
-    init(service: Service = .mainApp) {
+    init(service: Service = .mainApp, isBundled: Bool = Bundle.main.bundleURL.pathExtension == "app") {
         self.service = service
-        status = Self.map(service.status())
+        self.isBundled = isBundled
+        status = map(service.status())
     }
 
     /// Reads the system state. Never mutates the registration.
     func refresh() {
-        let current = Self.map(service.status())
+        let current = map(service.status())
         // A read can retire an error only by proving the requested outcome:
         // otherwise the pane would go quiet while still in the failed state.
         if let failure = lastFailure, Self.satisfies(current, failure) { lastFailure = nil }
@@ -84,20 +88,21 @@ final class LoginItem {
         } catch {
             lastFailure = enabled ? .enable : .disable
         }
-        status = Self.map(service.status())
+        status = map(service.status())
     }
 
     func openLoginItemsSettings() {
         service.openSettings()
     }
 
-    private static func map(_ status: SMAppService.Status) -> LoginItemStatus {
+    private func map(_ status: SMAppService.Status) -> LoginItemStatus {
         switch status {
         case .enabled: return .enabled
         case .requiresApproval: return .requiresApproval
         case .notRegistered: return .notRegistered
-        case .notFound: return .unavailable
-        @unknown default: return .unavailable
+        // A bundled app that never registered: Off, and an explicit enable lets `register()` decide.
+        case .notFound: return isBundled ? .notRegistered : .unavailable
+        @unknown default: return isBundled ? .notRegistered : .unavailable
         }
     }
 

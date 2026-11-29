@@ -45,24 +45,36 @@ enum LoginItemDiagnostic {
             passed = passed && condition
         }
 
-        // Every system status renders as itself, and reading never mutates.
-        let expected: [(SMAppService.Status, LoginItemStatus)] = [
-            (.enabled, .enabled), (.notRegistered, .notRegistered),
-            (.requiresApproval, .requiresApproval), (.notFound, .unavailable),
+        // Every system status renders as itself, and reading never mutates. `notFound` is Off in an
+        // application bundle and unavailable only to an unbundled executable (#32).
+        let expected: [(SMAppService.Status, Bool, LoginItemStatus)] = [
+            (.enabled, true, .enabled), (.notRegistered, true, .notRegistered),
+            (.requiresApproval, true, .requiresApproval), (.notFound, true, .notRegistered),
+            (.notFound, false, .unavailable),
         ]
-        for (system, rendered) in expected {
+        for (system, bundled, rendered) in expected {
             let fake = FakeService(status: system)
-            let item = LoginItem(service: fake.service)
-            check(item.status == rendered, "\(system) renders as \(rendered)")
+            let item = LoginItem(service: fake.service, isBundled: bundled)
+            let place = bundled ? "bundled" : "unbundled"
+            check(item.status == rendered, "\(system), \(place), renders as \(rendered)")
             for _ in 0 ..< 5 { item.refresh() }
             check(fake.registerCalls == 0 && fake.unregisterCalls == 0,
-                  "displaying and refreshing \(system) makes no registration call")
+                  "displaying and refreshing \(system), \(place), makes no registration call")
+        }
+
+        // A bundled app that never registered can be enabled: one explicit request, one register (#32).
+        do {
+            let fake = FakeService(status: .notFound)
+            let item = LoginItem(service: fake.service, isBundled: true)
+            item.request(enabled: true)
+            check(fake.registerCalls == 1 && item.status == .enabled,
+                  "enabling from a bundled notFound registers once")
         }
 
         // Pending approval is its own state, not a silent off and not an error.
         do {
             let fake = FakeService(status: .requiresApproval)
-            let item = LoginItem(service: fake.service)
+            let item = LoginItem(service: fake.service, isBundled: true)
             check(item.status == .requiresApproval && item.lastFailure == nil,
                   "pending approval is not reported as a failure")
             item.openLoginItemsSettings()
@@ -73,7 +85,7 @@ enum LoginItemDiagnostic {
         // One user action, at most one mutation.
         do {
             let fake = FakeService(status: .notRegistered)
-            let item = LoginItem(service: fake.service)
+            let item = LoginItem(service: fake.service, isBundled: true)
             item.request(enabled: true)
             check(item.status == .enabled && fake.registerCalls == 1, "enabling registers once")
             item.request(enabled: true)
@@ -88,7 +100,7 @@ enum LoginItemDiagnostic {
         do {
             let fake = FakeService(status: .notRegistered)
             fake.registerResult = .requiresApproval
-            let item = LoginItem(service: fake.service)
+            let item = LoginItem(service: fake.service, isBundled: true)
             item.request(enabled: true)
             check(item.status == .requiresApproval, "a registration awaiting approval renders as pending")
             check(item.lastFailure == nil, "awaiting approval is not an error")
@@ -104,7 +116,7 @@ enum LoginItemDiagnostic {
         do {
             let fake = FakeService(status: .notRegistered)
             fake.registerThrows = true
-            let item = LoginItem(service: fake.service)
+            let item = LoginItem(service: fake.service, isBundled: true)
             item.request(enabled: true)
             check(item.lastFailure == .enable, "a failed enable reports an enable failure")
             item.refresh()
@@ -125,7 +137,7 @@ enum LoginItemDiagnostic {
         // An external change is picked up by a read-only refresh.
         do {
             let fake = FakeService(status: .enabled)
-            let item = LoginItem(service: fake.service)
+            let item = LoginItem(service: fake.service, isBundled: true)
             fake.status = .requiresApproval          // consent revoked in System Settings
             item.refresh()
             check(item.status == .requiresApproval, "revoked consent appears after a refresh")

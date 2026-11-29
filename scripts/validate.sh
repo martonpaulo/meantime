@@ -91,14 +91,14 @@ while IFS= read -r line; do
         *) note "external link without the external-link icon: $(printf '%s' "$line" | cut -c1-80)" ;;
     esac
 done < <(grep -hoE '<a [^>]*href="https?://[^"]+"[^>]*>[^<]*(<svg[^>]*>.*</svg>)?</a>' \
-    site/index.html site/format.html site/404.html 2>/dev/null || true)
+    site/index.html site/format/index.html site/404.html 2>/dev/null || true)
 
 # Website navigation stays identical across the landing page and builder.
 # The header nav carries this site's own destinations and no outward link; the
 # footer carries the outward links and no internal one.
 expected_navigation="Features|Format Builder|Download"
 expected_footer="Source|Issues|Releases"
-for page in site/index.html site/format.html; do
+for page in site/index.html site/format/index.html; do
     navigation=$(sed -n '/<nav aria-label="Page sections">/,/<\/nav>/p' "$page" \
         | sed -E 's/<svg[^>]*>.*<\/svg>//g' \
         | sed -E -n 's/.*>([^<]+)<\/a>.*/\1/p' | paste -sd '|' -)
@@ -116,32 +116,38 @@ done
 # The guided builder exposes every product-supported field and separator. The
 # raw input remains available for the rest of UTS-35.
 for token in yy yyyy M MM MMM MMMM d dd EEE EEEE a h hh H HH m mm s ss z zzzz XXX VV; do
-    if ! grep -q "data-token=\"$token\"" site/format.html; then
+    if ! grep -q "data-token=\"$token\"" site/format/index.html; then
         note "format builder is missing $token"
     fi
 done
-if ! grep -q 'tr35-dates.html#Date_Format_Patterns' site/format.html; then
+if ! grep -q 'tr35-dates.html#Date_Format_Patterns' site/format/index.html; then
     note "format builder must link to the official Unicode pattern documentation"
 fi
 for separator in '/' '-' '.' ' ' ':' ',' '·'; do
-    if ! grep -Fq "data-token=\"$separator\"" site/format.html; then
+    if ! grep -Fq "data-token=\"$separator\"" site/format/index.html; then
         note "format builder is missing separator '$separator'"
     fi
 done
-if ! grep -q 'id="add-literal"' site/format.html; then
+if ! grep -q 'id="add-literal"' site/format/index.html; then
     note "format builder must support literal text"
 fi
 if grep -Eqi 'free[[:space:]-]+tool' site/*.html; then
     note "website must not advertise itself as a free tool"
 fi
-if ! grep -q 'hasUpperHour' site/format.html; then
+if ! grep -q 'hasUpperHour' site/format/index.html; then
     if ! grep -q 'hasUpperHour' site/scripts/format-pattern.js; then
         note "format builder must reject uppercase hours when a day period is present"
     fi
 fi
+# /format.html stays as a redirect page for released apps that still open it (#43).
+if ! grep -q 'rel="canonical" href="https://meantime.martonpaulo.com/format/"' site/format.html \
+    || ! grep -q 'http-equiv="refresh" content="0; url=/format/"' site/format.html \
+    || ! grep -q 'name="robots" content="noindex"' site/format.html; then
+    note "site/format.html must redirect to /format/, name it as canonical and be noindex"
+fi
 node scripts/test-format-builder.js || note "format builder behavior tests failed"
-if grep -q 'const now = new Date' site/format.html \
-    || grep -q 'scheduleRefresh' site/format.html; then
+if grep -q 'const now = new Date' site/format/index.html \
+    || grep -q 'scheduleRefresh' site/format/index.html; then
     note "format builder preview must use a fixed illustrative date without a refresh timer"
 fi
 if ! grep -q ':focus-visible' site/styles/main.css; then

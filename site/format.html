@@ -4,233 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Time format builder · Meantime</title>
-  <meta name="description" content="Build the date and time pattern Meantime shows in your menu bar from presets, grouped fields, separators and literal text, then copy it into the app.">
+  <title>Format Builder moved · Meantime</title>
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f7f9ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0e1a" media="(prefers-color-scheme: dark)">
-  <link rel="canonical" href="https://meantime.martonpaulo.com/format.html">
-  <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Meantime">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Time format builder · Meantime">
-  <meta property="og:description" content="Build the date and time pattern Meantime shows in your menu bar from presets, grouped fields, separators and literal text, then copy it into the app.">
-  <meta property="og:url" content="https://meantime.martonpaulo.com/format.html">
-  <meta property="og:image" content="https://meantime.martonpaulo.com/social-card.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Meantime clock icon and the words Free for Mac, open source, Meantime, World clocks in your menu bar, beside the Meantime panel with two clocks and a month calendar.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Time format builder · Meantime">
-  <meta name="twitter:description" content="Build the date and time pattern Meantime shows in your menu bar from presets, grouped fields, separators and literal text, then copy it into the app.">
-  <meta name="twitter:image" content="https://meantime.martonpaulo.com/social-card.jpg">
-  <meta name="twitter:image:alt" content="Meantime: world clocks in your menu bar">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Meantime Time Format Builder",
-    "url": "https://meantime.martonpaulo.com/format.html",
-    "description": "Build a Unicode (UTS-35) date and time pattern for Meantime from presets, grouped fields, separators, and literal text, with a live preview.",
-    "applicationCategory": "DeveloperApplication",
-    "browserRequirements": "Requires JavaScript",
-    "isPartOf": { "@type": "WebSite", "name": "Meantime", "url": "https://meantime.martonpaulo.com/" },
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-  }
-  </script>
-  <!-- The path above the result on desktop: Meantime › Time format builder. -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Meantime", "item": "https://meantime.martonpaulo.com/"}, {"@type": "ListItem", "position": 2, "name": "Format Builder", "item": "https://meantime.martonpaulo.com/format.html"}]}</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles/main.css">
+  <meta property="og:site_name" content="Meantime">
+  <link rel="canonical" href="https://meantime.martonpaulo.com/format/">
+  <meta http-equiv="refresh" content="0; url=/format/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Meantime", "item": "https://meantime.martonpaulo.com/"}, {"@type": "ListItem", "position": 2, "name": "Format Builder moved", "item": "https://meantime.martonpaulo.com/format.html"}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" aria-label="Primary navigation">
     <div class="site-header-inner">
-      <a class="brand" href="index.html" aria-label="Meantime home">
+      <a class="brand" href="/" aria-label="Meantime home">
         <img src="/assets/app-icon-72.png" width="36" height="36" alt="">
         <span>Meantime</span>
       </a>
       <nav aria-label="Page sections">
-        <a href="index.html#features">Features</a>
-        <a href="format.html" aria-current="page">Format Builder</a>
-        <a href="index.html#download">Download</a>
+        <a href="/#features">Features</a>
+        <a href="/format/">Format Builder</a>
+        <a href="/#download">Download</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="section builder-page" aria-labelledby="title">
-      <div class="builder">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
         <nav aria-label="Breadcrumb" class="breadcrumb">
           <ol>
             <li><a href="/">Meantime</a></li>
-            <li aria-current="page">Format Builder</li>
+            <li aria-current="page">Format Builder moved</li>
           </ol>
         </nav>
-        <h1 id="title">Time Format Builder</h1>
-        <p class="builder-intro">
-          Start with a common format, refine it with the grouped controls, then
-          copy the pattern into <strong>Meantime → Settings → Format → Custom</strong>.
-        </p>
-
-        <div class="builder-panel">
-          <div class="preview-card" aria-live="polite">
-            <div class="preview-time" id="preview">05:04</div>
-            <p class="preview-caption">Example date and time: August 8, 2026 at 5:04:09 AM</p>
-          </div>
-
-          <div class="preset-row">
-            <label for="preset">Start with</label>
-            <select id="preset">
-              <option value="HH:mm" selected>24-hour: 09:47</option>
-              <option value="HH:mm:ss">24-hour with seconds: 09:47:30</option>
-              <option value="h:mm a">12-hour: 9:47 AM</option>
-              <option value="h:mm:ss a">12-hour with seconds: 9:47:30 AM</option>
-              <option value="EEE d MMM · HH:mm">Date and time</option>
-              <option value="EEEE, MMMM d, yyyy · h:mm a">Full date and time</option>
-              <option value="custom">Custom</option>
-            </select>
-          </div>
+        <h1 id="hero-title">The Format Builder has moved.</h1>
+        <p class="hero-summary">It now lives at its own folder address. This page sends you there.</p>
+        <div class="actions">
+          <a class="button primary" href="/format/">Open the Format Builder</a>
         </div>
-
-        <div class="builder-sticky">
-          <div class="panel-foot">
-            <div class="pattern-row">
-              <input id="pattern" type="text" spellcheck="false" autocomplete="off"
-                     aria-label="Unicode date and time pattern"
-                     aria-describedby="builder-status" value="HH:mm">
-              <button class="builder-button" id="clear" type="button">Clear</button>
-              <button class="builder-button primary" id="copy" type="button">Copy</button>
-            </div>
-            <p class="builder-status" id="builder-status" role="status"></p>
-          </div>
-        </div>
-
-        <div class="builder-groups" aria-label="Pattern fields and separators">
-          <fieldset>
-            <legend>Year</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="yy"><code>yy</code><small data-sample="yy"></small></button>
-              <button type="button" data-token="yyyy"><code>yyyy</code><small data-sample="yyyy"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Month</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="M"><code>M</code><small data-sample="M"></small></button>
-              <button type="button" data-token="MM"><code>MM</code><small data-sample="MM"></small></button>
-              <button type="button" data-token="MMM"><code>MMM</code><small data-sample="MMM"></small></button>
-              <button type="button" data-token="MMMM"><code>MMMM</code><small data-sample="MMMM"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Day</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="d"><code>d</code><small data-sample="d"></small></button>
-              <button type="button" data-token="dd"><code>dd</code><small data-sample="dd"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Weekday</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="EEE"><code>EEE</code><small data-sample="EEE"></small></button>
-              <button type="button" data-token="EEEE"><code>EEEE</code><small data-sample="EEEE"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Hour</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="h"><code>h</code><small data-sample="h"></small></button>
-              <button type="button" data-token="hh"><code>hh</code><small data-sample="hh"></small></button>
-              <button type="button" data-token="H"><code>H</code><small data-sample="H"></small></button>
-              <button type="button" data-token="HH"><code>HH</code><small data-sample="HH"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Day Period</legend>
-            <div class="token-buttons">
-              <button type="button" id="day-period" data-token="a"><code>a</code><small data-sample="a"></small></button>
-            </div>
-            <p class="hint">Available only with lowercase <code>h</code> or <code>hh</code>.</p>
-          </fieldset>
-
-          <fieldset>
-            <legend>Minute</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="m"><code>m</code><small data-sample="m"></small></button>
-              <button type="button" data-token="mm"><code>mm</code><small data-sample="mm"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Second</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="s"><code>s</code><small data-sample="s"></small></button>
-              <button type="button" data-token="ss"><code>ss</code><small data-sample="ss"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Time Zone</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="z"><code>z</code><small data-sample="z"></small></button>
-              <button type="button" data-token="zzzz"><code>zzzz</code><small data-sample="zzzz"></small></button>
-              <button type="button" data-token="XXX"><code>XXX</code><small data-sample="XXX"></small></button>
-              <button type="button" data-token="VV"><code>VV</code><small data-sample="VV"></small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Date Separators</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="/" data-separator><code>/</code><small>slash</small></button>
-              <button type="button" data-token="-" data-separator><code>-</code><small>hyphen</small></button>
-              <button type="button" data-token="." data-separator><code>.</code><small>period</small></button>
-              <button type="button" data-token=" " data-separator><code>space</code></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Time Separator</legend>
-            <div class="token-buttons">
-              <button type="button" data-token=":" data-separator><code>:</code><small>colon</small></button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Section Separators</legend>
-            <div class="token-buttons">
-              <button type="button" data-token="," data-separator><code>,</code><small>comma</small></button>
-              <button type="button" data-token="·" data-separator><code>·</code><small>middle dot</small></button>
-              <button type="button" data-token=" " data-separator><code>space</code></button>
-            </div>
-          </fieldset>
-        </div>
-
-        <fieldset class="literal-fieldset">
-          <legend>Literal Text</legend>
-          <div class="literal-row">
-            <div>
-              <label for="literal">Text to display exactly</label>
-              <input id="literal" type="text" placeholder="Meeting at" autocomplete="off">
-            </div>
-            <button class="builder-button" id="add-literal" type="button">Add Literal</button>
-          </div>
-          <p class="hint">The builder adds the UTS-35 quotes and safely escapes apostrophes.</p>
-        </fieldset>
-
-        <p class="hint builder-help">
-          Need fields beyond this guided set? Read the
-          <a href="https://unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns" target="_blank" rel="noopener">official Unicode UTS-35 date format pattern documentation<svg class="external-icon" viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true" focusable="false"><path d="M3.6 8.4 8.4 3.6M4.8 3.6h3.6v3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>.
-          The Custom field in Meantime accepts the full pattern syntax.
-        </p>
       </div>
     </section>
   </main>
@@ -245,130 +60,5 @@
       </nav>
     </div>
   </footer>
-
-  <script src="/scripts/format-pattern.js"></script>
-  <script src="/scripts/format-preview.js"></script>
-  <script>
-    "use strict";
-
-    const { unquotedFields, validation: validatePattern } = MeantimeFormatPattern;
-    const { EXAMPLE_DATE, parsePattern } = MeantimeFormatPreview;
-
-    const patternInput = document.getElementById("pattern");
-    const preset = document.getElementById("preset");
-    const preview = document.getElementById("preview");
-    const copyButton = document.getElementById("copy");
-    const status = document.getElementById("builder-status");
-    const dayPeriodButton = document.getElementById("day-period");
-    function validation() {
-      return validatePattern(patternInput.value);
-    }
-
-    // The outcome of the last copy attempt, shown only while it still describes
-    // the pattern in the field. A validation error always outranks it.
-    let copyFeedback = null;
-
-    function refresh() {
-      preview.textContent = parsePattern(patternInput.value, EXAMPLE_DATE) || "Add a field to begin";
-      document.querySelectorAll("[data-sample]").forEach(element => {
-        element.textContent = parsePattern(element.dataset.sample, EXAMPLE_DATE);
-      });
-
-      const parsed = unquotedFields(patternInput.value);
-      dayPeriodButton.disabled = !parsed.fields.has("h") || parsed.fields.has("H");
-      const result = validation();
-      const showing = result.valid ? copyFeedback : { message: result.message, error: true };
-      status.textContent = showing ? showing.message : "";
-      status.classList.toggle("error", Boolean(showing && showing.error));
-      // The one validator owns validity: the field's invalid state and the
-      // description the screen reader reads both come from its result.
-      patternInput.setAttribute("aria-invalid", result.valid ? "false" : "true");
-      copyButton.disabled = !result.valid;
-    }
-
-    function patternChanged() {
-      // A new pattern makes any earlier copy outcome obsolete.
-      copyFeedback = null;
-      refresh();
-    }
-
-    preset.addEventListener("change", () => {
-      if (preset.value !== "custom") patternInput.value = preset.value;
-      patternChanged();
-    });
-
-    patternInput.addEventListener("input", () => {
-      preset.value = "custom";
-      patternChanged();
-    });
-
-    document.querySelectorAll("[data-token]").forEach(button => {
-      button.addEventListener("click", () => {
-        patternInput.value += button.dataset.token;
-        preset.value = "custom";
-        patternChanged();
-        patternInput.focus();
-      });
-    });
-
-    document.getElementById("clear").addEventListener("click", () => {
-      patternInput.value = "";
-      preset.value = "custom";
-      patternChanged();
-      patternInput.focus();
-    });
-
-    const literalInput = document.getElementById("literal");
-    function addLiteral() {
-      if (!literalInput.value) return;
-      const quoted = `'${literalInput.value.replaceAll("'", "''")}'`;
-      patternInput.value += quoted;
-      literalInput.value = "";
-      preset.value = "custom";
-      patternChanged();
-      patternInput.focus();
-    }
-    document.getElementById("add-literal").addEventListener("click", addLiteral);
-    literalInput.addEventListener("keydown", event => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        addLiteral();
-      }
-    });
-
-    copyButton.addEventListener("click", async () => {
-      if (!validation().valid) return;
-      const requested = patternInput.value;
-      let copied = false;
-      try {
-        // Absent over plain HTTP and in older browsers; denied by permission too.
-        if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-        await navigator.clipboard.writeText(requested);
-        copied = true;
-      } catch {
-        copied = false;
-      }
-      // The pattern may have changed while the write was in flight; a stale
-      // result must never describe what is in the field now.
-      if (patternInput.value !== requested) return;
-
-      if (copied) {
-        copyFeedback = { message: "Copied the pattern to the clipboard.", error: false };
-        copyButton.textContent = "Copied!";
-        window.setTimeout(() => { copyButton.textContent = "Copy"; }, 1400);
-      } else {
-        copyFeedback = {
-          message: "Couldn\u2019t copy the pattern. Select the pattern and copy it manually.",
-          error: true,
-        };
-        // Hand the pattern over ready to copy by keyboard.
-        patternInput.focus();
-        patternInput.select();
-      }
-      refresh();
-    });
-
-    patternChanged();
-  </script>
 </body>
 </html>

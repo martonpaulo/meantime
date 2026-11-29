@@ -235,7 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openFormatGuideFromMenu() {
-        open("https://meantime.martonpaulo.com/format.html")
+        open("https://meantime.martonpaulo.com/format/")
     }
 
     @objc private func openIssueReporterFromMenu() {

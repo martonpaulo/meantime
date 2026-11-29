@@ -87,11 +87,13 @@ while IFS= read -r line; do
         *) note "external link without rel=\"noopener\": $(printf '%s' "$line" | cut -c1-80)" ;;
     esac
     case "$line" in
-        *'class="external-icon"'*) ;;
-        *) note "external link without the external-link icon: $(printf '%s' "$line" | cut -c1-80)" ;;
+        *'<svg'*) note "external link with an inline arrow; the stylesheet draws it (#35): $(printf '%s' "$line" | cut -c1-80)" ;;
     esac
 done < <(grep -hoE '<a [^>]*href="https?://[^"]+"[^>]*>[^<]*(<svg[^>]*>.*</svg>)?</a>' \
     site/index.html site/format/index.html site/404.html 2>/dev/null || true)
+# The one external-link arrow, drawn in CSS for every outward link (#35).
+grep -qF 'a[href^="http"]::after' site/styles/main.css \
+    || note "site/styles/main.css lacks the external-link arrow rule a[href^=\"http\"]::after"
 
 # Website navigation stays identical across the landing page and builder.
 # The header nav carries this site's own destinations and no outward link; the

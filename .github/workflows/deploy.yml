@@ -32,6 +32,9 @@ jobs:
       # The deploy publishes a staged copy, so nothing it writes is ever committed.
       - name: Stage the site
         run: cp -R site "$RUNNER_TEMP/site"
+      # Every CHANGELOG.md entry as a page, and the page Sparkle's update window shows (#33).
+      - name: Render the release notes
+        run: bash scripts/render-release-notes.sh --site "$RUNNER_TEMP/site"
       - name: Record the deployed commit
         run: git rev-parse HEAD > "$RUNNER_TEMP/site/build.txt"
       # Last step on the staged copy: every local asset address gets ?v=<md5>, so a browser never

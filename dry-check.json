@@ -12,16 +12,15 @@
    "scripts/lib/**",
    "scripts/validate-site.sh",
    "scripts/version-site-assets.sh",
-   "scripts/release-notes.sh"
+   "scripts/release-notes.sh",
+   "scripts/make-appcast.sh",
+   "scripts/render-release-notes.sh"
   ],
   "counts": {
    "scripts/capture-screenshots.sh": {
     "duration": 2,
     "number": 1,
     "url": 1
-   },
-   "scripts/make-appcast.sh": {
-    "url": 2
    },
    "scripts/make-keys.sh": {
     "path": 1
@@ -33,7 +32,8 @@
     "number": 5
    },
    "scripts/validate.sh": {
-    "port": 3
+    "port": 3,
+    "url": 1
    },
    "site/scripts/format-preview.js": {
     "number": 4
@@ -47,7 +47,9 @@
    "scripts/lib/**",
    "scripts/validate-site.sh",
    "scripts/version-site-assets.sh",
-   "scripts/release-notes.sh"
+   "scripts/release-notes.sh",
+   "scripts/make-appcast.sh",
+   "scripts/render-release-notes.sh"
   ],
   "counts": {
    "Sources": 4,

@@ -63,7 +63,26 @@ bash scripts/release-notes.sh --check >/dev/null || note "CHANGELOG.md must pass
 
 # Every page: canonical URL, og:url, sitemap, header and footer parity, external-link targets,
 # breadcrumbs and screenshot twins, owned by the canonical site validator.
-bash scripts/validate-site.sh >/dev/null || note "site/ must pass scripts/validate-site.sh"
+bash scripts/validate-site.sh --generated release-notes/ >/dev/null \
+    || note "site/ must pass scripts/validate-site.sh"
+
+# The release-notes pages exist only in the deploy's staged copy (#33): render them into a
+# throwaway copy, and the newest version must have the update page Sparkle's window shows.
+notes_stage=$(mktemp -d)
+cp -R site "$notes_stage/site"
+if bash scripts/render-release-notes.sh --site "$notes_stage/site" 2>/dev/null; then
+    newest=$(sed -n -E 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -1)
+    [ -f "$notes_stage/site/release-notes/$newest/update/index.html" ] \
+        || note "scripts/render-release-notes.sh wrote no release-notes/$newest/update/index.html"
+    bash scripts/validate-site.sh --site "$notes_stage/site" >/dev/null 2>&1 \
+        || note "the staged site with its release notes must pass scripts/validate-site.sh"
+else
+    note "scripts/render-release-notes.sh failed on CHANGELOG.md"
+fi
+rm -r "$notes_stage"
+# Sparkle's update window shows the site's own notes page, never GitHub's release page (#33).
+grep -q 'releaseNotesLink>https://github.com/' appcast.xml \
+    && note "appcast.xml: a sparkle:releaseNotesLink still points at GitHub; use the site's /release-notes/X.Y.Z/update/"
 
 # Every local asset address can be versioned at deploy time: root-relative, no committed ?v=.
 bash scripts/version-site-assets.sh --check \
@@ -94,11 +113,20 @@ done < <(grep -hoE '<a [^>]*href="https?://[^"]+"[^>]*>[^<]*(<svg[^>]*>.*</svg>)
 # The one external-link arrow, drawn in CSS for every outward link (#35).
 grep -qF 'a[href^="http"]::after' site/styles/main.css \
     || note "site/styles/main.css lacks the external-link arrow rule a[href^=\"http\"]::after"
+# Forced colours repaint the arrow's currentColor background as Canvas, and `none` paints it in
+# the author's colour; only preserve-parent-color keeps the link's forced colour (#35).
+python3 - site/styles/main.css <<'PY' \
+    || note "site/styles/main.css: the external-link arrow lacks forced-color-adjust: preserve-parent-color"
+import re, sys
+text = re.sub(r"/\*.*?\*/", "", open(sys.argv[1]).read(), flags=re.S)
+block = re.search(r'a\[href\^="http"\]::after\s*\{([^}]*)\}', text)
+sys.exit(0 if block and re.search(r"forced-color-adjust\s*:\s*preserve-parent-color", block.group(1)) else 1)
+PY
 
 # Website navigation stays identical across the landing page and builder.
 # The header nav carries this site's own destinations and no outward link; the
 # footer carries the outward links and no internal one.
-expected_navigation="Features|Format Builder|Download"
+expected_navigation="Features|Format Builder|Releases|Download"
 expected_footer="Source|Issues|Releases"
 for page in site/index.html site/format/index.html; do
     navigation=$(sed -n '/<nav aria-label="Page sections">/,/<\/nav>/p' "$page" \

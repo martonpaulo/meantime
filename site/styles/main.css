@@ -126,8 +126,12 @@ a[href^="http"]::after {
   min-height: 1em;       /* gives it a height inside a flex button; inline text ignores it */
   background: currentColor;
   opacity: 0.8;
-  /* forced colours would repaint the background as Canvas, hiding the arrow */
-  forced-color-adjust: none;
+  /* Forced colours would repaint the background as Canvas, hiding the arrow, and
+     `none` paints it in the author's colour, white on the light Canvas for the
+     download button; keeping the parent's forced colour paints it in the link's
+     own system colour (#35). */
+  forced-color-adjust: none;  /* a browser without preserve-parent-color keeps this */
+  forced-color-adjust: preserve-parent-color;
   -webkit-mask: var(--external-arrow) right center / 0.7em no-repeat;
   mask: var(--external-arrow) right center / 0.7em no-repeat;
 }
@@ -225,6 +229,9 @@ h1 {
   .button.primary:hover { background: var(--button-primary-bg-hover); box-shadow: var(--button-glow-hover); }
 }
 .button.secondary { background: var(--surface-strong); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+/* Forced colours drop a button's fill, so a filled button would read as a plain
+   link; an outline drawn only there keeps its edge, with no change to layout. */
+@media (forced-colors: active) { .button { outline: 1px solid; outline-offset: -1px; } }
 .compatibility { margin: 18px 0 0; color: var(--secondary); font-size: var(--text-sm); }
 
 .section { padding: 120px 0; border-top: 1px solid var(--line); }
@@ -466,3 +473,48 @@ figcaption { padding: 16px 4px 2px; color: var(--secondary); font-size: var(--te
   .pattern-row input { grid-column: 1 / -1; }
 }
 
+
+/* --- Release notes -----------------------------------------------------------
+   Pages written at deploy time by scripts/render-release-notes.sh into a staged
+   copy of the site (#33). The web pages are ordinary inner pages; the update page
+   (.is-update) is what Sparkle's update window shows: only the version section,
+   at the window's width, with no page padding for the window to scroll past. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.page-hero { padding: 72px 0 56px; }
+.page-hero h1 { margin: 0; font-size: var(--text-2xl); }
+.page-hero .hero-summary { max-width: none; margin: 18px 0 0; }
+.page-hero .hero-summary a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.18em; }
+.notes-page .section { padding: 64px 0; }
+.notes-page .section h2 { font-size: var(--text-xl); }
+.notes-page .section h2 a { color: inherit; text-decoration: none; }
+/* On the web pages each change type is a heading and a plain list. */
+.notes-page .section > .notes-type {
+  margin: 28px 0 0;
+  font-size: var(--text-lg); font-weight: var(--weight-strong); letter-spacing: var(--tracking-display);
+}
+.notes-page .section > .notes-type + .notes-list { margin: 8px 0 0; }
+/* No 80-character cap: the items are short and uneven. */
+.notes-list { padding-left: 1.2em; color: var(--secondary); }
+.notes-list li + li { margin-top: 8px; }
+.notes-list strong, .notes-quote strong { color: var(--text); }
+.notes-list code, .notes-quote code, .notes-list kbd, .notes-quote kbd {
+  padding: 0.1em 0.45em; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-strong); color: var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+/* A "> " quote in the changelog, such as a notice above the changes. */
+.notes-page .section > .notes-quote {
+  margin: 16px 0 0; padding-left: 16px;
+  border-left: 3px solid var(--line); color: var(--secondary);
+}
+/* The page is exactly as tall as its notes, so a fitted window has nothing to scroll. */
+body.is-update { min-height: 0; }
+.is-update main { width: auto; padding: 20px; }
+.is-update .section { padding: 0; border-top: 0; }
+.is-update .section h2 { font-size: var(--text-xl); }
+/* full lines: WebKit's pretty wrapping shortened them, and every line is window height */
+.is-update .notes-list li { text-wrap: wrap; }

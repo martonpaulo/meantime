@@ -8,6 +8,8 @@
     <item>
       <title>1.4.1</title>
       <pubDate>Wed, 09 Sep 2026 18:00:12 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.4.1/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10401</sparkle:version>
       <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
@@ -16,6 +18,8 @@
     <item>
       <title>1.4.0</title>
       <pubDate>Wed, 09 Sep 2026 06:36:58 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.4.0/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10400</sparkle:version>
       <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
@@ -24,6 +28,8 @@
     <item>
       <title>1.3.0</title>
       <pubDate>Mon, 27 Jul 2026 09:26:14 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.3.0/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10300</sparkle:version>
       <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
@@ -32,6 +38,8 @@
     <item>
       <title>1.2.3</title>
       <pubDate>Fri, 24 Jul 2026 16:35:48 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.2.3/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10203</sparkle:version>
       <sparkle:shortVersionString>1.2.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
@@ -40,6 +48,8 @@
     <item>
       <title>1.2.2</title>
       <pubDate>Fri, 24 Jul 2026 15:30:40 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.2.2/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10202</sparkle:version>
       <sparkle:shortVersionString>1.2.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
@@ -48,6 +58,8 @@
     <item>
       <title>1.2.0</title>
       <pubDate>Thu, 23 Jul 2026 15:51:37 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.2.0/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10200</sparkle:version>
       <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
@@ -56,6 +68,8 @@
     <item>
       <title>1.1.0</title>
       <pubDate>Thu, 23 Jul 2026 00:20:33 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.1.0/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
       <sparkle:version>10100</sparkle:version>
       <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>

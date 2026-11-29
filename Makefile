@@ -82,7 +82,11 @@ sign-update: ## Print the appcast signature for a release zip: args: ZIP
 # SIG is single-quoted below: it carries the double-quoted attributes that
 # sign_update prints, which the recipe's own shell would otherwise strip.
 appcast: ## Update appcast.xml: args: VERSION BUILD ZIP "SIG"
-	@bash scripts/make-appcast.sh $(VERSION) $(BUILD) $(ZIP) '$(SIG)'
+	@host=$$(tr -d '[:space:]' < site/CNAME); \
+	bash scripts/make-appcast.sh --version "$(VERSION)" --build-number "$(BUILD)" \
+		--archive "$(ZIP)" --signature '$(SIG)' \
+		--release-notes-url "https://$$host/release-notes/{version}/update/" \
+		--full-release-notes-url "https://$$host/release-notes/"
 
 keys: ## Generate the Sparkle signing key (Keychain) and set the public key
 	@bash scripts/make-keys.sh

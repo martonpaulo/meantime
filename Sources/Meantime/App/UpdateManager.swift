@@ -7,17 +7,18 @@ import Sparkle
 /// runs stay inert. Observable so the Updates section can render live state.
 @MainActor
 @Observable
-final class UpdateManager {
-    @ObservationIgnored private let controller: SPUStandardUpdaterController?
+// Sparkle calls its user-driver delegate on the main thread (Sparkle 2 documentation).
+final class UpdateManager: NSObject, @preconcurrency SPUStandardUserDriverDelegate {
+    @ObservationIgnored private var controller: SPUStandardUpdaterController?
+    @ObservationIgnored private let alertSizer = UpdateAlertSizer()
 
-    init() {
+    override init() {
+        super.init()
         let feed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String
         let key = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String
         if let feed, !feed.isEmpty, let key, !key.isEmpty {
             controller = SPUStandardUpdaterController(
-                startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-        } else {
-            controller = nil
+                startingUpdater: true, updaterDelegate: nil, userDriverDelegate: self)
         }
     }
 
@@ -35,5 +36,15 @@ final class UpdateManager {
 
     func checkForUpdates() {
         controller?.checkForUpdates(nil)
+    }
+
+    // MARK: - SPUStandardUserDriverDelegate
+
+    /// The update window then fits the site's release notes (UpdateAlertSizer, #33).
+    func standardUserDriverWillHandleShowingUpdate(
+        _ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState
+    ) {
+        guard handleShowingUpdate else { return }
+        alertSizer.fitWhenShown()
     }
 }

@@ -14,6 +14,7 @@ jobs:
     runs-on: macos-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -229,8 +230,12 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout main
-          scripts/make-appcast.sh "$VERSION" "$BUILD" \
-            "artifacts/Meantime-$VERSION.zip" "$SPARKLE_SIG_ATTRS"
+          # Sparkle's update window shows the site's own notes page (#33).
+          host=$(tr -d '[:space:]' < site/CNAME)
+          scripts/make-appcast.sh --version "$VERSION" --build-number "$BUILD" \
+            --archive "artifacts/Meantime-$VERSION.zip" --signature "$SPARKLE_SIG_ATTRS" \
+            --release-notes-url "https://$host/release-notes/{version}/update/" \
+            --full-release-notes-url "https://$host/release-notes/"
           if ! git diff --quiet appcast.xml; then
             git add appcast.xml
             git commit -m "chore(release): appcast entry for $VERSION"
@@ -238,6 +243,13 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
+
+      # The new version's notes page exists only once the site is deployed again; the push
+      # above comes from GITHUB_TOKEN, which starts no workflow, so ask for the deploy (#33).
+      - name: Deploy the site with the new release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main -R "$GITHUB_REPOSITORY"
 
       - name: Remove notary API key
         if: always()

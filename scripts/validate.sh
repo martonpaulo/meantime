@@ -177,6 +177,19 @@ if [ -z "$format_canonical" ] || ! grep -qF "$format_canonical" site/format.html
     note "site/format.html must redirect to /format/, name it as canonical and be noindex"
 fi
 node scripts/test-format-builder.js || note "format builder behavior tests failed"
+node scripts/test-demo.js || note "home page demo tests failed"
+
+# The stylesheet's token scale (#35): stacking order from --z-* tokens only, and
+# width queries only at the four breakpoints.
+if grep -nE 'z-index:[[:space:]]*-?[0-9]' site/styles/main.css; then
+    note "site/styles/main.css: a z-index takes a --z-* token, never a number"
+fi
+if stray=$(grep -oE 'max-width:[[:space:]]*[0-9]+px\)' site/styles/main.css \
+    | grep -vE 'max-width:[[:space:]]*(1024|820|640|520)px\)'); then
+    note "site/styles/main.css: width queries use only 1024, 820, 640 or 520px: $stray"
+fi
+grep -q 'demo-toggle" type="button"' site/scripts/demo.js && grep -q 'src="/scripts/demo.js" defer' site/index.html \
+    || note "the home page hero must load the live demo with its Pause/Play button"
 if grep -q 'const now = new Date' site/format/index.html \
     || grep -q 'scheduleRefresh' site/format/index.html; then
     note "format builder preview must use a fixed illustrative date without a refresh timer"

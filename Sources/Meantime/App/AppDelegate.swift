@@ -39,14 +39,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             do {
                 try ScreenshotCapture.captureAll(to: outputURL)
             } catch {
-                fputs("screenshot capture failed: \(error)\n", stderr)
+                Log.capture.error("screenshot capture failed: \(String(describing: error), privacy: .public)")
             }
             NSApp.terminate(nil)
             return
         }
         if CommandLine.arguments.contains("--diagnose-schedule-analysis") {
             let passed = ScheduleAnalysisDiagnostic.run()
-            print(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
             NSApp.terminate(nil)
             return
         }
@@ -58,25 +58,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if CommandLine.arguments.contains("--diagnose-quit-drafts") {
             let passed = QuitDraftsDiagnostic.run()
-            print(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
             NSApp.terminate(nil)
             return
         }
         if CommandLine.arguments.contains("--diagnose-login-item") {
             let passed = LoginItemDiagnostic.run()
-            print(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
             NSApp.terminate(nil)
             return
         }
         if CommandLine.arguments.contains("--diagnose-update-plan") {
             let passed = UpdatePlanDiagnostic.run()
-            print(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
             NSApp.terminate(nil)
             return
         }
         if CommandLine.arguments.contains("--diagnose-panel-format") {
             let passed = PanelFormatDiagnostic.run()
-            print(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
             NSApp.terminate(nil)
             return
         }

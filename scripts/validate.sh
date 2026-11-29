@@ -41,6 +41,12 @@ grep -q '.treatAllWarnings(as: .error)' Package.swift \
 [ "$(grep -c 'defaultIsolation(MainActor.self)' Package.swift)" -eq 1 ] \
     || note "only the Meantime app target sets defaultIsolation(MainActor.self)"
 
+# No print in Sources (#27): diagnostics go to os.Logger (Log), and the command-line modes write
+# their product lines through CommandLineOutput.
+if grep -rnE '(^|[^A-Za-z_.])print\(' Sources; then
+    note "Sources must not call print; use Log or CommandLineOutput"
+fi
+
 # The app icon has one source, the Icon Composer file, which package-app.sh compiles (#38).
 [ -d Support/AppIcon.icon ] || note "Support/AppIcon.icon must hold the app icon"
 for stale in Support/AppIcon.icns scripts/make-icon.swift; do

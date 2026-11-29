@@ -17,11 +17,11 @@ enum PanelFormatDiagnostic {
 
         var passed = true
         func check(_ condition: Bool, _ label: String) {
-            print("\(condition ? "  pass" : "  FAIL")  \(label)")
+            CommandLineOutput.line("\(condition ? "  pass" : "  FAIL")  \(label)")
             passed = passed && condition
         }
 
-        print("  info  system short time at 09:47:30 UTC, en_GB: \(systemTime)")
+        CommandLineOutput.line("  info  system short time at 09:47:30 UTC, en_GB: \(systemTime)")
 
         for pattern in ["mm", "ss", "HH:ss", "HH", "EEE"] {
             let format = TimeFormat.custom(pattern)

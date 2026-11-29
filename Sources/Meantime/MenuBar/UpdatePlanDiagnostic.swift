@@ -15,7 +15,7 @@ enum UpdatePlanDiagnostic {
 
         var passed = true
         func check(_ condition: Bool, _ label: String) {
-            print("\(condition ? "  pass" : "  FAIL")  \(label)")
+            CommandLineOutput.line("\(condition ? "  pass" : "  FAIL")  \(label)")
             passed = passed && condition
         }
 
@@ -60,7 +60,7 @@ enum UpdatePlanDiagnostic {
                                                       formatter: formatter)
         }
         let each = Double(DispatchTime.now().uptimeNanoseconds - started) / Double(repetitions) / 1_000_000
-        print(String(format: "  info  finding a day-period change took %.4f ms per call", each))
+        CommandLineOutput.line(String(format: "  info  finding a day-period change took %.4f ms per call", each))
         check(each < 5, "the candidate search stays well under a full-second scan")
         return passed
     }

@@ -64,8 +64,8 @@ enum WindowCapture {
         window.makeKeyAndOrderFront(nil)
 
         let scale = window.screen?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
-        print("SCALE \(scale)")
-        print("WINDOW_ID \(window.windowNumber)")
+        CommandLineOutput.line("SCALE \(scale)")
+        CommandLineOutput.line("WINDOW_ID \(window.windowNumber)")
 
         // The traffic lights and control tints only come out coloured when the
         // window is genuinely key at the moment of capture, and that state is
@@ -75,8 +75,8 @@ enum WindowCapture {
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                print("KEY \(window.isKeyWindow) MAIN \(window.isMainWindow)")
-                print("READY")
+                CommandLineOutput.line("KEY \(window.isKeyWindow) MAIN \(window.isMainWindow)")
+                CommandLineOutput.line("READY")
                 fflush(stdout)
             }
         }

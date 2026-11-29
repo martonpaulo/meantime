@@ -64,7 +64,7 @@ enum QuitDraftsDiagnostic {
     static func run() -> Bool {
         var passed = true
         func check(_ condition: Bool, _ label: String) {
-            print("\(condition ? "  pass" : "  FAIL")  \(label)")
+            CommandLineOutput.line("\(condition ? "  pass" : "  FAIL")  \(label)")
             passed = passed && condition
         }
 

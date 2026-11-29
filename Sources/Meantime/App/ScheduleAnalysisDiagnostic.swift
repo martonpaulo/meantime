@@ -24,14 +24,14 @@ enum ScheduleAnalysisDiagnostic {
 
         var passed = true
         func check(_ condition: Bool, _ label: String) {
-            print("\(condition ? "  pass" : "  FAIL")  \(label)")
+            CommandLineOutput.line("\(condition ? "  pass" : "  FAIL")  \(label)")
             passed = passed && condition
         }
 
         let openedAt = DispatchTime.now().uptimeNanoseconds
         session.beginEditing(clock)
         let openMilliseconds = Double(DispatchTime.now().uptimeNanoseconds - openedAt) / 1_000_000
-        print(String(format: "  info  opening the editor prepared the analysis in %.3f ms", openMilliseconds))
+        CommandLineOutput.line(String(format: "  info  opening the editor prepared the analysis in %.3f ms", openMilliseconds))
 
         let prepared = session.scheduleAnalysis
         check(prepared.issues.isEmpty, "a 20-window schedule validates clean")
@@ -62,7 +62,7 @@ enum ScheduleAnalysisDiagnostic {
         let changedAt = DispatchTime.now().uptimeNanoseconds
         session.updateClock(rescheduled)
         let changeMilliseconds = Double(DispatchTime.now().uptimeNanoseconds - changedAt) / 1_000_000
-        print(String(format: "  info  a schedule change recomputed the analysis in %.3f ms", changeMilliseconds))
+        CommandLineOutput.line(String(format: "  info  a schedule change recomputed the analysis in %.3f ms", changeMilliseconds))
         check(session.scheduleAnalysis.suggestion?.id != prepared.suggestion?.id,
               "changing a bound recomputes the analysis")
 

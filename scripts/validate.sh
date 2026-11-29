@@ -140,7 +140,8 @@ if ! grep -q 'hasUpperHour' site/format/index.html; then
     fi
 fi
 # /format.html stays as a redirect page for released apps that still open it (#43).
-if ! grep -q 'rel="canonical" href="https://meantime.martonpaulo.com/format/"' site/format.html \
+format_canonical=$(grep -o 'rel="canonical" href="[^"]*"' site/format/index.html)
+if [ -z "$format_canonical" ] || ! grep -qF "$format_canonical" site/format.html \
     || ! grep -q 'http-equiv="refresh" content="0; url=/format/"' site/format.html \
     || ! grep -q 'name="robots" content="noindex"' site/format.html; then
     note "site/format.html must redirect to /format/, name it as canonical and be noindex"

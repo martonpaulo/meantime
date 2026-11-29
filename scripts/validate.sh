@@ -25,6 +25,13 @@ fi
 grep -q 'xcstringstool compile' scripts/package-app.sh \
     || note "package script must compile the String Catalog"
 
+# The bundle passes check_apple_app_metadata.py's encryption and privacy rules (#27):
+# Sparkle's signature check is exempt encryption, and package-app.sh copies the manifest.
+[ "$(/usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" Support/Info.plist 2>/dev/null)" = "false" ] \
+    || note "Support/Info.plist must set ITSAppUsesNonExemptEncryption to false"
+[ "$(/usr/libexec/PlistBuddy -c "Print :NSPrivacyTracking" Support/PrivacyInfo.xcprivacy 2>/dev/null)" = "false" ] \
+    || note "Support/PrivacyInfo.xcprivacy must declare NSPrivacyTracking false"
+
 # The app icon has one source, the Icon Composer file, which package-app.sh compiles (#38).
 [ -d Support/AppIcon.icon ] || note "Support/AppIcon.icon must hold the app icon"
 for stale in Support/AppIcon.icns scripts/make-icon.swift; do

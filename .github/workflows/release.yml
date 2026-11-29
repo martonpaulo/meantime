@@ -162,7 +162,7 @@ jobs:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
           SIG=$(printf '%s\n' "$SPARKLE_PRIVATE_KEY" \
-            | scripts/sign-update.sh "artifacts/Meantime-$VERSION.zip" --ed-key-file -)
+            | scripts/sign-update.sh --archive "artifacts/Meantime-$VERSION.zip" -- --ed-key-file -)
           case "$SIG" in
             *'sparkle:edSignature="'*'length="'*) ;;
             *) echo "sign_update did not print the expected signature attributes." >&2; exit 1 ;;

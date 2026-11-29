@@ -32,6 +32,15 @@ grep -q 'xcstringstool compile' scripts/package-app.sh \
 [ "$(/usr/libexec/PlistBuddy -c "Print :NSPrivacyTracking" Support/PrivacyInfo.xcprivacy 2>/dev/null)" = "false" ] \
     || note "Support/PrivacyInfo.xcprivacy must declare NSPrivacyTracking false"
 
+# The manifest keeps the Swift standard's settings (#27): every target fails on a warning, and only
+# the app target is main-actor isolated by default.
+grep -q '.treatAllWarnings(as: .error)' Package.swift \
+    || note "Package.swift must treat all warnings as errors"
+[ "$(grep -c 'swiftSettings: warningsAsErrors' Package.swift)" -ge 3 ] \
+    || note "every target in Package.swift must use the warningsAsErrors settings"
+[ "$(grep -c 'defaultIsolation(MainActor.self)' Package.swift)" -eq 1 ] \
+    || note "only the Meantime app target sets defaultIsolation(MainActor.self)"
+
 # The app icon has one source, the Icon Composer file, which package-app.sh compiles (#38).
 [ -d Support/AppIcon.icon ] || note "Support/AppIcon.icon must hold the app icon"
 for stale in Support/AppIcon.icns scripts/make-icon.swift; do

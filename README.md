@@ -6,7 +6,7 @@
 
 World clocks in your macOS menu bar: scheduled clocks, quick calendar, time travel. Native, fast, private.
 
-[![Validate](https://github.com/martonpaulo/meantime/actions/workflows/validate.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/validate.yml) [![Build and test](https://github.com/martonpaulo/meantime/actions/workflows/build.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/build.yml) [![Deploy](https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml)
+[![Validate](https://github.com/martonpaulo/meantime/actions/workflows/validate.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/validate.yml) [![Deploy](https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml)
 
 [![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange)](https://swift.org) [![Sparkle 2.9](https://img.shields.io/badge/Sparkle-2.9-blue)](https://sparkle-project.org)
 
@@ -123,10 +123,10 @@ and cancel: switching panes, closing the window, and quitting the app all ask.
 
 ## How CI is split
 
-CI is split by what each workflow can actually observe. **Validate** runs the repository invariants
-and the format-builder tests for every change, and **Build and test** runs the warning-free release
-build and the suite only when Swift sources, the package manifest, or the packaged app resources
-change.
+CI is split by what each job can actually observe. **Validate** runs `make validate` (the repository
+invariants and the website's behavior tests) for every change, and its `build-and-test` job runs
+`make check` on a hosted macOS runner with a pinned Xcode only when Swift sources, tests, the package
+manifest, the packaged app resources, the scripts or the Makefile change.
 
 Website acceptance covers Chromium and WebKit/Safari. `make check` covers domain and JavaScript
 behavior; browser layout, clipboard permissions, and assistive technology still need the relevant

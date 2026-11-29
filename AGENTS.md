@@ -37,6 +37,7 @@ migration and its downstream effects.
 - Branch policy: work only on `main`; never create, switch, or rename branches
 - Commit policy: commit automatically on task completion, one concern per commit
 - Gate: `make check`
+- Gates on CI: `gate` by `.github/workflows/validate.yml`: its `build-and-test` job runs `make check` on a hosted macOS runner for every Swift-relevant push and its `validate` job runs `make validate` for every push, so `land.py finish` leaves the gate to that run and the issue closes only on it green ([#46](https://github.com/martonpaulo/meantime/issues/46)).
 - Push policy: push to `origin/main` automatically after committing. A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there, and never for a change under a `mac_paths` entry of `.github/cloud.json`, which needs the Mac's Swift and Xcode toolchain and is handed off (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
 - Cloud hand-off: on (owner, 2026-11-28): a cloud session also delivers the `[cloud]` Tasks of a split issue, on `cloud/<issue>` when it cannot push `main`.
 - Product versioning: user-visible SemVer, canonical in the app's

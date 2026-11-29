@@ -1,6 +1,3 @@
-# Cheap gate: repository invariants and the format-builder behavior tests. No
-# compiler, so it is a good fit for every change, including documentation and
-# website work. Runs on macOS because the invariants use PlistBuddy and sips.
 name: Validate
 
 on:
@@ -15,10 +12,73 @@ concurrency:
   group: validate-${{ github.ref }}
   cancel-in-progress: true
 
+# The Xcode pin: one version on one runner image, so a build means the same thing on every
+# run. The cache key carries it, so an Xcode upgrade never restores another compiler's
+# products. Change XCODE_VERSION and DEVELOPER_DIR together.
+env:
+  XCODE_VERSION: "26.6"
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
 jobs:
+  # Repository invariants and the website's behavior tests cover markdown and the site too,
+  # so this runs for every change. No compiler; it uses PlistBuddy and sips, hence macOS.
   validate:
-    runs-on: macos-latest
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Repository invariants
-        run: bash scripts/validate.sh
+      - name: Repository validation
+        run: make validate
+
+  # A release build plus the suite costs minutes of macOS runner time, so it runs only when
+  # something it could observe changed. Documentation and website commits are covered by
+  # `validate` alone.
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      swift: ${{ steps.check.outputs.swift }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Detect Swift-relevant changes
+        id: check
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          # A first push to a branch, a force push, or an unresolvable base
+          # reports the null SHA: build rather than guess.
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+              || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "swift=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE" "$HEAD_SHA")
+          echo "changed files:"; echo "$CHANGED"
+          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Support/|scripts/|Makefile|Package\.swift|Package\.resolved|\.github/workflows/validate\.yml)'; then
+            echo "swift=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "swift=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The gate land.py finish leaves to CI (AGENTS.md, Gates on CI, #46).
+  build-and-test:
+    needs: scope
+    if: needs.scope.outputs.swift == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Confirm the pinned Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -version | grep -qx "Xcode $XCODE_VERSION"
+      # Sparkle's clone and binary download dominate a cold build. No restore-keys: a
+      # partial hit would bring products from another Xcode or another dependency set.
+      - name: Restore the SwiftPM build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('Package.resolved') }}
+      # build, test and validate, stopping at the first failure.
+      - name: Check (build, tests, invariants)
+        run: make check

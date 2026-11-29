@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The Format Builder now lives at `https://meantime.martonpaulo.com/format/`, and Open Format Builder opens that address. The old `/format.html` address still works and forwards to it.
+
 ## [1.4.1] - 2026-09-09
 
 ### Changed

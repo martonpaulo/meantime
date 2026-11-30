@@ -1,5 +1,13 @@
 SWIFT ?= swift
 
+# Local signing (#27): an untracked .env sets LOCAL_SIGNING_IDENTITY; a worktree reads the main
+# checkout's .env; export hands the values to the scripts.
+-include .env
+ifeq ($(LOCAL_SIGNING_IDENTITY)$(DEVELOPER_ID_IDENTITY),)
+-include $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../.env
+endif
+export
+
 BOLD  := \033[1m
 CYAN  := \033[36m
 GREEN := \033[32m
@@ -92,7 +100,7 @@ notarize: ## Rehearse notarization of a signed DMG: args: DMG, env NOTARY_PROFIL
 	@bash scripts/notarize.sh --artifact "$(DMG)"
 
 sign-update: ## Print the appcast signature for a release zip: args: ZIP
-	@bash scripts/sign-update.sh $(ZIP)
+	@bash scripts/sign-update.sh --archive $(ZIP)
 
 # SIG is single-quoted below: it carries the double-quoted attributes that
 # sign_update prints, which the recipe's own shell would otherwise strip.

@@ -14,7 +14,12 @@
    "scripts/version-site-assets.sh",
    "scripts/release-notes.sh",
    "scripts/make-appcast.sh",
-   "scripts/render-release-notes.sh"
+   "scripts/render-release-notes.sh",
+   "scripts/package-app.sh",
+   "scripts/sign-update.sh",
+   "scripts/social-card.sh",
+   "scripts/verify-dmg-branding.sh",
+   "scripts/verify-release-identity.sh"
   ],
   "counts": {
    "scripts/capture-screenshots.sh": {
@@ -46,7 +51,12 @@
    "scripts/version-site-assets.sh",
    "scripts/release-notes.sh",
    "scripts/make-appcast.sh",
-   "scripts/render-release-notes.sh"
+   "scripts/render-release-notes.sh",
+   "scripts/package-app.sh",
+   "scripts/sign-update.sh",
+   "scripts/social-card.sh",
+   "scripts/verify-dmg-branding.sh",
+   "scripts/verify-release-identity.sh"
   ],
   "counts": {
    "Sources": 3

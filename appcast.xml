@@ -6,6 +6,17 @@
     <description>Most recent updates to Meantime</description>
     <language>en</language>
     <item>
+      <title>1.5.0</title>
+      <pubDate>Tue, 01 Dec 2026 10:50:48 +0000</pubDate>
+      <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.5.0/update/</sparkle:releaseNotesLink>
+      <sparkle:fullReleaseNotesLink>https://meantime.martonpaulo.com/release-notes/</sparkle:fullReleaseNotesLink>
+      <sparkle:version>10500</sparkle:version>
+      <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <enclosure url="https://github.com/martonpaulo/meantime/releases/download/v1.5.0/Meantime-1.5.0.zip" sparkle:edSignature="84sWKOHeyfBO+4TWVUQPWcJiLXz4Boc2Hya/PzvY+8OglwqNo/623U5dAswNrpNCKRw1zODtXSMUyd06r9s5AA==" length="3548625" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.4.1</title>
       <pubDate>Wed, 09 Sep 2026 18:00:12 +0000</pubDate>
       <sparkle:releaseNotesLink>https://meantime.martonpaulo.com/release-notes/1.4.1/update/</sparkle:releaseNotesLink>

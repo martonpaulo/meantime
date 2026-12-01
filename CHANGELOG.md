@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
 ### Changed
 
 - Meantime's bundle identifier is now `com.martonpaulo.meantime`. Your clocks and settings carry over on the first launch. macOS treats the update as a new app for Login Items, so if Meantime opened at login, switch Open Meantime at login on again in Settings › General, and remove the old Meantime entry in System Settings › General › Login Items if it is still listed.

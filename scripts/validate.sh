@@ -14,7 +14,7 @@ fi
 
 # The bundle identifier is fixed.
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Support/Info.plist)
-[ "$BUNDLE_ID" = "com.perso.meantime" ] || note "bundle id must be com.perso.meantime (got $BUNDLE_ID)"
+[ "$BUNDLE_ID" = "com.martonpaulo.meantime" ] || note "bundle id must be com.martonpaulo.meantime (got $BUNDLE_ID)"
 
 # UI text has one source, the String Catalog, which package-app.sh compiles (#27).
 [ -f Support/Localizable.xcstrings ] \

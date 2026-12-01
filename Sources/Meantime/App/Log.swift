@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// Diagnostics through the unified log, one `Logger` per area (#27). Read them with
-/// `log stream --level debug --predicate 'subsystem == "com.perso.meantime"'`; the unbundled
+/// `log stream --level debug --predicate 'subsystem == "com.martonpaulo.meantime"'`; the unbundled
 /// `swift build` binary logs under its process name instead.
 ///
 /// Privacy: the unified log redacts dynamic values unless they are marked. User content, such

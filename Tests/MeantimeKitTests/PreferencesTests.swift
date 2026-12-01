@@ -148,3 +148,33 @@ final class TestPreferenceStore: PreferenceStore {
             elementSpacing: 7))
     }
 }
+
+/// The one-time copy from the identifier used until 1.4.1 (#30).
+@Suite struct LegacyPreferenceMigrationTests {
+    @Test func copiesTheLegacyDomainOnce() {
+        let store = TestPreferenceStore()
+        LegacyPreferenceMigration.run(legacy: ["clocks": Data([1]), "SUEnableAutomaticChecks": true],
+                                      into: store)
+        #expect(store.data(forKey: "clocks") == Data([1]))
+        #expect(store.object(forKey: "SUEnableAutomaticChecks") as? Bool == true)
+
+        let writes = store.setCount
+        LegacyPreferenceMigration.run(legacy: ["clocks": Data([2]), "other": 1], into: store)
+        #expect(store.setCount == writes)
+        #expect(store.data(forKey: "clocks") == Data([1]))
+    }
+
+    @Test func keepsValuesTheNewDomainAlreadyHolds() {
+        let store = TestPreferenceStore()
+        store.seed(Data([9]), forKey: "clocks")
+        LegacyPreferenceMigration.run(legacy: ["clocks": Data([1])], into: store)
+        #expect(store.data(forKey: "clocks") == Data([9]))
+    }
+
+    @Test func freshInstallOnlyMarksTheCopyDone() {
+        let store = TestPreferenceStore()
+        LegacyPreferenceMigration.run(legacy: nil, into: store)
+        #expect(store.setCount == 1)
+        #expect(store.object(forKey: LegacyPreferenceMigration.doneKey) as? Bool == true)
+    }
+}

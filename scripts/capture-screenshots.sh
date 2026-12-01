@@ -54,7 +54,7 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>Meantime Capture</string>
-<key>CFBundleIdentifier</key><string>com.perso.meantime.capture</string>
+<key>CFBundleIdentifier</key><string>com.martonpaulo.meantime.capture</string>
 <key>CFBundleName</key><string>Meantime Capture</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 </dict></plist>

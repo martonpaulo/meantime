@@ -23,7 +23,9 @@ migration and its downstream effects.
 - Description: world clocks in your macOS menu bar — scheduled clocks, quick
   calendar, time travel. Native, fast, private.
 - Repository: `martonpaulo/meantime` (public)
-- Public identifiers: bundle `com.perso.meantime`; SwiftPM package `Meantime`,
+- Public identifiers: bundle `com.martonpaulo.meantime`, since 1.5.0
+  ([#30](https://github.com/martonpaulo/meantime/issues/30); earlier releases used an
+  older prefix, whose preferences the app copies once); SwiftPM package `Meantime`,
   library target `MeantimeKit`, executable target `Meantime`
 - Landing page: `https://meantime.martonpaulo.com/`, built from `site/`
   in this repository and published by GitHub Pages; `docs/` holds developer

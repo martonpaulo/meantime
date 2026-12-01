@@ -9,7 +9,7 @@
 	<key>CFBundleExecutable</key>
 	<string>Meantime</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.perso.meantime</string>
+	<string>com.martonpaulo.meantime</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

@@ -36,7 +36,7 @@ struct AboutPane: View {
                 .padding(.vertical, Token.Space.xs)
                 LabeledContent("Version", value: "\(version) (build \(build))")
                 LabeledContent("Bundle identifier",
-                               value: Bundle.main.bundleIdentifier ?? "com.perso.meantime")
+                               value: Bundle.main.bundleIdentifier ?? "com.martonpaulo.meantime")
             }
 
             Section {

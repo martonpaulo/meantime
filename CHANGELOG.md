@@ -8,6 +8,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Meantime's bundle identifier is now `com.martonpaulo.meantime`. Your clocks and settings carry over on the first launch. macOS treats the update as a new app for Login Items, so if Meantime opened at login, switch Open Meantime at login on again in Settings › General, and remove the old Meantime entry in System Settings › General › Login Items if it is still listed.
 - The Format Builder now lives at `https://meantime.martonpaulo.com/format/`, and Open Format Builder opens that address. The old `/format.html` address still works and forwards to it.
 - The update window shows the release notes from Meantime's website, without GitHub's menus, and grows or shrinks to fit them. Every version's notes are also on the website's new Releases page.
 - The website's home page shows a live menu bar with Meantime's clocks playing Time Travel, with a button to pause it; it starts paused when Reduce Motion is on.

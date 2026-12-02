@@ -28,20 +28,22 @@ body:
     validations:
       required: true
 
+  # `version` and `system` are the shared field ids (martonpaulo/workbench#2406): the app's
+  # Report a Bug… link fills them by id, so they never change.
   - type: input
-    id: macos-version
+    id: version
     attributes:
-      label: macOS version
-      placeholder: e.g. macOS 26.5
+      label: Meantime version
+      description: Shown in Settings under Updates.
+      placeholder: e.g. 1.5.0 (42)
     validations:
       required: true
 
   - type: input
-    id: meantime-version
+    id: system
     attributes:
-      label: Meantime version
-      description: Shown in Settings under Updates.
-      placeholder: e.g. 1.0.0
+      label: macOS version
+      placeholder: e.g. macOS 26.5
     validations:
       required: true
 

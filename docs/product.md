@@ -24,13 +24,18 @@ not claims that every current implementation path already satisfies them.
   grouped builder. The Mac's system format is the default.
 
 **Simple by design.** No accounts, no sync, no widgets, no analytics, no
-telemetry. The only network activity permitted is Sparkle update checks in the
-direct-download build. Do not add cloud services, background jobs, or content
-polling. Keep the surface small; new capability is a deliberate product change,
+telemetry. Two kinds of network activity are permitted: Sparkle update checks in
+the direct-download build, and the city search of the time zone picker, which
+sends what the person types to Apple's place search (MapKit) only while they
+search, to find any city as Apple's Clock app does. Nothing else leaves the Mac:
+no clock, preference or schedule is sent. Do not add cloud services, background
+jobs, or content polling. Keep the surface small; new capability is a deliberate product change,
 not a default.
 
 Accounts, sync, analytics, and telemetry are excluded to keep personal clock
-preferences local and avoid a service dependency. Widgets and unrelated calendar
+preferences local and avoid a service dependency. The city search is the one
+exception to that dependency, chosen by the owner on 2026-12-01 ([#48](https://github.com/martonpaulo/meantime/issues/48)): a
+platform service over a bundled city list, so any place can be found. Widgets and unrelated calendar
 management are excluded to keep the product focused on its menu-bar glance
 surface. The website helps users understand and configure Meantime; it is not a
 second hosted clock service.

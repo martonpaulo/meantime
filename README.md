@@ -46,7 +46,7 @@ make run
 | `make test` | Run the `MeantimeKit` unit tests |
 | `make run` | Run the debug app from the terminal, unbundled |
 | `make validate` | Check the repository invariants (`scripts/validate.sh`) |
-| `make app` | Build the Release `.app`, ad-hoc signed unless `DEVELOPER_ID_IDENTITY` is set |
+| `make app` | Build the Release `.app`, signed with the Keychain's Developer ID certificate |
 | `make dmg` | Build the installer DMG |
 | `make notarize` | Rehearse notarization of a signed DMG (`DMG=…`, optional `NOTARY_PROFILE`) |
 | `make sign-update` | Print the Sparkle appcast signature for a release zip (`ZIP=…`) |
@@ -75,11 +75,8 @@ Official releases are built by the **Release** workflow, which needs six reposit
 | `NOTARY_API_KEY_ID` | Actions secret, Release and Notary credentials check | ID of that API key |
 | `NOTARY_API_ISSUER_ID` | Actions secret, Release and Notary credentials check | Issuer ID of that API key |
 | `SPARKLE_PRIVATE_KEY` | Actions secret, Release | The Sparkle EdDSA private key that signs the update zip |
-| `DEVELOPER_ID_IDENTITY` | Shell, `make app` and `make dmg` | Optional. The Developer ID Application identity label; unset means an ad-hoc signature |
+| `DEVELOPER_ID_IDENTITY` | Shell, `make app` and `make dmg` | Optional. A Developer ID Application certificate, by name or SHA-1, to choose between several; unset, the script finds the only one in the Keychain |
 | `NOTARY_PROFILE` | Shell, `make notarize` | Optional. The `notarytool` Keychain profile for a local rehearsal; default `skd-notary` |
-| `APP_OUTPUT` | Shell, `make dmg` | Optional. Path of the built `.app` that `scripts/make-dmg.sh` packs; `scripts/package-app.sh` takes `--output` and `--archive` instead |
-| `DMG_OUTPUT` | Shell, packaging targets | Optional. Output path for the installer DMG |
-| `DMG_WORK_DIR` | Shell, packaging targets | Optional. Scratch directory used while building the DMG |
 | `SWIFT` | Shell, development targets | Optional. Path to a different `swift` executable |
 
 ---
@@ -153,7 +150,7 @@ A local build is a rehearsal only and is never uploaded. It uses the Keychain Sp
 (`make keys`) and the `skd-notary` `notarytool` profile:
 
 ```bash
-DEVELOPER_ID_IDENTITY="Developer ID Application: …" make dmg
+make dmg
 make notarize DMG=artifacts/Meantime-x.y.z.dmg
 ```
 

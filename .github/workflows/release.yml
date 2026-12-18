@@ -169,11 +169,15 @@ jobs:
           esac
           echo "SPARKLE_SIG_ATTRS=$SIG" >> "$GITHUB_ENV"
 
+      # appdmg 0.6.6, which make-dmg.sh runs, needs Node 24 or older.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
       # scripts/make-dmg.sh signs the DMG with DEVELOPER_ID_IDENTITY.
       - name: DMG
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: scripts/make-dmg.sh "$VERSION"
+        run: make dmg-pack VERSION="$VERSION"
 
       - name: Notarize, staple, and validate DMG
         env:

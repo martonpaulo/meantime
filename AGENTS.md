@@ -98,7 +98,8 @@ equivalents.
 - `make check` — build + test + repository invariants.
 - `make run` — run the debug app from the terminal.
 - `make icon` — regenerate the app icon.
-- `make app` — Release `.app` (ad-hoc unless a signing identity is provided).
+- `make app` — Release `.app`, signed with the Keychain's Developer ID certificate;
+  without one it stops, and only a CI test build may be ad hoc.
 - `make dmg` — installer DMG with drag-to-Applications artwork.
 - `make appcast` — regenerate the Sparkle appcast for a release.
 

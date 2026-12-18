@@ -13,3 +13,34 @@ fail_usage() { echo "error: $1" >&2; usage >&2; exit 2; }
 need_value() { [[ $# -ge 2 && -n $2 && $2 != --* ]] || fail_usage "$1 needs a value"; }
 # A failure: the message, exit 1.
 die() { echo "error: $1" >&2; exit 1; }
+# The one signing identity of every build (#2970): prints the SHA-1 of a valid Developer ID Application
+# certificate of the keychain, as two leaves can share a name. $1 the wanted one, a name or a SHA-1;
+# empty finds the only one. Only in CI (CI=true), a test build with none, or with $1 `-`, prints `-` (ad hoc).
+signing_identity() {
+  local wanted=$1 found count upper
+  if [[ $wanted == - ]]; then
+    [[ ${CI:-} == true ]] || die 'only a test build in CI may be ad hoc; sign with a Developer ID Application certificate'
+    echo -; return
+  fi
+  # «<SHA-1> <name>» of each certificate `security` lists as valid.
+  found=$({ security find-identity -v -p codesigning 2>/dev/null || true; } \
+    | sed -nE 's/^ *[0-9]+\) ([0-9A-F]{40}) "(Developer ID Application: .*)"$/\1 \2/p')
+  if [[ -n $wanted ]]; then
+    upper=$(printf '%s' "$wanted" | tr '[:lower:]' '[:upper:]')
+    found=$(WANTED=$wanted UPPER=$upper awk '$1 == ENVIRON["UPPER"] || substr($0, 42) == ENVIRON["WANTED"]' <<<"$found")
+    [[ -n $found ]] || die "\"$wanted\" is not a valid Developer ID Application certificate in the keychain"
+  elif [[ -z $found ]]; then
+    [[ ${CI:-} == true ]] || die 'no valid Developer ID Application certificate in the keychain; every build is signed with one'
+    echo -; return
+  fi
+  count=$(wc -l <<<"$found" | tr -d ' ')
+  (( count == 1 )) || die "$count valid Developer ID Application certificates match; set DEVELOPER_ID_IDENTITY to the SHA-1 of one"
+  echo "${found%% *}"
+}
+# Stops unless the app $1 has a valid signature by a Developer ID Application certificate, which Apple
+# marks with this extension (TN3127); an install target and a release artifact take no other (#2970).
+require_developer_id() {
+  [[ -d $1 ]] || die "$1 not found"
+  codesign --verify --deep --strict -R '=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$1" >&2 \
+    || die "$1 is not signed with a Developer ID Application certificate"
+}

@@ -1,11 +1,7 @@
 SWIFT ?= swift
 
-# Local signing (#27): an untracked .env sets LOCAL_SIGNING_IDENTITY; a worktree reads the main
-# checkout's .env; export hands the values to the scripts.
+# An untracked .env (.env.example) holds optional settings; export hands them to the scripts.
 -include .env
-ifeq ($(LOCAL_SIGNING_IDENTITY)$(DEVELOPER_ID_IDENTITY),)
--include $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../.env
-endif
 export
 
 BOLD  := \033[1m
@@ -88,13 +84,19 @@ screenshots: ## Refresh README/website screenshots from the real app
 
 # -- Release ------------------------------------------------------------------
 
-.PHONY: app dmg notarize sign-update appcast keys
+.PHONY: app dmg dmg-pack notarize sign-update appcast keys
 
-app: ## Build the Release .app (ad-hoc unless LOCAL_SIGNING_IDENTITY or DEVELOPER_ID_IDENTITY is set)
+app: ## Build the Release .app signed with the Keychain's Developer ID certificate
 	@bash scripts/package-app.sh
 
 dmg: app installer-assets ## Build the installer DMG
-	@bash scripts/make-dmg.sh
+	@$(MAKE) --no-print-directory dmg-pack
+
+# Packs the app as it is: release.yml calls it after the app is notarized and stapled.
+# The Finder layout matches the background artwork (scripts/render-dmg-background.swift).
+dmg-pack: ## Pack build/Meantime.app into the installer DMG: args: VERSION
+	@bash scripts/make-dmg.sh $(if $(VERSION),--version "$(VERSION)") --window-size 660x420 --icon-size 120 \
+		--app-position 185,250 --applications-position 475,250
 
 notarize: ## Rehearse notarization of a signed DMG: args: DMG, env NOTARY_PROFILE (default skd-notary)
 	@bash scripts/notarize.sh --artifact "$(DMG)"

@@ -19,6 +19,7 @@
    "scripts/sign-update.sh",
    "scripts/social-card.sh",
    "scripts/verify-dmg-branding.sh",
+   "scripts/verify-minimum-macos.sh",
    "scripts/verify-release-identity.sh"
   ],
   "counts": {
@@ -56,6 +57,7 @@
    "scripts/sign-update.sh",
    "scripts/social-card.sh",
    "scripts/verify-dmg-branding.sh",
+   "scripts/verify-minimum-macos.sh",
    "scripts/verify-release-identity.sh"
   ],
   "counts": {

@@ -82,3 +82,32 @@ jobs:
       # build, test and validate, stopping at the first failure.
       - name: Check (build, tests, invariants)
         run: make check
+      # A test build, signed ad hoc: a release signs its own. package-app.sh refuses an app that does
+      # not run on macOS 26 with either processor, and the app then starts on this macOS 26 runner (#57).
+      - name: Check that the packaged app runs on macOS 26
+        run: |
+          scripts/package-app.sh --archive artifacts/Meantime-test.zip
+          scripts/verify-minimum-macos.sh --app build/Meantime.app --launch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Meantime-test
+          path: artifacts/Meantime-test.zip
+          retention-days: 1
+
+  # The same packaged app opens on an Intel Mac, and the tests pass there (#57).
+  mac-intel:
+    needs: build-and-test
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Meantime-test
+          path: artifacts
+      - name: Open the packaged app
+        run: |
+          ditto -x -k artifacts/Meantime-test.zip build
+          scripts/verify-minimum-macos.sh --app build/Meantime.app --launch
+      - name: Test
+        run: make test

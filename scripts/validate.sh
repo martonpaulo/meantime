@@ -131,6 +131,12 @@ grep -Fq "Download Meantime $PLIST_VERSION" site/index.html \
 grep -Fq "releases/tag/v$PLIST_VERSION" site/index.html \
     || note "site/index.html release notes link must point at releases/tag/v$PLIST_VERSION"
 
+# 1.5.0, the release the page offers, runs on Apple silicon only, so these texts change with the next
+# release and not before it (#57).
+if [ "$PLIST_VERSION" != 1.5.0 ] && git grep -nE 'or later, (on )?Apple silicon[.<]|still needs Apple silicon' -- README.md site; then
+    note "these still ask for Apple silicon; $PLIST_VERSION runs on macOS 26 or later, on Apple silicon or Intel"
+fi
+
 # Every link that leaves the site carries the external-link arrow and rel="noopener".
 while IFS= read -r line; do
     case "$line" in

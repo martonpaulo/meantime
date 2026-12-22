@@ -2,7 +2,7 @@
 
 Meantime shows world clocks in the macOS menu bar. It is a native, accessory
 (menu-bar-only) app for Mac users coordinating work or personal plans across
-multiple time zones. It replaces repeated time-zone lookups with a glance and
+multiple time zones, on macOS 26 or later, with Apple silicon or Intel ([#57](https://github.com/martonpaulo/meantime/issues/57)). It replaces repeated time-zone lookups with a glance and
 a transient preview of another moment.
 
 Success means users can read the correct time in each chosen zone, see scheduled

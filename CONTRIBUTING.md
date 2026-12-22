@@ -4,7 +4,7 @@ Thanks for your interest! Meantime aims to stay small, native, and fast.
 
 ## Getting started
 
-Requires macOS 26+ and the Swift 6.2 toolchain.
+Requires macOS 26+, on Apple silicon or Intel, and the Swift 6.2 toolchain.
 
 ```bash
 make check   # build (warning-free) + tests + repository invariants

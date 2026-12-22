@@ -20,7 +20,8 @@ Zonely, Chrona, Meridian), and App Store app names are globally unique.
    fully self-controlled.
 3. **Deployment target: macOS 26 (Tahoe) minimum.** The user prefers the newest
    stable APIs and design language over reach. This removes availability guards
-   and lets the UI adopt the current platform look directly.
+   and lets the UI adopt the current platform look directly. Every binary in the app is universal,
+   for Apple silicon and Intel (owner, 2026-12-22, [#57](https://github.com/martonpaulo/meantime/issues/57)); releases up to 1.5.0 run on Apple silicon only.
 
 ## Consequences
 

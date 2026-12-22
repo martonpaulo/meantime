@@ -26,7 +26,7 @@ network request it ever makes is checking this repository for updates through
 <br />
 
 ## 🌱 Quick Start
-Requires **macOS 26 or later** and the **Swift 6.2** toolchain.
+Requires **macOS 26 or later**, on Apple silicon or Intel, and the **Swift 6.2** toolchain.
 
 ```bash
 git clone https://github.com/martonpaulo/meantime.git
@@ -171,6 +171,7 @@ Further reading: [architecture](docs/architecture.md) · [design system](docs/de
 ## Limitations
 
 - **macOS 26 or later only.** There is no iOS, iPadOS or watchOS companion, and no older-macOS build.
+- **The latest release, 1.5.0, still needs Apple silicon.** The next one runs on Intel Macs too.
 - **No accounts, no sync, no widgets, no telemetry.** Clocks live on the Mac you created them on.
 - **Time zones only.** Meantime does not schedule meetings, read calendars, or convert durations.
 - Scheduled clocks follow the clock's **own** zone, so a schedule written for one zone does not

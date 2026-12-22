@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
 ### Changed
 
 - Meantime now runs on Intel Macs too, with macOS 26 or later. It needed Apple silicon before.

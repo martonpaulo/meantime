@@ -24,3 +24,7 @@ artifacts/
 # macOS
 .DS_Store
 site/build.txt
+lan/
+cloud/
+.cache/
+/notes

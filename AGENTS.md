@@ -20,8 +20,7 @@ migration and its downstream effects.
 - Slug: `meantime`
 - Identifier name: `meantime`
 - Icon: `site/apple-touch-icon.png`
-- Description: world clocks in your macOS menu bar — scheduled clocks, quick
-  calendar, time travel. Native, fast, private.
+- Benefit-first description: World clocks in your macOS menu bar: scheduled clocks, a quick calendar and time travel. Native, fast and private.
 - Repository: `martonpaulo/meantime` (public)
 - Public identifiers: bundle `com.martonpaulo.meantime`, since 1.5.0
   ([#30](https://github.com/martonpaulo/meantime/issues/30); earlier releases used an

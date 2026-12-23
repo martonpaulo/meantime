@@ -35,6 +35,12 @@ jobs:
       # Every CHANGELOG.md entry as a page, and the page Sparkle's update window shows (#33).
       - name: Render the release notes
         run: bash scripts/render-release-notes.sh --site "$RUNNER_TEMP/site"
+      # GitHub's download and star counts for the README header's pictures (#59). A count that fails keeps the
+      # last published number.
+      - name: Draw the counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --installers '^Meantime-[0-9.]+\.dmg$'
       - name: Record the deployed commit
         run: git rev-parse HEAD > "$RUNNER_TEMP/site/build.txt"
       # Last step on the staged copy: every local asset address gets ?v=<md5>, so a browser never

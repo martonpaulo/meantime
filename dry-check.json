@@ -3,6 +3,8 @@
   "folders": [],
   "exclude": [
    "scripts/dry_check.py",
+   "scripts/header_check.py",
+   "scripts/render-download-count.sh",
    "scripts/issue_links.py",
    "scripts/live_build_check.py",
    "scripts/sleep_guard.py",

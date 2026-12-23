@@ -1,0 +1,15 @@
+{
+  "id": "meantime",
+  "model": "install",
+  "colors": {
+    "action": {"fill": "#2f63e7", "text": "#ffffff"},
+    "brand": "#2f63e7"
+  },
+  "sentence": "World clocks in your macOS menu bar: scheduled clocks, a quick calendar and time travel. Native, fast and private.",
+  "cover": {"path": "site/social-card.jpg", "alt": "Meantime: world clocks in your macOS menu bar", "offer": "Free for Mac · Open source"},
+  "site": "https://meantime.martonpaulo.com/",
+  "ways": [{"words": "Download for Mac", "url": "https://github.com/martonpaulo/meantime/releases/latest"}],
+  "counts": ["downloads", "stars"],
+  "facts": [{"label": "version"}, {"label": "released"}, {"label": "macOS", "value": "26+"}],
+  "states": [{"label": "validate"}, {"label": "deploy"}]
+}

@@ -28,6 +28,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Repository validation
         run: make validate
+      - name: Check the README header
+        run: python3 scripts/header_check.py
 
   # A release build plus the suite costs minutes of macOS runner time, so it runs only when
   # something it could observe changed. Documentation and website commits are covered by

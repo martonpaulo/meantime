@@ -1,16 +1,27 @@
+<!-- header:start: written by readme_header.py from product.json; never edit by hand -->
+
 <div align="center">
 
-<img src="site/social-card.jpg" width="100%" alt="Meantime: world clocks in your macOS menu bar">
+<a href="https://meantime.martonpaulo.com/"><img src="site/social-card.jpg" width="100%" alt="Meantime: world clocks in your macOS menu bar"></a>
 
 # Meantime
 
-World clocks in your macOS menu bar: scheduled clocks, quick calendar, time travel. Native, fast, private.
+World clocks in your macOS menu bar: scheduled clocks, a quick calendar and time travel. Native, fast and private.
 
-[![Validate](https://github.com/martonpaulo/meantime/actions/workflows/validate.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/validate.yml) [![Deploy](https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml/badge.svg)](https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml)
+<a href="https://github.com/martonpaulo/meantime/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/download-for-mac-dark.svg"><img src="docs/readme/header/download-for-mac-light.svg" height="66" align="middle" alt="Download for Mac"></picture></a> &nbsp; <a href="https://meantime.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/website-dark.svg"><img src="docs/readme/header/website-light.svg" height="56" align="middle" alt="Visit the Website"></picture></a>
 
-[![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange)](https://swift.org) [![Sparkle 2.9](https://img.shields.io/badge/Sparkle-2.9-blue)](https://sparkle-project.org)
+<a href="https://github.com/martonpaulo/meantime/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://meantime.martonpaulo.com/readme/downloads-dark.svg"><img src="https://meantime.martonpaulo.com/readme/downloads-light.svg" height="36" align="middle" alt="The number of downloads on GitHub"></picture></a> &nbsp; <a href="https://github.com/martonpaulo/meantime"><picture><source media="(prefers-color-scheme: dark)" srcset="https://meantime.martonpaulo.com/readme/stars-dark.svg"><img src="https://meantime.martonpaulo.com/readme/stars-light.svg" height="36" align="middle" alt="The number of stars on GitHub"></picture></a>
+
+<a href="https://github.com/martonpaulo/meantime/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/meantime?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=2f63e7" height="20" alt="version"></a>
+<a href="https://github.com/martonpaulo/meantime/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/meantime?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=2f63e7" height="20" alt="released"></a>
+<a href="https://github.com/martonpaulo/meantime/releases"><img src="https://img.shields.io/badge/macOS-26%2B-2f63e7?style=flat&amp;labelColor=30363d" height="20" alt="macOS 26+"></a>
+
+<a href="https://github.com/martonpaulo/meantime/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/meantime/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
+<a href="https://github.com/martonpaulo/meantime/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/meantime/deploy.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=deploy" height="20" alt="deploy"></a>
 
 </div>
+
+<!-- header:end -->
 
 Your team is in New York. Your mom is in Recife. Your client is in Tokyo. **Meantime keeps their
 clocks one glance away**, right in the menu bar: one item per clock or every clock combined, each in

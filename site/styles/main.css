@@ -212,7 +212,8 @@ a[href^="http"]::after {
   flex: none;
   padding-left: 1.15em;  /* 0.3em gap + 0.85em symbol */
   min-height: 1em;       /* gives it a height inside a flex button; inline text ignores it */
-  background: currentColor;
+  /* Only the place of the arrow: Safari paints a flat color outside the mask of an inline box. */
+  background: linear-gradient(currentColor, currentColor) right center / 0.85em 0.85em no-repeat;
   opacity: 0.8;
   /* Forced colours would repaint the background as Canvas, hiding the arrow, and
      `none` paints it in the author's colour, white on the light Canvas for the

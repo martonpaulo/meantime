@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The website's footer links to Report a bug, which opens the bug form with its title started, in place of the bare issue list.
+
 ## [1.6.0] - 2026-12-22
 
 ### Changed

@@ -165,7 +165,7 @@ PY
 # The header nav carries this site's own destinations and no outward link; the
 # footer carries the outward links and no internal one.
 expected_navigation="Features|Format Builder|Releases|Download"
-expected_footer="Source|Issues|Releases"
+expected_footer="Source|Report a bug|Releases"
 for page in site/index.html site/format/index.html; do
     navigation=$(sed -n '/<nav aria-label="Page sections">/,/<\/nav>/p' "$page" \
         | sed -E 's/<svg[^>]*>.*<\/svg>//g' \

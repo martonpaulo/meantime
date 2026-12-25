@@ -247,7 +247,6 @@ if ls site/screenshots/*.png >/dev/null 2>&1; then
     note "screenshots must be published as lossless WebP, not PNG"
 fi
 for image_and_width in \
-    "site/screenshots/menu-bar.webp:400" \
     "site/screenshots/panel.webp:840" \
     "site/screenshots/settings-clocks.webp:1120" \
     "site/screenshots/settings-format.webp:1120" \

@@ -22,9 +22,7 @@
 #   * Output is lossless WebP: identical pixels, the shadow's alpha preserved,
 #     and roughly 70% fewer bytes than PNG.
 #
-# The menu-bar strip is the one exception. It has no window chrome to preserve
-# and lives in the system menu bar, which is not Meantime's window, so it stays
-# a deterministic offscreen render.
+# Every picture shows the light appearance: WindowCapture sets it on each window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -96,13 +94,9 @@ for subject in panel settings-clocks settings-format settings-general; do
     capture "$subject"
 done
 
-# The menu-bar strip has no window chrome, so it stays a deterministic render.
-"$BIN_DIR/Meantime" --capture-screenshots "$WORK/rendered" >/dev/null
-cp "$WORK/rendered/menu-bar.png" "$WORK/menu-bar.png"
-
 mkdir -p "$OUT"
 rm -f "$OUT"/*.png
-for subject in menu-bar panel settings-clocks settings-format settings-general; do
+for subject in panel settings-clocks settings-format settings-general; do
     # -exact keeps the RGB values under fully transparent pixels, so the
     # shadow's soft edge is preserved rather than replaced with black.
     cwebp -quiet -lossless -exact "$WORK/$subject.png" -o "$OUT/$subject.webp"

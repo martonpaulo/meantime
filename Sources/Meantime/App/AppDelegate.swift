@@ -20,11 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var isResolvingTermination = false
 #if DEBUG
     private var validationPanelWindow: NSWindow?
-    private var screenshotOutputURL: URL? {
-        guard let flag = CommandLine.arguments.firstIndex(of: "--capture-screenshots"),
-              CommandLine.arguments.indices.contains(flag + 1) else { return nil }
-        return URL(fileURLWithPath: CommandLine.arguments[flag + 1], isDirectory: true)
-    }
 #endif
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -35,15 +30,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
 #if DEBUG
-        if let outputURL = screenshotOutputURL {
-            do {
-                try ScreenshotCapture.captureAll(to: outputURL)
-            } catch {
-                Log.capture.error("screenshot capture failed: \(String(describing: error), privacy: .public)")
-            }
-            NSApp.terminate(nil)
-            return
-        }
         if CommandLine.arguments.contains("--diagnose-schedule-analysis") {
             let passed = ScheduleAnalysisDiagnostic.run()
             CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")

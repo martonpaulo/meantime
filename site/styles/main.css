@@ -400,6 +400,9 @@ figcaption { padding: var(--space-s) var(--space-3xs) var(--space-3xs); color: v
 .hero-shot { margin: var(--space-2xl) auto 0; }
 .js .demo + .hero-shot { margin-top: var(--space-l); }
 .settings-shot { display: block; margin: 0 auto; }
+/* Each screenshot links to its file, so it opens at full size with no script. */
+.figure-link { display: block; width: fit-content; max-width: 100%; }
+.figure-link img { max-height: inherit; }
 
 .download { text-align: center; }
 .download > img { margin: 0 auto var(--space-m); }

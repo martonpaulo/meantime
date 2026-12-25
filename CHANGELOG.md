@@ -13,6 +13,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - The website's footer links to Report a bug, which opens the bug form with its title started, in place of the bare issue list.
+- Meantime checks for updates at `https://meantime.martonpaulo.com/appcast.xml`, Meantime's own website, instead of a file on GitHub.
 
 ## [1.6.0] - 2026-12-22
 

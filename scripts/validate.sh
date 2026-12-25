@@ -155,6 +155,29 @@ grep -Eq '^[^#]*scripts/version-site-assets[.]sh --site' .github/workflows/deplo
 PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Support/Info.plist)
 grep -Fq "Download Meantime $PLIST_VERSION" site/index.html \
     || note "site/index.html must name the shipped version on its download button (Download Meantime $PLIST_VERSION)"
+
+# The update feed is served at the site, https://<host>/appcast.xml (url-standard.md E2): the app reads it
+# there and the deploy copies the committed feed into the staged site.
+PLIST_FEED=$(/usr/libexec/PlistBuddy -c "Print :SUFeedURL" Support/Info.plist)
+SITE_FEED="https://$(cat site/CNAME)/appcast.xml"
+[ "$PLIST_FEED" = "$SITE_FEED" ] \
+    || note "Support/Info.plist: SUFeedURL must be $SITE_FEED, not $PLIST_FEED"
+grep -Eq '^[^#]*scripts/render-release-notes[.]sh --site [^ ]+ --appcast appcast[.]xml' .github/workflows/deploy.yml \
+    || note "deploy.yml must serve appcast.xml with render-release-notes.sh --appcast"
+
+# security.txt (RFC 9116): a contact, a policy, and an expiry still ahead.
+sectxt=site/.well-known/security.txt
+if [ -f "$sectxt" ]; then
+    for field in Contact Expires Policy Canonical; do
+        grep -q "^$field: " "$sectxt" || note "$sectxt needs a $field: line"
+    done
+    expires=$(sed -n 's/^Expires: //p' "$sectxt")
+    [ "$expires" \> "$(date -u +%Y-%m-%dT%H:%M:%SZ)" ] || note "$sectxt: Expires $expires has passed; set a date within a year"
+else
+    note "$sectxt is missing"
+fi
+grep -q 'include-hidden-files: true' .github/workflows/deploy.yml \
+    || note "deploy.yml must upload hidden files, or the site loses /.well-known/security.txt"
 grep -Fq "releases/tag/v$PLIST_VERSION" site/index.html \
     || note "site/index.html release notes link must point at releases/tag/v$PLIST_VERSION"
 grep -Fq "\"softwareVersion\": \"$PLIST_VERSION\"" site/index.html \

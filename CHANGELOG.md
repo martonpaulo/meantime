@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Meantime checks for updates at `https://meantime.martonpaulo.com/appcast.xml`, Meantime's own website, instead of a file on GitHub.
+
 ## [1.6.0] - 2026-12-22
 
 ### Changed

@@ -6,7 +6,10 @@ an edit under `scripts/`, `.github/workflows/` or `appcast.xml`.
 
 - Distribution is **direct download only**: a notarized, stapled DMG signed
   with the stable Developer ID Application identity, plus Sparkle auto-update
-  driven by an appcast hosted from the repository.
+  driven by an appcast kept in the repository and served by the site at
+  `https://meantime.martonpaulo.com/appcast.xml`, where the app reads it ([#52](https://github.com/martonpaulo/meantime/issues/52)).
+  Copies from before that release keep reading the repository's raw file, so
+  `appcast.xml` stays at the repository root.
 - Sparkle is embedded only in the packaged app; the domain kit never imports
   it, and update checks only start from a real installed bundle.
 - **Official releases come only from the tag workflow.** Pushing a `vX.Y.Z` tag

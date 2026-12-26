@@ -134,6 +134,10 @@ if bash scripts/render-release-notes.sh --site "$notes_stage/site" 2>/dev/null; 
 else
     note "scripts/render-release-notes.sh failed on CHANGELOG.md"
 fi
+# The deploy stops when site-source/site.json does not say where the installers are (#50). A count that GitHub does
+# not give is no error here.
+bash scripts/render-download-count.sh --site "$notes_stage/site" --installers '^Meantime-[0-9.]+\.dmg$' >/dev/null 2>&1 \
+    || note "scripts/render-download-count.sh must accept site-source/site.json"
 rm -r "$notes_stage"
 # Sparkle's update window shows the site's own notes page, never GitHub's release page (#33).
 grep -q 'releaseNotesLink>https://github.com/' appcast.xml \

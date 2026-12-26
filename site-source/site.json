@@ -3,6 +3,7 @@
     "name": "Meantime",
     "host": "meantime.martonpaulo.com",
     "icon": "/assets/app-icon-72.png",
+    "downloadUrl": "https://github.com/martonpaulo/meantime/releases/latest",
     "category": "UtilitiesApplication",
     "operatingSystem": "macOS 26 or later",
     "license": {

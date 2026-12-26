@@ -22,7 +22,7 @@ public enum RegionFlag {
         var view = String.UnicodeScalarView()
         for letter in letters {
             guard (65...90).contains(letter.value),
-                  let indicator = Unicode.Scalar(0x1F1E6 + (letter.value - 65))
+                let indicator = Unicode.Scalar(0x1F1E6 + (letter.value - 65))
             else { return nil }
             view.append(indicator)
         }

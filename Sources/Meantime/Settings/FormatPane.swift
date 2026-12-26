@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// Preset-first time formatting and menu-bar appearance. Changes preview in
 /// the real status item and persist together only after Save.
@@ -26,16 +26,20 @@ struct FormatPane: View {
                     }
 
                     if draft.formatPreset == .custom {
-                        TextField("Pattern", text: patternBinding,
-                                  prompt: Text(verbatim: "EEE d MMM · HH:mm"))
-                            .font(.body.monospaced())
-                            .focused($patternFieldFocused)
+                        TextField(
+                            "Pattern", text: patternBinding,
+                            prompt: Text(verbatim: "EEE d MMM · HH:mm")
+                        )
+                        .font(.body.monospaced())
+                        .focused($patternFieldFocused)
 
                         if !draft.isValid {
-                            Label("Enter a pattern and close every quoted literal.",
-                                  systemImage: "exclamationmark.circle")
-                                .font(.callout)
-                                .foregroundStyle(Token.Color.errorText)
+                            Label(
+                                "Enter a pattern and close every quoted literal.",
+                                systemImage: "exclamationmark.circle"
+                            )
+                            .font(.callout)
+                            .foregroundStyle(Token.Color.errorText)
                         }
                     }
 
@@ -48,15 +52,20 @@ struct FormatPane: View {
                     Link(destination: URL(string: "https://meantime.martonpaulo.com/format/")!) {
                         Label("Open Format Builder", systemImage: "curlybraces.square")
                     }
-                    Link(destination: URL(string: "https://unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns")!) {
+                    Link(
+                        destination: URL(
+                            string: "https://unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns")!
+                    ) {
                         Label("View Advanced Format Documentation", systemImage: "book")
                     }
                 } header: {
                     Text("Date and Time Format")
                 } footer: {
-                    Text("Choose a preset or use Custom for any Unicode UTS-35 pattern. Put literal text in single quotes and use two single quotes for an apostrophe.")
-                        .font(Token.Font.secondary)
-                        .foregroundStyle(Token.Color.secondaryText)
+                    Text(
+                        "Choose a preset or use Custom for any Unicode UTS-35 pattern. Put literal text in single quotes and use two single quotes for an apostrophe."
+                    )
+                    .font(Token.Font.secondary)
+                    .foregroundStyle(Token.Color.secondaryText)
                 }
 
                 Section("Menu Bar Appearance") {
@@ -67,27 +76,33 @@ struct FormatPane: View {
                     .pickerStyle(.radioGroup)
 
                     if draft.menuBarLayout == .combined {
-                        TextField("Separator", text: separatorBinding,
-                                  prompt: Text(PreferenceDefaults.combinedSeparator))
-                        Text("Enter up to \(UserInputPolicy.separatorLimit) characters. Leave blank to use spacing only.")
-                            .font(Token.Font.secondary)
-                            .foregroundStyle(Token.Color.secondaryText)
+                        TextField(
+                            "Separator", text: separatorBinding,
+                            prompt: Text(PreferenceDefaults.combinedSeparator))
+                        Text(
+                            "Enter up to \(UserInputPolicy.separatorLimit) characters. Leave blank to use spacing only."
+                        )
+                        .font(Token.Font.secondary)
+                        .foregroundStyle(Token.Color.secondaryText)
 
                         if preferences.clocks.contains(where: { $0.renderMode == .analogClock }) {
                             Label(
                                 "Combined layout shows analog clocks as a leading item and time. The analog face remains available in individual layout.",
-                                systemImage: "info.circle")
-                                .font(Token.Font.secondary)
-                                .foregroundStyle(Token.Color.secondaryText)
+                                systemImage: "info.circle"
+                            )
+                            .font(Token.Font.secondary)
+                            .foregroundStyle(Token.Color.secondaryText)
                         }
                     }
 
-                    LabeledSlider(title: String(localized: "Text size"),
-                                  value: textSizeBinding,
-                                  range: PreferenceDefaults.textSizeRange, unit: "pt")
-                    LabeledSlider(title: String(localized: "Spacing"),
-                                  value: elementSpacingBinding,
-                                  range: PreferenceDefaults.elementSpacingRange, unit: "pt")
+                    LabeledSlider(
+                        title: String(localized: "Text size"),
+                        value: textSizeBinding,
+                        range: PreferenceDefaults.textSizeRange, unit: "pt")
+                    LabeledSlider(
+                        title: String(localized: "Spacing"),
+                        value: elementSpacingBinding,
+                        range: PreferenceDefaults.elementSpacingRange, unit: "pt")
                 }
             }
             .formStyle(.grouped)
@@ -97,8 +112,10 @@ struct FormatPane: View {
         }
         .frame(width: Token.Size.paneWidth, height: Token.Size.paneHeight)
         .onAppear { settingsPreview.beginAppearanceEditing() }
-        .confirmationDialog("Discard changes to Format?",
-                            isPresented: $discardConfirmationShown) {
+        .confirmationDialog(
+            "Discard changes to Format?",
+            isPresented: $discardConfirmationShown
+        ) {
             Button("Discard Changes", role: .destructive) {
                 settingsPreview.discardAppearance()
             }
@@ -145,7 +162,8 @@ struct FormatPane: View {
     }
 
     private func binding<Value>(_ keyPath: WritableKeyPath<SettingsPreview.AppearanceDraft, Value>)
-        -> Binding<Value> {
+        -> Binding<Value>
+    {
         Binding(
             get: { draft[keyPath: keyPath] },
             set: { value in
@@ -169,8 +187,9 @@ struct FormatPane: View {
             }
             Button("Save") { settingsPreview.saveAppearance() }
                 .keyboardShortcut(.defaultAction)
-                .disabled(!settingsPreview.hasAppearanceChanges
-                          || !settingsPreview.canSaveAppearance)
+                .disabled(
+                    !settingsPreview.hasAppearanceChanges
+                        || !settingsPreview.canSaveAppearance)
         }
         .padding(Token.Space.md)
     }

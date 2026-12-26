@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// A row of seven day toggles, in the reading order of the user's own calendar
 /// (Sunday first in the US, Monday first in most of Europe).

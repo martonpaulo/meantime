@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 @Suite struct PanelPlacementTests {
@@ -8,8 +9,9 @@ import Testing
 
     @Test func centersUnderAnchorWhenSpaceAllows() {
         let anchor = PanelRect(x: 650, y: 850, width: 40, height: 24)
-        let frame = PanelPlacement.frame(panelSize: panel, anchor: anchor,
-                                         visibleScreen: screen, gap: 5, margin: 8)
+        let frame = PanelPlacement.frame(
+            panelSize: panel, anchor: anchor,
+            visibleScreen: screen, gap: 5, margin: 8)
         #expect(frame.midX == anchor.midX)
         #expect(frame.maxY == anchor.minY - 5)
     }

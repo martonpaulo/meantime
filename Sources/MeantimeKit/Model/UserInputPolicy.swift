@@ -88,4 +88,3 @@ public enum ClockValidation {
         issues(for: clock).isEmpty
     }
 }
-

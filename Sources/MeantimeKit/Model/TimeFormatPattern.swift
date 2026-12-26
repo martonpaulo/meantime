@@ -38,7 +38,10 @@ public enum TimeFormatPattern {
         var fields: Set<Character> = []
         var insideLiteral = false
         for character in pattern {
-            if character == "'" { insideLiteral.toggle(); continue }
+            if character == "'" {
+                insideLiteral.toggle()
+                continue
+            }
             if insideLiteral { continue }
             if character.isLetter { fields.insert(character) }
         }

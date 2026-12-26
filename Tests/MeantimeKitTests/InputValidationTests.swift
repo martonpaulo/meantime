@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 @Suite struct UserInputPolicyTests {
@@ -27,8 +28,9 @@ import Testing
     }
 
     @Test func clockValidationReportsTheRelevantField() {
-        var clock = WorldClock(timeZoneID: "UTC", customEmoji: "🌍🌎",
-                               adornmentStyle: .emoji)
+        var clock = WorldClock(
+            timeZoneID: "UTC", customEmoji: "🌍🌎",
+            adornmentStyle: .emoji)
         #expect(ClockValidation.issues(for: clock) == [.emojiMustBeSingleCharacter])
 
         clock.adornmentStyle = .text

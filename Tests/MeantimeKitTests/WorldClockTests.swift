@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 @Suite struct WorldClockTests {
@@ -8,7 +9,7 @@ import Testing
         #expect(clock.displayLabel == "Sao Paulo")
         clock.customLabel = "Home"
         #expect(clock.displayLabel == "Home")
-        clock.customLabel = "   " // blank override is ignored
+        clock.customLabel = "   "  // blank override is ignored
         #expect(clock.displayLabel == "Sao Paulo")
     }
 
@@ -61,10 +62,11 @@ import Testing
     }
 
     @Test func codableRoundTrips() throws {
-        let clock = WorldClock(timeZoneID: "Europe/Oslo", customLabel: "Team",
-                               customEmoji: "🧑‍💻", customText: "OSL",
-                               adornmentStyle: .text, renderMode: .timeOnly,
-                               isPinned: false)
+        let clock = WorldClock(
+            timeZoneID: "Europe/Oslo", customLabel: "Team",
+            customEmoji: "🧑‍💻", customText: "OSL",
+            adornmentStyle: .text, renderMode: .timeOnly,
+            isPinned: false)
         let data = try JSONEncoder().encode(clock)
         let decoded = try JSONDecoder().decode(WorldClock.self, from: data)
         #expect(decoded == clock)

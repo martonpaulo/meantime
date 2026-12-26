@@ -1,13 +1,17 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
-private func utc(_ year: Int, _ month: Int, _ day: Int,
-                 _ hour: Int, _ minute: Int, _ second: Int) -> Date {
+private func utc(
+    _ year: Int, _ month: Int, _ day: Int,
+    _ hour: Int, _ minute: Int, _ second: Int
+) -> Date {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "UTC")!
-    return calendar.date(from: DateComponents(
-        year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
+    return calendar.date(
+        from: DateComponents(
+            year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
 }
 
 @Suite struct RegionFlagTests {
@@ -55,14 +59,18 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
         var components = Locale.Components(identifier: "en_US")
         components.hourCycle = .oneToTwelve
         let twelveHourLocale = Locale(components: components)
-        let la = TimeZone(identifier: "America/Los_Angeles")! // 02:47 at `moment`
-        #expect(formatter.string(for: moment, timeZone: la, format: .custom("HH:mm"),
-                                 locale: twelveHourLocale) == "02:47")
+        let la = TimeZone(identifier: "America/Los_Angeles")!  // 02:47 at `moment`
+        #expect(
+            formatter.string(
+                for: moment, timeZone: la, format: .custom("HH:mm"),
+                locale: twelveHourLocale) == "02:47")
         // And the reverse: an explicit 12-hour pattern survives a 24-hour locale.
         var reverse = Locale.Components(identifier: "en_US")
         reverse.hourCycle = .zeroToTwentyThree
-        #expect(formatter.string(for: moment, timeZone: la, format: .custom("h:mm a"),
-                                 locale: Locale(components: reverse)) == "2:47 AM")
+        #expect(
+            formatter.string(
+                for: moment, timeZone: la, format: .custom("h:mm a"),
+                locale: Locale(components: reverse)) == "2:47 AM")
     }
 
     @Test func reusesFormatterInstanceForSameKey() {
@@ -83,8 +91,11 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
 
         for pattern in patterns {
             #expect(TimeFormatPattern.isValid(pattern), "Expected valid pattern: \(pattern)")
-            #expect(!formatter.string(for: moment, timeZone: utcZone,
-                                      format: .custom(pattern), locale: posix).isEmpty)
+            #expect(
+                !formatter.string(
+                    for: moment, timeZone: utcZone,
+                    format: .custom(pattern), locale: posix
+                ).isEmpty)
         }
     }
 
@@ -125,13 +136,15 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
 
     private func rendered(_ format: TimeFormat) -> String {
         let clock = WorldClock(timeZoneID: "UTC")
-        return ClockFormatter().string(for: instant, clock: clock,
-                                       format: format.completeTimeOfDay, locale: british)
+        return ClockFormatter().string(
+            for: instant, clock: clock,
+            format: format.completeTimeOfDay, locale: british)
     }
 
     private var systemShortTime: String {
-        ClockFormatter().string(for: instant, clock: WorldClock(timeZoneID: "UTC"),
-                                format: .system, locale: british)
+        ClockFormatter().string(
+            for: instant, clock: WorldClock(timeZoneID: "UTC"),
+            format: .system, locale: british)
     }
 
     @Test func patternsMissingAnHourOrMinuteFallBackToSystemTime() {
@@ -152,8 +165,10 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
     }
 
     @Test func completePatternsAreKeptVerbatim() {
-        for pattern in ["HH:mm", "H:m", "h:mm a", "K:mm a", "k:mm", "HH:mm:ss",
-                        "EEEE, MMMM d, yyyy 'at' h:mm a", "HH'h'mm"] {
+        for pattern in [
+            "HH:mm", "H:m", "h:mm a", "K:mm a", "k:mm", "HH:mm:ss",
+            "EEEE, MMMM d, yyyy 'at' h:mm a", "HH'h'mm",
+        ] {
             #expect(TimeFormat.custom(pattern).completeTimeOfDay == .custom(pattern), "\(pattern)")
             #expect(rendered(.custom(pattern)) != systemShortTime || pattern == "HH:mm", "\(pattern)")
         }
@@ -167,21 +182,28 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
         // The stored setting itself is untouched, so the menu bar still obeys it.
         let stored = TimeFormat.custom("HH:ss")
         #expect(stored.customPattern == "HH:ss")
-        let menuBar = ClockFormatter().string(for: instant, clock: WorldClock(timeZoneID: "UTC"),
-                                              format: stored, locale: british)
+        let menuBar = ClockFormatter().string(
+            for: instant, clock: WorldClock(timeZoneID: "UTC"),
+            format: stored, locale: british)
         #expect(menuBar == "09:30")
     }
 
     /// Cadence follows the format the surface actually renders, so an
     /// incomplete seconds pattern no longer makes the panel wake every second.
     @Test func panelCadenceFollowsTheEffectiveFormat() {
-        #expect(TimeGranularity.finest(renderMode: .timeOnly,
-                                       format: TimeFormat.custom("ss").completeTimeOfDay) == .minute)
-        #expect(TimeGranularity.finest(renderMode: .timeOnly,
-                                       format: TimeFormat.custom("HH:ss").completeTimeOfDay) == .minute)
+        #expect(
+            TimeGranularity.finest(
+                renderMode: .timeOnly,
+                format: TimeFormat.custom("ss").completeTimeOfDay) == .minute)
+        #expect(
+            TimeGranularity.finest(
+                renderMode: .timeOnly,
+                format: TimeFormat.custom("HH:ss").completeTimeOfDay) == .minute)
         // A complete seconds pattern keeps its second cadence.
-        #expect(TimeGranularity.finest(renderMode: .timeOnly,
-                                       format: TimeFormat.custom("HH:mm:ss").completeTimeOfDay) == .second)
+        #expect(
+            TimeGranularity.finest(
+                renderMode: .timeOnly,
+                format: TimeFormat.custom("HH:mm:ss").completeTimeOfDay) == .second)
         // The menu bar keeps the user's own cadence for the same patterns.
         #expect(TimeGranularity.finest(renderMode: .timeOnly, format: .custom("ss")) == .second)
         #expect(TimeGranularity.finest(renderMode: .timeOnly, format: .custom("HH:ss")) == .second)

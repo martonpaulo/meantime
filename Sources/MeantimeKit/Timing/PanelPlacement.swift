@@ -32,9 +32,11 @@ public struct PanelRect: Equatable, Sendable {
 
 /// Pure screen-edge placement used by the AppKit panel controller and tests.
 public enum PanelPlacement {
-    public static func frame(panelSize: PanelSize, anchor: PanelRect,
-                             visibleScreen: PanelRect, gap: Double,
-                             margin: Double) -> PanelRect {
+    public static func frame(
+        panelSize: PanelSize, anchor: PanelRect,
+        visibleScreen: PanelRect, gap: Double,
+        margin: Double
+    ) -> PanelRect {
         let availableWidth = max(0, visibleScreen.width - 2 * margin)
         let availableHeight = max(0, visibleScreen.height - 2 * margin)
         let width = min(panelSize.width, availableWidth)
@@ -50,4 +52,3 @@ public enum PanelPlacement {
         return PanelRect(x: x, y: y, width: width, height: height)
     }
 }
-

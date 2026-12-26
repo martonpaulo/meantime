@@ -12,14 +12,18 @@ public final class ClockFormatter: @unchecked Sendable {
     public init() {}
 
     /// Formats `date` as seen from `clock`'s zone.
-    public func string(for date: Date, clock: WorldClock, format: TimeFormat,
-                       locale: Locale = .current) -> String {
+    public func string(
+        for date: Date, clock: WorldClock, format: TimeFormat,
+        locale: Locale = .current
+    ) -> String {
         string(for: date, timeZone: clock.timeZone, format: format, locale: locale)
     }
 
     /// Formats `date` as seen from `timeZone`.
-    public func string(for date: Date, timeZone: TimeZone, format: TimeFormat,
-                       locale: Locale = .current) -> String {
+    public func string(
+        for date: Date, timeZone: TimeZone, format: TimeFormat,
+        locale: Locale = .current
+    ) -> String {
         formatter(timeZone: timeZone, format: format, locale: locale).string(from: date)
     }
 
@@ -35,7 +39,7 @@ public final class ClockFormatter: @unchecked Sendable {
             // Short time honors the Mac's locale and 12/24-hour setting.
             formatter.dateStyle = .none
             formatter.timeStyle = .short
-        case let .custom(pattern):
+        case .custom(let pattern):
             // Honor the user's explicit pattern verbatim. macOS rewrites explicit
             // hour fields (H ↔ h a) to match the system 12/24-hour override, so
             // pin the locale's hour cycle to what the pattern actually asks for -
@@ -64,7 +68,7 @@ public final class ClockFormatter: @unchecked Sendable {
         let formatPart: String
         switch format {
         case .system: formatPart = "system"
-        case let .custom(pattern): formatPart = "custom:\(pattern)"
+        case .custom(let pattern): formatPart = "custom:\(pattern)"
         }
         return "\(timeZone.identifier)|\(locale.identifier)|\(formatPart)"
     }

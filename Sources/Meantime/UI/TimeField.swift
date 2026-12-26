@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// A fixed-width, locale-aware segmented time editor: `[h]:[mm]` on a 24-hour
 /// locale and `[h]:[mm] [AM/PM]` on a 12-hour one. Each numeric segment holds
@@ -31,13 +31,15 @@ struct TimeField: View {
         HStack(spacing: Token.Space.xxxs) {
             // Hour hugs the colon (trailing), minute follows it (leading), as in
             // native time fields, so a single-digit hour never floats mid-box.
-            digitSegment(text: $hourText, segment: .hour, alignment: .trailing,
-                         label: String(localized: "Hour"), autoAdvancesTo: .minute)
+            digitSegment(
+                text: $hourText, segment: .hour, alignment: .trailing,
+                label: String(localized: "Hour"), autoAdvancesTo: .minute)
             Text(verbatim: ":")
                 .monospacedDigit()
                 .foregroundStyle(Token.Color.primaryText)
-            digitSegment(text: $minuteText, segment: .minute, alignment: .leading,
-                         label: String(localized: "Minutes"), autoAdvancesTo: nil)
+            digitSegment(
+                text: $minuteText, segment: .minute, alignment: .leading,
+                label: String(localized: "Minutes"), autoAdvancesTo: nil)
             if uses12Hour {
                 meridiemToggle
                     .padding(.leading, Token.Space.xs)
@@ -47,7 +49,8 @@ struct TimeField: View {
         .padding(.vertical, Token.Space.xxs)
         .background(
             RoundedRectangle(cornerRadius: Token.Radius.sm, style: .continuous)
-                .fill(Token.Color.controlFill))
+                .fill(Token.Color.controlFill)
+        )
         .fixedSize()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel ?? String(localized: "Time"))
@@ -64,9 +67,11 @@ struct TimeField: View {
     /// One numeric segment: a monospaced field over a reserved two-digit box so
     /// its width never shifts between one and two digits. The reserved box and
     /// alignment keep the digits sitting against the colon, native-style.
-    private func digitSegment(text: Binding<String>, segment: Segment,
-                              alignment: TextAlignment,
-                              label: String, autoAdvancesTo next: Segment?) -> some View {
+    private func digitSegment(
+        text: Binding<String>, segment: Segment,
+        alignment: TextAlignment,
+        label: String, autoAdvancesTo next: Segment?
+    ) -> some View {
         Text(verbatim: "00")
             .monospacedDigit()
             .hidden()
@@ -138,9 +143,11 @@ struct TimeField: View {
     /// Parses the segments; on success updates the bound date and reformats to
     /// the normalized value, otherwise reverts to the last valid date.
     private func commit() {
-        guard let parsed = TimeOfDayInput.parse(
-            hour: hourText, minute: minuteText,
-            meridiem: uses12Hour ? meridiem : nil, locale: locale) else {
+        guard
+            let parsed = TimeOfDayInput.parse(
+                hour: hourText, minute: minuteText,
+                meridiem: uses12Hour ? meridiem : nil, locale: locale)
+        else {
             syncFromDate()
             return
         }

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 /// In-memory stand-in for UserDefaults so persistence is verifiable in isolation.
@@ -24,7 +25,7 @@ final class TestPreferenceStore: PreferenceStore {
         #expect(prefs.textSize == PreferenceDefaults.textSize)
         #expect(prefs.elementSpacing == PreferenceDefaults.elementSpacing)
         #expect(prefs.combinedSeparator == PreferenceDefaults.combinedSeparator)
-        #expect(prefs.clocks.count == 1) // seeded with the current zone
+        #expect(prefs.clocks.count == 1)  // seeded with the current zone
     }
 
     @Test func mutationsPersistWriteThrough() {
@@ -65,13 +66,15 @@ final class TestPreferenceStore: PreferenceStore {
 
     @Test func moveClockNudgesWithinBounds() {
         let prefs = Preferences(store: TestPreferenceStore())
-        prefs.clocks = [WorldClock(timeZoneID: "Asia/Tokyo"),
-                        WorldClock(timeZoneID: "Europe/Paris"),
-                        WorldClock(timeZoneID: "America/Lima")]
+        prefs.clocks = [
+            WorldClock(timeZoneID: "Asia/Tokyo"),
+            WorldClock(timeZoneID: "Europe/Paris"),
+            WorldClock(timeZoneID: "America/Lima"),
+        ]
         let paris = prefs.clocks[1].id
         prefs.moveClock(id: paris, by: -1)
         #expect(prefs.clocks[0].id == paris)
-        prefs.moveClock(id: paris, by: -1) // already first: no-op
+        prefs.moveClock(id: paris, by: -1)  // already first: no-op
         #expect(prefs.clocks[0].id == paris)
         prefs.moveClock(id: paris, by: 1)
         #expect(prefs.clocks[1].id == paris)
@@ -135,17 +138,20 @@ final class TestPreferenceStore: PreferenceStore {
         store.seed(16.0, forKey: "textSize")
         store.seed(7.0, forKey: "elementSpacing")
         store.seed("", forKey: "combinedSeparator")
-        store.seed(try? JSONEncoder().encode(TimeFormat.custom("h:mm a")),
-                   forKey: "timeFormat.v1")
+        store.seed(
+            try? JSONEncoder().encode(TimeFormat.custom("h:mm a")),
+            forKey: "timeFormat.v1")
 
         let prefs = Preferences(store: store)
 
-        #expect(prefs.appearance == MenuBarAppearance(
-            timeFormat: .custom("h:mm a"),
-            layout: .combined,
-            combinedSeparator: "",
-            textSize: 16,
-            elementSpacing: 7))
+        #expect(
+            prefs.appearance
+                == MenuBarAppearance(
+                    timeFormat: .custom("h:mm a"),
+                    layout: .combined,
+                    combinedSeparator: "",
+                    textSize: 16,
+                    elementSpacing: 7))
     }
 }
 
@@ -153,8 +159,9 @@ final class TestPreferenceStore: PreferenceStore {
 @Suite struct LegacyPreferenceMigrationTests {
     @Test func copiesTheLegacyDomainOnce() {
         let store = TestPreferenceStore()
-        LegacyPreferenceMigration.run(legacy: ["clocks": Data([1]), "SUEnableAutomaticChecks": true],
-                                      into: store)
+        LegacyPreferenceMigration.run(
+            legacy: ["clocks": Data([1]), "SUEnableAutomaticChecks": true],
+            into: store)
         #expect(store.data(forKey: "clocks") == Data([1]))
         #expect(store.object(forKey: "SUEnableAutomaticChecks") as? Bool == true)
 

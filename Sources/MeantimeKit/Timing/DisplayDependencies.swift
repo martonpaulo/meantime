@@ -26,10 +26,11 @@ public struct DisplayDependencies: Sendable, Equatable {
     }
 
     public static func of(renderMode: ClockRenderMode, format: TimeFormat) -> DisplayDependencies {
-        guard renderMode != .analogClock, case let .custom(pattern) = format else {
+        guard renderMode != .analogClock, case .custom(let pattern) = format else {
             // An analog face and the system short time both move every minute.
-            return DisplayDependencies(granularity: .minute,
-                                       showsDayPeriod: false, showsZoneDisplay: false)
+            return DisplayDependencies(
+                granularity: .minute,
+                showsDayPeriod: false, showsZoneDisplay: false)
         }
         let fields = TimeFormatPattern.fields(in: pattern)
         return DisplayDependencies(

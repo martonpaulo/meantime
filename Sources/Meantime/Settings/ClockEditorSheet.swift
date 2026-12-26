@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// Save-gated creation and editing inside the Clocks settings pane. The draft
 /// previews through `SettingsPreview`; preferences change only on Save.
@@ -55,14 +55,18 @@ struct ClockEditorView: View {
         } message: {
             Text("Changes are visible in the menu bar until you save or discard them.")
         }
-        .confirmationDialog("Restore this clock to its defaults?",
-                            isPresented: $restoreConfirmationShown) {
+        .confirmationDialog(
+            "Restore this clock to its defaults?",
+            isPresented: $restoreConfirmationShown
+        ) {
             Button("Restore Defaults", role: .destructive) {
                 editingSession.restoreDefaults()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The time zone stays the same. Name, leading item, menu bar style, visibility, and scheduled hours reset after you save.")
+            Text(
+                "The time zone stays the same. Name, leading item, menu bar style, visibility, and scheduled hours reset after you save."
+            )
         }
     }
 
@@ -137,7 +141,9 @@ struct ClockEditorView: View {
         } header: {
             Text("Display")
         } footer: {
-            Text("The country flag comes from the time zone. Custom emoji and text remain saved when you switch leading items.")
+            Text(
+                "The country flag comes from the time zone. Custom emoji and text remain saved when you switch leading items."
+            )
         }
     }
 
@@ -153,12 +159,14 @@ struct ClockEditorView: View {
             .disabled(!clock.isPinned)
 
             if settingsPreview.menuBarLayout == .combined,
-               clock.renderMode == .analogClock {
+                clock.renderMode == .analogClock
+            {
                 Label(
                     "Combined layout shows this clock as a leading item and time. The analog face remains available in individual layout.",
-                    systemImage: "info.circle")
-                    .font(Token.Font.secondary)
-                    .foregroundStyle(Token.Color.secondaryText)
+                    systemImage: "info.circle"
+                )
+                .font(Token.Font.secondary)
+                .foregroundStyle(Token.Color.secondaryText)
             }
         } header: {
             Text("Menu Bar")
@@ -254,8 +262,10 @@ private struct EditorPreview: View {
     }
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: Token.Space.md,
-             verticalSpacing: Token.Space.sm) {
+        Grid(
+            alignment: .leading, horizontalSpacing: Token.Space.md,
+            verticalSpacing: Token.Space.sm
+        ) {
             GridRow {
                 previewContent
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -275,7 +285,8 @@ private struct EditorPreview: View {
     @ViewBuilder private var previewContent: some View {
         HStack(spacing: Token.Space.sm) {
             if clock.renderMode != .timeOnly,
-               let adornment = clock.displayAdornment {
+                let adornment = clock.displayAdornment
+            {
                 Text(adornment)
             }
             VStack(alignment: .leading, spacing: Token.Space.xxxs) {
@@ -364,7 +375,9 @@ private struct ScheduleSection: View {
         } header: {
             Text("Schedule")
         } footer: {
-            Text("Times and days use this clock's own time zone. If an end time is earlier than its start, the schedule continues overnight into the next day. Outside these hours, the clock stays in the panel.")
+            Text(
+                "Times and days use this clock's own time zone. If an end time is earlier than its start, the schedule continues overnight into the next day. Outside these hours, the clock stays in the panel."
+            )
         }
     }
 
@@ -374,12 +387,14 @@ private struct ScheduleSection: View {
         if scheduleIssues.contains(where: { if case .noDays = $0 { return true } else { return false } }) {
             return String(localized: "Every set of scheduled hours needs at least one day.")
         }
-        return String(localized:
-            "Scheduled hours cannot have matching start and end times, repeat, or overlap on the same day.")
+        return String(
+            localized:
+                "Scheduled hours cannot have matching start and end times, repeat, or overlap on the same day.")
     }
 
     private func removeLabel(for window: ActiveWindow) -> String {
-        let hours = "\(ScheduleTime.label(fromMinute: window.startMinute)) to \(ScheduleTime.label(fromMinute: window.endMinute))"
+        let hours =
+            "\(ScheduleTime.label(fromMinute: window.startMinute)) to \(ScheduleTime.label(fromMinute: window.endMinute))"
         let days = WeekdayLabel.summary(window.days)
         return days.isEmpty
             ? String(localized: "Remove hours from \(hours)")

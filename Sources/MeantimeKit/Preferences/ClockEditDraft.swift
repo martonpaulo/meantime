@@ -37,4 +37,3 @@ public struct ClockEditDraft: Equatable, Sendable {
         return true
     }
 }
-

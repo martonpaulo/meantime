@@ -13,8 +13,10 @@ public enum TimeZoneCatalog {
         public let offsetSeconds: Int
         public let searchTerms: [String]
 
-        public init(id: String, city: String, region: String, offsetSeconds: Int,
-                    searchTerms: [String] = []) {
+        public init(
+            id: String, city: String, region: String, offsetSeconds: Int,
+            searchTerms: [String] = []
+        ) {
             self.id = id
             self.city = city
             self.region = region
@@ -48,16 +50,18 @@ public enum TimeZoneCatalog {
             let parts = identifier.split(separator: "/")
             guard let zone = TimeZone(identifier: identifier) else { return nil }
             let candidateRegion = parts.first.map(String.init)
-            let region = candidateRegion.flatMap {
-                regionOrder.dropLast().contains($0) ? $0 : nil
-            } ?? universalRegion
+            let region =
+                candidateRegion.flatMap {
+                    regionOrder.dropLast().contains($0) ? $0 : nil
+                } ?? universalRegion
             let localizedName = zone.localizedName(for: .generic, locale: .current)
             let abbreviation = zone.abbreviation(for: date)
-            return Entry(id: identifier,
-                         city: CityLabel.name(for: identifier),
-                         region: region,
-                         offsetSeconds: zone.secondsFromGMT(for: date),
-                         searchTerms: [localizedName, abbreviation].compactMap { $0 })
+            return Entry(
+                id: identifier,
+                city: CityLabel.name(for: identifier),
+                region: region,
+                offsetSeconds: zone.secondsFromGMT(for: date),
+                searchTerms: [localizedName, abbreviation].compactMap { $0 })
         }
         .sorted {
             let leftRegion = regionOrder.firstIndex(of: $0.region) ?? .max

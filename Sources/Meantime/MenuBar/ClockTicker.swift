@@ -45,10 +45,11 @@ final class ClockTicker {
         timer = nil
 
         guard let plan = planProvider?(),
-              let next = ClockUpdatePlanner.nextUpdate(after: Date(), visible: plan.visible,
-                                                       transitions: plan.transitions,
-                                                       formatter: formatter ?? ClockFormatter())
-        else { return } // nothing visible changes and nothing scheduled → no timer
+            let next = ClockUpdatePlanner.nextUpdate(
+                after: Date(), visible: plan.visible,
+                transitions: plan.transitions,
+                formatter: formatter ?? ClockFormatter())
+        else { return }  // nothing visible changes and nothing scheduled → no timer
 
         // Scheduled to an absolute date in common modes so it still fires while a
         // menu/panel is tracking, and re-armed each time to avoid drift.

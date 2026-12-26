@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// The panel's quick month calendar: the Windows-style "which day is that"
 /// glance, drawn to match the panel. Browsing months is free; picking a day
@@ -23,24 +23,32 @@ struct MonthCalendarView: View {
             header
             Grid(horizontalSpacing: Token.Space.xs, verticalSpacing: Token.Space.xs) {
                 GridRow {
-                    ForEach(Array(MonthGrid.weekdaySymbols(calendar: calendar).enumerated()),
-                            id: \.offset) { index, symbol in
+                    ForEach(
+                        Array(MonthGrid.weekdaySymbols(calendar: calendar).enumerated()),
+                        id: \.offset
+                    ) { index, symbol in
                         Text(symbol)
                             .font(Token.Font.secondary.weight(.medium))
-                            .foregroundStyle(isWeekendColumn(index)
-                                ? Token.Color.weekendText : Token.Color.secondaryText)
+                            .foregroundStyle(
+                                isWeekendColumn(index)
+                                    ? Token.Color.weekendText : Token.Color.secondaryText
+                            )
                             .frame(maxWidth: .infinity)
-                            .accessibilityLabel(calendar.weekdaySymbols[
-                                (calendar.firstWeekday - 1 + index) % 7])
+                            .accessibilityLabel(
+                                calendar.weekdaySymbols[
+                                    (calendar.firstWeekday - 1 + index) % 7]
+                            )
                             .accessibilityValue(isWeekendColumn(index) ? "Weekend" : "Weekday")
                     }
                 }
                 ForEach(Array(grid.weeks.enumerated()), id: \.offset) { _, week in
                     GridRow {
                         ForEach(week) { day in
-                            DayCell(day: day,
-                                    isSelected: isSelected(day),
-                                    isToday: calendar.isDate(day.date, inSameDayAs: timeSource.now)) {
+                            DayCell(
+                                day: day,
+                                isSelected: isSelected(day),
+                                isToday: calendar.isDate(day.date, inSameDayAs: timeSource.now)
+                            ) {
                                 select(day)
                             }
                         }
@@ -80,7 +88,8 @@ struct MonthCalendarView: View {
     /// Whether the calendar is already on the current month with no other day picked, so
     /// "Today" would do nothing and should read as disabled.
     private var isAtToday: Bool {
-        let showingCurrentMonth = panelModel.displayedMonth == nil
+        let showingCurrentMonth =
+            panelModel.displayedMonth == nil
             || calendar.isDate(visibleMonth, equalTo: timeSource.now, toGranularity: .month)
         let dayIsToday: Bool
         if let selectedDay = panelModel.selectedDay {

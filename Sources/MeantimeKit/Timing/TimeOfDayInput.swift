@@ -56,10 +56,13 @@ public enum TimeOfDayInput {
     /// - 12-hour: `1...12` pair with `meridiem`; `0`/`24` read as midnight
     ///   (`12 AM`); `13...23` are read as their 24-hour value, so `15` becomes
     ///   `3 PM`; anything larger clamps to the top of the day.
-    public static func parse(hour rawHour: String, minute rawMinute: String,
-                             meridiem: Meridiem?, locale: Locale = .current) -> Time? {
+    public static func parse(
+        hour rawHour: String, minute rawMinute: String,
+        meridiem: Meridiem?, locale: Locale = .current
+    ) -> Time? {
         guard let hourValue = digitValue(of: sanitizedDigits(rawHour)),
-              let minuteValue = digitValue(of: sanitizedDigits(rawMinute)) else {
+            let minuteValue = digitValue(of: sanitizedDigits(rawMinute))
+        else {
             return nil
         }
 
@@ -77,7 +80,8 @@ public enum TimeOfDayInput {
     /// zero-padded minute, and a meridiem on a 12-hour locale (`nil` on a
     /// 24-hour one).
     public static func segments(for time: Time, locale: Locale = .current)
-        -> (hour: String, minute: String, meridiem: Meridiem?) {
+        -> (hour: String, minute: String, meridiem: Meridiem?)
+    {
         let minute = String(format: "%02d", clamp(time.minute, to: 0...59))
         let hour24 = clamp(time.hour, to: 0...23)
         if uses12Hour(locale: locale) {
@@ -97,12 +101,12 @@ public enum TimeOfDayInput {
         let capped = min(typed, 24)
         switch capped {
         case 1...12:
-            let base = capped % 12               // 12 -> 0, so 12 AM = 0, 12 PM = 12
+            let base = capped % 12  // 12 -> 0, so 12 AM = 0, 12 PM = 12
             return meridiem == .pm ? base + 12 : base
         case 0, 24:
-            return 0                             // midnight
+            return 0  // midnight
         default:
-            return capped                        // 13...23 already 24-hour
+            return capped  // 13...23 already 24-hour
         }
     }
 
@@ -123,9 +127,9 @@ public enum TimeOfDayInput {
     }
 }
 
-private extension Character {
+extension Character {
     /// A single 0–9 decimal digit, in any script the locale might present.
-    var isDigit: Bool {
+    fileprivate var isDigit: Bool {
         guard let value = wholeNumberValue else { return false }
         return isNumber && (0...9).contains(value) && unicodeScalars.count == 1
     }

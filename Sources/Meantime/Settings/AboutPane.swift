@@ -36,19 +36,24 @@ struct AboutPane: View {
                 }
                 .padding(.vertical, Token.Space.xs)
                 LabeledContent("Version", value: "\(version) (build \(build))")
-                LabeledContent("Bundle identifier",
-                               value: Bundle.main.bundleIdentifier ?? "com.martonpaulo.meantime")
+                LabeledContent(
+                    "Bundle identifier",
+                    value: Bundle.main.bundleIdentifier ?? "com.martonpaulo.meantime")
             }
 
             Section {
-                Link("Meantime Website",
-                     destination: URL(string: "https://meantime.martonpaulo.com/")!)
-                Link("Meantime on GitHub",
-                     destination: URL(string: "https://github.com/martonpaulo/meantime")!)
-                Link("Report an Issue",
-                     destination: ReportBugLink.url)
-                Link("Latest Release",
-                     destination: URL(string: "https://github.com/martonpaulo/meantime/releases/latest")!)
+                Link(
+                    "Meantime Website",
+                    destination: URL(string: "https://meantime.martonpaulo.com/")!)
+                Link(
+                    "Meantime on GitHub",
+                    destination: URL(string: "https://github.com/martonpaulo/meantime")!)
+                Link(
+                    "Report an Issue",
+                    destination: ReportBugLink.url)
+                Link(
+                    "Latest Release",
+                    destination: URL(string: "https://github.com/martonpaulo/meantime/releases/latest")!)
             }
 
             Section {

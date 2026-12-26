@@ -30,7 +30,10 @@ public enum PreferenceDefaults {
 
     /// First-run seed: one pinned clock for the Mac's own zone.
     public static var clocks: [WorldClock] {
-        [WorldClock(timeZoneID: TimeZone.current.identifier,
-                    renderMode: .flagAndTime, isPinned: true)]
+        [
+            WorldClock(
+                timeZoneID: TimeZone.current.identifier,
+                renderMode: .flagAndTime, isPinned: true)
+        ]
     }
 }

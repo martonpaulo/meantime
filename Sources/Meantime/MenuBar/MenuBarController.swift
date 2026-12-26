@@ -20,8 +20,10 @@ final class MenuBarController: NSObject {
     private var entries: [(item: NSStatusItem, clockID: UUID?)] = []
     private var shownSignature = ""
 
-    init(preferences: Preferences, settingsPreview: SettingsPreview, timeSource: TimeSource,
-         formatter: ClockFormatter, actions: PanelActions) {
+    init(
+        preferences: Preferences, settingsPreview: SettingsPreview, timeSource: TimeSource,
+        formatter: ClockFormatter, actions: PanelActions
+    ) {
         self.preferences = preferences
         self.settingsPreview = settingsPreview
         self.timeSource = timeSource
@@ -38,21 +40,21 @@ final class MenuBarController: NSObject {
 
         panel.onVisibilityChange = { [weak self] shown in
             if shown { self?.panelModel.reset() }
-            self?.ticker.refresh() // panel open ⇒ finer cadence; closed ⇒ relax
+            self?.ticker.refresh()  // panel open ⇒ finer cadence; closed ⇒ relax
         }
         ticker.onTick = { [weak self] in self?.handleTick() }
         ticker.planProvider = { [weak self] in self?.plan() ?? (visible: [], transitions: []) }
         ticker.formatter = formatter
 
         observePreferences()
-        ticker.refresh() // first paint + arm
+        ticker.refresh()  // first paint + arm
     }
 
     // MARK: Ticking
 
     private func handleTick() {
         timeSource.advance()  // drives the SwiftUI panel
-        syncItems()           // drives the AppKit items (and scheduled hide/show)
+        syncItems()  // drives the AppKit items (and scheduled hide/show)
     }
 
     /// The wake plan: granularity of everything visible, plus the next
@@ -63,29 +65,36 @@ final class MenuBarController: NSObject {
 
         for clock in shownClocks(at: now) {
             let mode = settingsPreview.menuBarLayout == .combined ? textualMode(for: clock) : clock.renderMode
-            visible.append(Self.contribution(renderMode: mode, format: settingsPreview.timeFormat,
-                                             timeZone: clock.timeZone))
+            visible.append(
+                Self.contribution(
+                    renderMode: mode, format: settingsPreview.timeFormat,
+                    timeZone: clock.timeZone))
         }
         if panel.isShown {
             // Panel rows always show complete time, even for hour-only bars.
             let panelFormat = PanelRowFormatter.effectiveFormat(settingsPreview.timeFormat)
             for clock in settingsPreview.clocks {
-                visible.append(Self.contribution(renderMode: .timeOnly, format: panelFormat,
-                                                 timeZone: clock.timeZone))
+                visible.append(
+                    Self.contribution(
+                        renderMode: .timeOnly, format: panelFormat,
+                        timeZone: clock.timeZone))
             }
         }
         let transitions = settingsPreview.clocks.compactMap { clock -> Date? in
             guard clock.isPinned else { return nil }
-            return ClockSchedule.nextTransition(after: now, windows: clock.activeWindows,
-                                                timeZone: clock.timeZone)
+            return ClockSchedule.nextTransition(
+                after: now, windows: clock.activeWindows,
+                timeZone: clock.timeZone)
         }
         return (visible, transitions)
     }
 
     /// One visible contribution. The domain decides what the format depends on;
     /// this controller only reports what is on screen and in which zone.
-    static func contribution(renderMode: ClockRenderMode, format: TimeFormat,
-                             timeZone: TimeZone) -> ClockUpdatePlanner.Visible {
+    static func contribution(
+        renderMode: ClockRenderMode, format: TimeFormat,
+        timeZone: TimeZone
+    ) -> ClockUpdatePlanner.Visible {
         let dependencies = DisplayDependencies.of(renderMode: renderMode, format: format)
         return .init(
             granularity: dependencies.granularity,
@@ -132,7 +141,7 @@ final class MenuBarController: NSObject {
 
         switch (shown.isEmpty, settingsPreview.menuBarLayout) {
         case (true, _):
-            entries.append((makeStatusItem(), nil)) // always reachable
+            entries.append((makeStatusItem(), nil))  // always reachable
         case (false, .combined):
             entries.append((makeStatusItem(), nil))
         case (false, .individual):
@@ -169,16 +178,18 @@ final class MenuBarController: NSObject {
         }
         button.cell?.lineBreakMode = .byTruncatingTail
         let desiredWidth = button.attributedTitle.size().width + Token.Space.lg
-        item.length = min(max(desiredWidth, Token.Size.hitTarget),
-                          Token.Size.statusItemMaxWidth)
+        item.length = min(
+            max(desiredWidth, Token.Size.hitTarget),
+            Token.Size.statusItemMaxWidth)
     }
 
     private func apply(_ clock: WorldClock, to button: NSStatusBarButton, now: Date) {
         let time = formatter.string(for: now, clock: clock, format: settingsPreview.timeFormat)
         switch clock.renderMode {
         case .analogClock:
-            button.image = AnalogClockRenderer.image(for: now, timeZone: clock.timeZone,
-                                                      pointSize: Token.Size.analogClock)
+            button.image = AnalogClockRenderer.image(
+                for: now, timeZone: clock.timeZone,
+                pointSize: Token.Size.analogClock)
             button.imagePosition = .imageOnly
             button.attributedTitle = NSAttributedString(string: "")
         case .timeOnly:
@@ -209,8 +220,10 @@ final class MenuBarController: NSObject {
         button.attributedTitle = StatusItemTitle.combined(
             entries: entries, separator: settingsPreview.combinedSeparator,
             textSize: settingsPreview.textSize, spacing: settingsPreview.elementSpacing)
-        let summary = shown.map { "\($0.displayLabel) \(formatter.string(for: now, clock: $0, format: settingsPreview.timeFormat))" }
-            .joined(separator: ", ")
+        let summary = shown.map {
+            "\($0.displayLabel) \(formatter.string(for: now, clock: $0, format: settingsPreview.timeFormat))"
+        }
+        .joined(separator: ", ")
         button.toolTip = summary
         button.setAccessibilityLabel(summary)
     }

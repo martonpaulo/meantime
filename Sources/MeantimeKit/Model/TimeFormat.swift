@@ -11,14 +11,14 @@ public enum TimeFormat: Codable, Hashable, Sendable {
 
     /// The explicit pattern, when the format is custom.
     public var customPattern: String? {
-        if case let .custom(pattern) = self { return pattern }
+        if case .custom(let pattern) = self { return pattern }
         return nil
     }
 
     public var isSystem: Bool { self == .system }
 }
 
-public extension TimeFormat {
+extension TimeFormat {
     /// A format guaranteed to answer "what time is it".
     ///
     /// A custom pattern qualifies only when it shows both an hour and a minute.
@@ -27,8 +27,8 @@ public extension TimeFormat {
     /// states the time. Anything short of that falls back to the system short
     /// time, the presentation a coarse menu bar already uses here. The user's
     /// stored pattern is never rewritten.
-    var completeTimeOfDay: TimeFormat {
-        guard case let .custom(pattern) = self else { return self }
+    public var completeTimeOfDay: TimeFormat {
+        guard case .custom(let pattern) = self else { return self }
         let fields = TimeFormatPattern.fields(in: pattern)
         return TimeFormatPattern.showsHour(fields) && TimeFormatPattern.showsMinute(fields)
             ? self

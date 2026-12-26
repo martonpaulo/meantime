@@ -28,8 +28,10 @@ public enum WeekdayLabel {
     /// caption or an accessibility label: "Mon, Wed, Fri". Empty stays empty -
     /// a schedule row with no days is a validation error, not something to
     /// describe.
-    public static func summary(_ days: Set<Weekday>, locale: Locale = .current,
-                               calendar: Calendar = .current) -> String {
+    public static func summary(
+        _ days: Set<Weekday>, locale: Locale = .current,
+        calendar: Calendar = .current
+    ) -> String {
         Weekday.ordered(for: calendar)
             .filter(days.contains)
             .map { short($0, locale: locale) }

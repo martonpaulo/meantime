@@ -27,8 +27,10 @@ public enum ClockUpdatePlanner {
             }
         }
 
-        public init(granularity: TimeGranularity, timeZone: TimeZone,
-                    rendered: RenderedOutput? = nil) {
+        public init(
+            granularity: TimeGranularity, timeZone: TimeZone,
+            rendered: RenderedOutput? = nil
+        ) {
             self.granularity = granularity
             self.timeZone = timeZone
             self.rendered = rendered
@@ -48,12 +50,16 @@ public enum ClockUpdatePlanner {
     ) -> Date? {
         var deadlines: [Date] = []
         for item in visible {
-            deadlines.append(nextBoundary(after: now, granularity: item.granularity,
-                                          timeZone: item.timeZone, calendar: calendar))
+            deadlines.append(
+                nextBoundary(
+                    after: now, granularity: item.granularity,
+                    timeZone: item.timeZone, calendar: calendar))
             guard let rendered = item.rendered else { continue }
-            if let change = nextRenderedChange(after: now, format: rendered.format,
-                                               timeZone: item.timeZone, locale: rendered.locale,
-                                               formatter: formatter, calendar: calendar) {
+            if let change = nextRenderedChange(
+                after: now, format: rendered.format,
+                timeZone: item.timeZone, locale: rendered.locale,
+                formatter: formatter, calendar: calendar)
+            {
                 deadlines.append(change)
             }
         }
@@ -91,15 +97,16 @@ public enum ClockUpdatePlanner {
             // Hour ends, taken from the same future-safe interval helper the
             // ordinary cadence uses, so a repeated or fractional hour advances.
             var cursor = now
-            for _ in 0 ..< dayPeriodHorizonHours {
-                cursor = nextBoundary(after: cursor, granularity: .hour,
-                                      timeZone: timeZone, calendar: calendar)
+            for _ in 0..<dayPeriodHorizonHours {
+                cursor = nextBoundary(
+                    after: cursor, granularity: .hour,
+                    timeZone: timeZone, calendar: calendar)
                 candidates.append(cursor)
             }
         }
         if dependencies.showsZoneDisplay {
             var cursor = now
-            for _ in 0 ..< zoneTransitionsExamined {
+            for _ in 0..<zoneTransitionsExamined {
                 guard let jump = timeZone.nextDaylightSavingTimeTransition(after: cursor) else { break }
                 candidates.append(jump)
                 cursor = jump
@@ -108,8 +115,10 @@ public enum ClockUpdatePlanner {
 
         let current = formatter.string(for: now, timeZone: timeZone, format: format, locale: locale)
         for candidate in candidates.sorted() where candidate > now {
-            if formatter.string(for: candidate, timeZone: timeZone,
-                                format: format, locale: locale) != current {
+            if formatter.string(
+                for: candidate, timeZone: timeZone,
+                format: format, locale: locale) != current
+            {
                 return candidate
             }
         }

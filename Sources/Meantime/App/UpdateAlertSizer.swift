@@ -1,6 +1,6 @@
 import AppKit
-import WebKit
 import MeantimeKit
+import WebKit
 
 /// Fits Sparkle's update window to its release notes (#33). Sparkle has no API
 /// for the window's size and restores the last one it saved, so the notes opened

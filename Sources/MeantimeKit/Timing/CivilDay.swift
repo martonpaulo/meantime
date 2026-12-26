@@ -8,7 +8,8 @@ public enum CivilDay {
     /// `-1` one behind; `0` the same day.
     public static func offset(at date: Date, reference: TimeZone, target: TimeZone) -> Int {
         guard let referenceDay = civilMidnightInUTC(of: date, zone: reference),
-              let targetDay = civilMidnightInUTC(of: date, zone: target) else { return 0 }
+            let targetDay = civilMidnightInUTC(of: date, zone: target)
+        else { return 0 }
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!
         return utc.dateComponents([.day], from: referenceDay, to: targetDay).day ?? 0

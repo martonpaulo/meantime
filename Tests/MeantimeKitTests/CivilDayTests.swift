@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 private func utc(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Date {
@@ -20,7 +21,7 @@ private func utc(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: I
     }
 
     @Test func sameDayIsZero() {
-        let moment = utc(2026, 7, 23, 12, 0) // midday UTC, both zones on the 23rd/24th? check same-zone
+        let moment = utc(2026, 7, 23, 12, 0)  // midday UTC, both zones on the 23rd/24th? check same-zone
         #expect(CivilDay.offset(at: moment, reference: la, target: la) == 0)
     }
 }

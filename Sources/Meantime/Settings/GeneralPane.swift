@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// Startup, updates, and reset. Launch-at-login renders the real system status,
 /// including a registration still waiting for the user's approval, and re-reads
@@ -24,18 +24,23 @@ struct GeneralPane: View {
             Section {
                 // The setter runs only on an explicit user action; rendering and
                 // refreshing never register or unregister anything.
-                Toggle("Open Meantime at login", isOn: Binding(
-                    get: { loginItem.status == .enabled },
-                    set: { loginItem.request(enabled: $0) }))
-                    .disabled(loginItem.status == .unavailable)
+                Toggle(
+                    "Open Meantime at login",
+                    isOn: Binding(
+                        get: { loginItem.status == .enabled },
+                        set: { loginItem.request(enabled: $0) })
+                )
+                .disabled(loginItem.status == .unavailable)
 
                 if loginItem.status == .requiresApproval {
                     LabeledContent {
                         Button("Open Login Items…") { loginItem.openLoginItemsSettings() }
                     } label: {
-                        Text("Waiting for your approval in System Settings. Meantime will not open at login until you allow it.")
-                            .font(Token.Font.secondary)
-                            .foregroundStyle(Token.Color.secondaryText)
+                        Text(
+                            "Waiting for your approval in System Settings. Meantime will not open at login until you allow it."
+                        )
+                        .font(Token.Font.secondary)
+                        .foregroundStyle(Token.Color.secondaryText)
                     }
                 }
                 if loginItem.status == .unavailable {
@@ -44,11 +49,13 @@ struct GeneralPane: View {
                         .foregroundStyle(Token.Color.secondaryText)
                 }
                 if let failure = loginItem.lastFailure {
-                    Text(failure == .enable
-                         ? "Meantime couldn't be added to Login Items. Move it to Applications, then try again."
-                         : "Meantime couldn't be removed from Login Items. Remove it in System Settings instead.")
-                        .font(Token.Font.secondary)
-                        .foregroundStyle(Token.Color.secondaryText)
+                    Text(
+                        failure == .enable
+                            ? "Meantime couldn't be added to Login Items. Move it to Applications, then try again."
+                            : "Meantime couldn't be removed from Login Items. Remove it in System Settings instead."
+                    )
+                    .font(Token.Font.secondary)
+                    .foregroundStyle(Token.Color.secondaryText)
                 }
             }
 
@@ -79,14 +86,18 @@ struct GeneralPane: View {
                         restoreConfirmationShown = true
                     }
                 }
-                .confirmationDialog("Restore all settings to their defaults?",
-                                    isPresented: $restoreConfirmationShown) {
+                .confirmationDialog(
+                    "Restore all settings to their defaults?",
+                    isPresented: $restoreConfirmationShown
+                ) {
                     Button("Restore Defaults", role: .destructive) {
                         preferences.restoreDefaults()
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("Your clocks, format, and appearance return to the defaults. Login and update settings are not affected.")
+                    Text(
+                        "Your clocks, format, and appearance return to the defaults. Login and update settings are not affected."
+                    )
                 }
             }
         }
@@ -98,9 +109,13 @@ struct GeneralPane: View {
         // retained pane, and on coming back from System Settings. Reads only:
         // no timer, no polling, and never a registration.
         .onAppear { loginItem.refresh() }
-        .onReceive(NotificationCenter.default.publisher(
-            for: NSApplication.didBecomeActiveNotification)) { _ in loginItem.refresh() }
-        .onReceive(NotificationCenter.default.publisher(
-            for: .settingsPaneDidAppear)) { _ in loginItem.refresh() }
+        .onReceive(
+            NotificationCenter.default.publisher(
+                for: NSApplication.didBecomeActiveNotification)
+        ) { _ in loginItem.refresh() }
+        .onReceive(
+            NotificationCenter.default.publisher(
+                for: .settingsPaneDidAppear)
+        ) { _ in loginItem.refresh() }
     }
 }

@@ -24,8 +24,10 @@ enum PanelRowFormatter {
         format.completeTimeOfDay
     }
 
-    static func rows(clocks: [WorldClock], at date: Date, format menuBarFormat: TimeFormat,
-                     formatter: ClockFormatter, locale: Locale = .current) -> [PanelRow] {
+    static func rows(
+        clocks: [WorldClock], at date: Date, format menuBarFormat: TimeFormat,
+        formatter: ClockFormatter, locale: Locale = .current
+    ) -> [PanelRow] {
         let format = effectiveFormat(menuBarFormat)
         return clocks.map { clock in
             PanelRow(

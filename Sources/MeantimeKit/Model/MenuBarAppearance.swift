@@ -8,9 +8,11 @@ public struct MenuBarAppearance: Codable, Equatable, Sendable {
     public var textSize: Double
     public var elementSpacing: Double
 
-    public init(timeFormat: TimeFormat, layout: MenuBarLayout,
-                combinedSeparator: String, textSize: Double,
-                elementSpacing: Double) {
+    public init(
+        timeFormat: TimeFormat, layout: MenuBarLayout,
+        combinedSeparator: String, textSize: Double,
+        elementSpacing: Double
+    ) {
         self.timeFormat = timeFormat
         self.layout = layout
         self.combinedSeparator = combinedSeparator
@@ -18,4 +20,3 @@ public struct MenuBarAppearance: Codable, Equatable, Sendable {
         self.elementSpacing = elementSpacing
     }
 }
-

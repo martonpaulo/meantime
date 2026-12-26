@@ -15,8 +15,10 @@ public struct ActiveWindow: Codable, Hashable, Sendable, Identifiable {
     /// 1...1440, minutes from the zone's midnight.
     public var endMinute: Int
 
-    public init(id: UUID = UUID(), days: Set<Weekday> = Weekday.everyDay,
-                startMinute: Int, endMinute: Int) {
+    public init(
+        id: UUID = UUID(), days: Set<Weekday> = Weekday.everyDay,
+        startMinute: Int, endMinute: Int
+    ) {
         self.id = id
         self.days = days
         self.startMinute = startMinute
@@ -81,8 +83,10 @@ public enum ClockSchedule {
 
     /// The next instant visibility flips (on either edge of any window), so the
     /// scheduler can wake exactly then. Nil when there is no schedule.
-    public static func nextTransition(after date: Date, windows: [ActiveWindow],
-                                      timeZone: TimeZone) -> Date? {
+    public static func nextTransition(
+        after date: Date, windows: [ActiveWindow],
+        timeZone: TimeZone
+    ) -> Date? {
         let windows = validWindows(windows)
         guard !windows.isEmpty else { return nil }
         var calendar = Calendar(identifier: .gregorian)
@@ -114,22 +118,24 @@ public enum ClockSchedule {
         let days = offsets.map { calendar.date(byAdding: .day, value: $0, to: startOfDay) }
         let dayHasJump = days.indices.map { index -> Bool in
             guard let start = days[index],
-                  let end = index + 1 < days.count ? days[index + 1] : nil else { return true }
+                let end = index + 1 < days.count ? days[index + 1] : nil
+            else { return true }
             return jumps.contains { $0 > start && $0 < end }
         }
 
         for index in offsets.indices where offsets[index] <= 8 {
             guard let day = days[index],
-                  let weekday = Weekday(calendarWeekday: calendar.component(.weekday, from: day))
+                let weekday = Weekday(calendarWeekday: calendar.component(.weekday, from: day))
             else { continue }
             for window in windows where window.days.contains(weekday) {
                 for edge in [window.startMinute, window.startMinute + window.durationMinutes] {
                     // An edge past midnight belongs to the following civil day.
                     let dayIndex = index + edge / 1_440
                     guard dayIndex < days.count, let base = days[dayIndex] else { continue }
-                    collectRealizations(ofMinute: edge % 1_440, onDay: base, calendar: calendar,
-                                        dayHasJump: dayHasJump[dayIndex], after: date,
-                                        into: &candidates)
+                    collectRealizations(
+                        ofMinute: edge % 1_440, onDay: base, calendar: calendar,
+                        dayHasJump: dayHasJump[dayIndex], after: date,
+                        into: &candidates)
                 }
             }
         }
@@ -155,9 +161,11 @@ public enum ClockSchedule {
     /// which is exactly what `isActive` sees. Matching is strict on purpose: a
     /// nonexistent 02:30 must not be normalized into 03:30 and reported as a
     /// wake that the wall clock never reaches.
-    private static func collectRealizations(ofMinute inDay: Int, onDay base: Date,
-                                            calendar: Calendar, dayHasJump: Bool, after date: Date,
-                                            into candidates: inout Set<Date>) {
+    private static func collectRealizations(
+        ofMinute inDay: Int, onDay base: Date,
+        calendar: Calendar, dayHasJump: Bool, after date: Date,
+        into candidates: inout Set<Date>
+    ) {
         // On a day with no offset change every wall time exists exactly once, so
         // build it from components. The strict calendar search below is an order
         // of magnitude dearer, and almost every day is an ordinary day.
@@ -176,11 +184,14 @@ public enum ClockSchedule {
 
         let searchFrom = calendar.startOfDay(for: base).addingTimeInterval(-1)
         for policy: Calendar.RepeatedTimePolicy in [.first, .last] {
-            guard let instant = calendar.nextDate(after: searchFrom, matching: match,
-                                                  matchingPolicy: .strict,
-                                                  repeatedTimePolicy: policy,
-                                                  direction: .forward),
-                  calendar.isDate(instant, inSameDayAs: base), instant > date else { continue }
+            guard
+                let instant = calendar.nextDate(
+                    after: searchFrom, matching: match,
+                    matchingPolicy: .strict,
+                    repeatedTimePolicy: policy,
+                    direction: .forward),
+                calendar.isDate(instant, inSameDayAs: base), instant > date
+            else { continue }
             candidates.insert(instant)
         }
     }
@@ -205,7 +216,8 @@ public enum ScheduleValidation {
         var result: [ScheduleValidationIssue] = []
         for window in windows {
             guard (0..<1_440).contains(window.startMinute),
-                  (0...1_440).contains(window.endMinute) else {
+                (0...1_440).contains(window.endMinute)
+            else {
                 result.append(.outOfBounds(windowID: window.id))
                 continue
             }
@@ -227,10 +239,12 @@ public enum ScheduleValidation {
                 let first = windows[firstIndex]
                 let second = windows[secondIndex]
                 guard let firstCover = coverage[firstIndex],
-                      let secondCover = coverage[secondIndex] else { continue }
+                    let secondCover = coverage[secondIndex]
+                else { continue }
                 if first.startMinute == second.startMinute,
-                   first.endMinute == second.endMinute,
-                   first.days == second.days {
+                    first.endMinute == second.endMinute,
+                    first.days == second.days
+                {
                     result.append(.duplicate(firstID: first.id, secondID: second.id))
                 } else if !firstCover.isDisjoint(with: secondCover) {
                     result.append(.overlap(firstID: first.id, secondID: second.id))
@@ -305,16 +319,18 @@ public enum ScheduleSuggestion {
         // like this, weekends like that"), so first offer the untouched days at
         // hours the user already chose.
         if let hours = existing.first, !free.isEmpty {
-            let candidate = ActiveWindow(days: free, startMinute: hours.startMinute,
-                                         endMinute: hours.endMinute)
+            let candidate = ActiveWindow(
+                days: free, startMinute: hours.startMinute,
+                endMinute: hours.endMinute)
             if fits(candidate) { return candidate }
         }
 
         for days in free.isEmpty ? [Weekday.everyDay] : [free, Weekday.everyDay] {
             for duration in [4 * 60, 2 * 60, 60] {
                 for start in stride(from: 0, to: 1_440, by: 60) {
-                    let candidate = ActiveWindow(days: days, startMinute: start,
-                                                 endMinute: (start + duration) % 1_440)
+                    let candidate = ActiveWindow(
+                        days: days, startMinute: start,
+                        endMinute: (start + duration) % 1_440)
                     if fits(candidate) { return candidate }
                 }
             }

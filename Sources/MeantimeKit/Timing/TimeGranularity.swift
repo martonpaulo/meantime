@@ -18,8 +18,8 @@ public enum TimeGranularity: Int, Comparable, Sendable, CaseIterable {
         // An analog face moves its minute hand every minute regardless of format.
         if renderMode == .analogClock { return .minute }
         switch format {
-        case .system: return .minute // system short time shows minutes
-        case let .custom(pattern): return from(pattern: pattern)
+        case .system: return .minute  // system short time shows minutes
+        case .custom(let pattern): return from(pattern: pattern)
         }
     }
 

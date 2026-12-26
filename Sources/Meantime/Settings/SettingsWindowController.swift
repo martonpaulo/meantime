@@ -27,9 +27,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let formatter: ClockFormatter
     private let updateManager: UpdateManager
 
-    init(preferences: Preferences, settingsPreview: SettingsPreview,
-         clockEditingSession: ClockEditingSession,
-         formatter: ClockFormatter, updateManager: UpdateManager) {
+    init(
+        preferences: Preferences, settingsPreview: SettingsPreview,
+        clockEditingSession: ClockEditingSession,
+        formatter: ClockFormatter, updateManager: UpdateManager
+    ) {
         self.preferences = preferences
         self.settingsPreview = settingsPreview
         self.clockEditingSession = clockEditingSession
@@ -38,13 +40,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         super.init()
     }
 
-#if DEBUG
-    /// Debug-only: gives the termination fixture a window to host prompts on,
-    /// without going through `show()` and its reopening discard path.
-    func attachForTesting(window: NSWindow) {
-        self.window = window
-    }
-#endif
+    #if DEBUG
+        /// Debug-only: gives the termination fixture a window to host prompts on,
+        /// without going through `show()` and its reopening discard path.
+        func attachForTesting(window: NSWindow) {
+            self.window = window
+        }
+    #endif
 
     /// True when quitting or closing now would silently drop a draft.
     var hasPendingDrafts: Bool {
@@ -60,8 +62,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// mean undoing something the user explicitly asked for.
     func resolvePendingDrafts(completion: @escaping (Bool) -> Void) {
         // Repeated Quit while a sheet is up must not stack a second prompt.
-        guard !isResolvingPendingDrafts else { completion(false); return }
-        guard let window else { completion(true); return }
+        guard !isResolvingPendingDrafts else {
+            completion(false)
+            return
+        }
+        guard let window else {
+            completion(true)
+            return
+        }
         isResolvingPendingDrafts = true
 
         // Bring the window forward directly: `show()` would take the reopening
@@ -71,7 +79,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
         resolveClockDraft(in: window) { [weak self] proceed in
             guard let self else { return }
-            guard proceed else { finishResolving(false, completion); return }
+            guard proceed else {
+                finishResolving(false, completion)
+                return
+            }
             resolveAppearanceDraft(in: window) { [weak self] proceed in
                 self?.finishResolving(proceed, completion)
             }
@@ -79,7 +90,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func resolveClockDraft(in window: NSWindow, completion: @escaping (Bool) -> Void) {
-        guard clockEditingSession.hasUnsavedChanges else { completion(true); return }
+        guard clockEditingSession.hasUnsavedChanges else {
+            completion(true)
+            return
+        }
         confirmations.clock(window, clockEditingSession) { [weak self] shouldLeave in
             guard let self else { return completion(false) }
             // Postcondition: a Save that did not actually clear the draft (an
@@ -89,7 +103,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func resolveAppearanceDraft(in window: NSWindow, completion: @escaping (Bool) -> Void) {
-        guard settingsPreview.hasAppearanceChanges else { completion(true); return }
+        guard settingsPreview.hasAppearanceChanges else {
+            completion(true)
+            return
+        }
         confirmations.appearance(window, settingsPreview) { [weak self] shouldLeave in
             guard let self else { return completion(false) }
             completion(shouldLeave && !settingsPreview.hasAppearanceChanges)
@@ -104,11 +121,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     func show(pane: SettingsPane? = nil) {
         let firstShow = window == nil
         if window == nil {
-            let tabs = SettingsTabViewController(preferences: preferences,
-                                                 settingsPreview: settingsPreview,
-                                                 clockEditingSession: clockEditingSession,
-                                                 formatter: formatter,
-                                                 updateManager: updateManager)
+            let tabs = SettingsTabViewController(
+                preferences: preferences,
+                settingsPreview: settingsPreview,
+                clockEditingSession: clockEditingSession,
+                formatter: formatter,
+                updateManager: updateManager)
             let newWindow = NSWindow(contentViewController: tabs)
             newWindow.styleMask = [.titled, .closable, .miniaturizable]
             newWindow.title = "Meantime Settings"
@@ -158,24 +176,29 @@ final class SettingsTabViewController: NSTabViewController {
     private let clockEditingSession: ClockEditingSession
     var confirmations: DraftConfirmations = .native
 
-    init(preferences: Preferences, settingsPreview: SettingsPreview,
-         clockEditingSession: ClockEditingSession,
-         formatter: ClockFormatter, updateManager: UpdateManager) {
+    init(
+        preferences: Preferences, settingsPreview: SettingsPreview,
+        clockEditingSession: ClockEditingSession,
+        formatter: ClockFormatter, updateManager: UpdateManager
+    ) {
         self.settingsPreview = settingsPreview
         self.clockEditingSession = clockEditingSession
         super.init(nibName: nil, bundle: nil)
         tabStyle = .toolbar
         transitionOptions = []
-        addPane(title: "Clocks", symbol: "globe",
-                view: ClocksPane(formatter: formatter)
-                    .environment(preferences)
-                    .environment(settingsPreview)
-                    .environment(clockEditingSession))
-        addPane(title: "Format", symbol: "textformat",
-                view: FormatPane()
-                    .environment(preferences).environment(settingsPreview))
-        addPane(title: "General", symbol: "gearshape",
-                view: GeneralPane(updateManager: updateManager).environment(preferences))
+        addPane(
+            title: "Clocks", symbol: "globe",
+            view: ClocksPane(formatter: formatter)
+                .environment(preferences)
+                .environment(settingsPreview)
+                .environment(clockEditingSession))
+        addPane(
+            title: "Format", symbol: "textformat",
+            view: FormatPane()
+                .environment(preferences).environment(settingsPreview))
+        addPane(
+            title: "General", symbol: "gearshape",
+            view: GeneralPane(updateManager: updateManager).environment(preferences))
         addPane(title: "About", symbol: "info.circle", view: AboutPane())
         let saved = UserDefaults.standard.integer(forKey: Self.selectedPaneKey)
         if saved >= 0, saved < tabViewItems.count {
@@ -209,24 +232,29 @@ final class SettingsTabViewController: NSTabViewController {
         UserDefaults.standard.set(selectedTabViewItemIndex, forKey: Self.selectedPaneKey)
     }
 
-    override func tabView(_ tabView: NSTabView,
-                          shouldSelect tabViewItem: NSTabViewItem?) -> Bool {
+    override func tabView(
+        _ tabView: NSTabView,
+        shouldSelect tabViewItem: NSTabViewItem?
+    ) -> Bool {
         guard super.tabView(tabView, shouldSelect: tabViewItem) else { return false }
         guard let tabViewItem, tabViewItem !== tabView.selectedTabViewItem else { return true }
         if tabView.selectedTabViewItem?.label == "Clocks",
-           clockEditingSession.hasUnsavedChanges,
-           let window = view.window {
+            clockEditingSession.hasUnsavedChanges,
+            let window = view.window
+        {
             confirmations.clock(window, clockEditingSession) { shouldLeave in
                 if shouldLeave { tabView.selectTabViewItem(tabViewItem) }
             }
             return false
         }
         if tabView.selectedTabViewItem?.label == "Clocks",
-           clockEditingSession.isActive {
+            clockEditingSession.isActive
+        {
             clockEditingSession.discardForExternalNavigation()
         }
         guard tabView.selectedTabViewItem?.label == "Format",
-              tabViewItem !== tabView.selectedTabViewItem else { return true }
+            tabViewItem !== tabView.selectedTabViewItem
+        else { return true }
         guard settingsPreview.hasAppearanceChanges else {
             settingsPreview.discardAppearance()
             return true
@@ -243,8 +271,10 @@ final class SettingsTabViewController: NSTabViewController {
 /// Native Save / Discard / Cancel prompt shared by tab changes and window
 /// closing. Save is unavailable while a custom pattern is structurally invalid.
 @MainActor
-func confirmUnsavedAppearance(in window: NSWindow, settingsPreview: SettingsPreview,
-                                      completion: @escaping (Bool) -> Void) {
+func confirmUnsavedAppearance(
+    in window: NSWindow, settingsPreview: SettingsPreview,
+    completion: @escaping (Bool) -> Void
+) {
     let alert = NSAlert()
     alert.messageText = "Save changes to Format?"
     alert.informativeText = "The menu bar is showing changes that have not been saved."
@@ -270,10 +300,13 @@ func confirmUnsavedAppearance(in window: NSWindow, settingsPreview: SettingsPrev
 
 /// Native Save / Discard / Cancel prompt for the inline clock editor.
 @MainActor
-func confirmUnsavedClock(in window: NSWindow, session: ClockEditingSession,
-                                 completion: @escaping (Bool) -> Void) {
+func confirmUnsavedClock(
+    in window: NSWindow, session: ClockEditingSession,
+    completion: @escaping (Bool) -> Void
+) {
     let alert = NSAlert()
-    alert.messageText = session.draft?.isNew == true
+    alert.messageText =
+        session.draft?.isNew == true
         ? "Add this clock before leaving?"
         : "Save changes to this clock?"
     alert.informativeText = "Changes are visible in the menu bar until you save or discard them."

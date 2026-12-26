@@ -34,9 +34,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         hosting = NSHostingView(rootView: content)
         hosting.sizingOptions = [.intrinsicContentSize]
 
-        panel = PanelWindow(contentRect: .zero,
-                            styleMask: [.borderless, .nonactivatingPanel],
-                            backing: .buffered, defer: true)
+        panel = PanelWindow(
+            contentRect: .zero,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: true)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -71,16 +72,18 @@ final class PanelController: NSObject, NSWindowDelegate {
 
         let placement = PanelPlacement.frame(
             panelSize: PanelSize(width: size.width, height: size.height),
-            anchor: PanelRect(x: buttonFrame.minX, y: buttonFrame.minY,
-                              width: buttonFrame.width, height: buttonFrame.height),
+            anchor: PanelRect(
+                x: buttonFrame.minX, y: buttonFrame.minY,
+                width: buttonFrame.width, height: buttonFrame.height),
             visibleScreen: PanelRect(
                 x: screen.visibleFrame.minX, y: screen.visibleFrame.minY,
                 width: screen.visibleFrame.width, height: screen.visibleFrame.height),
             gap: Token.Size.panelGap,
             margin: Token.Size.screenMargin)
         panel.setFrame(
-            NSRect(x: placement.x, y: placement.y,
-                   width: placement.width, height: placement.height),
+            NSRect(
+                x: placement.x, y: placement.y,
+                width: placement.width, height: placement.height),
             display: false)
         panel.makeKeyAndOrderFront(nil)
         // Open unfocused: no control should grab a focus ring on a glance

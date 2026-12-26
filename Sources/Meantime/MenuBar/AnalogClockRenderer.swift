@@ -14,10 +14,11 @@ enum AnalogClockRenderer {
         let image = NSImage(size: NSSize(width: pointSize, height: pointSize), flipped: false) { rect in
             let center = CGPoint(x: rect.midX, y: rect.midY)
             let radius = min(rect.width, rect.height) / 2 - 1
-            NSColor.black.setStroke() // template image: the system re-tints this
+            NSColor.black.setStroke()  // template image: the system re-tints this
 
-            let face = NSBezierPath(ovalIn: NSRect(
-                x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+            let face = NSBezierPath(
+                ovalIn: NSRect(
+                    x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
             face.lineWidth = max(1, pointSize * 0.08)
             face.stroke()
 

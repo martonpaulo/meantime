@@ -1,10 +1,11 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 /// Locales are pinned so tests never depend on the machine's 12/24-hour setting.
-private let h12 = Locale(identifier: "en_US")   // 12-hour clock
-private let h24 = Locale(identifier: "en_GB")   // 24-hour clock
+private let h12 = Locale(identifier: "en_US")  // 12-hour clock
+private let h24 = Locale(identifier: "en_GB")  // 24-hour clock
 
 @Suite struct TimeOfDayInputTests {
     typealias Time = TimeOfDayInput.Time
@@ -19,7 +20,7 @@ private let h24 = Locale(identifier: "en_GB")   // 24-hour clock
     @Test func segmentKeepsAtMostTwoDigits() {
         #expect(TimeOfDayInput.sanitizedDigits("1") == "1")
         #expect(TimeOfDayInput.sanitizedDigits("12") == "12")
-        #expect(TimeOfDayInput.sanitizedDigits("123") == "23")   // keeps the last two typed
+        #expect(TimeOfDayInput.sanitizedDigits("123") == "23")  // keeps the last two typed
         #expect(TimeOfDayInput.sanitizedDigits("1a2b") == "12")  // non-digits dropped
         #expect(TimeOfDayInput.sanitizedDigits("") == "")
         #expect(TimeOfDayInput.sanitizedDigits("abc") == "")
@@ -36,44 +37,55 @@ private let h24 = Locale(identifier: "en_GB")   // 24-hour clock
     // MARK: Minute normalization
 
     @Test func minutesResolveIntoTheValidRange() {
-        #expect(TimeOfDayInput.parse(hour: "9", minute: "05", meridiem: .am, locale: h12)
+        #expect(
+            TimeOfDayInput.parse(hour: "9", minute: "05", meridiem: .am, locale: h12)
                 == Time(hour: 9, minute: 5))
-        #expect(TimeOfDayInput.parse(hour: "9", minute: "75", meridiem: .am, locale: h12)
-                == Time(hour: 9, minute: 59))   // overflow clamps to 59
+        #expect(
+            TimeOfDayInput.parse(hour: "9", minute: "75", meridiem: .am, locale: h12)
+                == Time(hour: 9, minute: 59))  // overflow clamps to 59
     }
 
     // MARK: 12-hour normalization
 
     @Test func twelveHourPairsHourWithMeridiem() {
-        #expect(TimeOfDayInput.parse(hour: "3", minute: "00", meridiem: .pm, locale: h12)
+        #expect(
+            TimeOfDayInput.parse(hour: "3", minute: "00", meridiem: .pm, locale: h12)
                 == Time(hour: 15, minute: 0))
-        #expect(TimeOfDayInput.parse(hour: "12", minute: "00", meridiem: .am, locale: h12)
-                == Time(hour: 0, minute: 0))    // 12 AM = midnight
-        #expect(TimeOfDayInput.parse(hour: "12", minute: "00", meridiem: .pm, locale: h12)
-                == Time(hour: 12, minute: 0))   // 12 PM = noon
+        #expect(
+            TimeOfDayInput.parse(hour: "12", minute: "00", meridiem: .am, locale: h12)
+                == Time(hour: 0, minute: 0))  // 12 AM = midnight
+        #expect(
+            TimeOfDayInput.parse(hour: "12", minute: "00", meridiem: .pm, locale: h12)
+                == Time(hour: 12, minute: 0))  // 12 PM = noon
     }
 
     @Test func twelveHourReadsOverflowHoursAsTwentyFourHour() {
         // The documented example: typing 15 on a 12-hour clock resolves to 3 PM.
-        #expect(TimeOfDayInput.parse(hour: "15", minute: "00", meridiem: .am, locale: h12)
+        #expect(
+            TimeOfDayInput.parse(hour: "15", minute: "00", meridiem: .am, locale: h12)
                 == Time(hour: 15, minute: 0))
         #expect(TimeOfDayInput.segments(for: Time(hour: 15, minute: 0), locale: h12).hour == "3")
         #expect(TimeOfDayInput.segments(for: Time(hour: 15, minute: 0), locale: h12).meridiem == .pm)
         // 0 and 24 both read as midnight.
-        #expect(TimeOfDayInput.parse(hour: "0", minute: "00", meridiem: .pm, locale: h12)
+        #expect(
+            TimeOfDayInput.parse(hour: "0", minute: "00", meridiem: .pm, locale: h12)
                 == Time(hour: 0, minute: 0))
-        #expect(TimeOfDayInput.parse(hour: "24", minute: "00", meridiem: .am, locale: h12)
+        #expect(
+            TimeOfDayInput.parse(hour: "24", minute: "00", meridiem: .am, locale: h12)
                 == Time(hour: 0, minute: 0))
     }
 
     // MARK: 24-hour normalization
 
     @Test func twentyFourHourClampsHoursIntoRange() {
-        #expect(TimeOfDayInput.parse(hour: "0", minute: "00", meridiem: nil, locale: h24)
+        #expect(
+            TimeOfDayInput.parse(hour: "0", minute: "00", meridiem: nil, locale: h24)
                 == Time(hour: 0, minute: 0))
-        #expect(TimeOfDayInput.parse(hour: "23", minute: "59", meridiem: nil, locale: h24)
+        #expect(
+            TimeOfDayInput.parse(hour: "23", minute: "59", meridiem: nil, locale: h24)
                 == Time(hour: 23, minute: 59))
-        #expect(TimeOfDayInput.parse(hour: "99", minute: "00", meridiem: nil, locale: h24)
+        #expect(
+            TimeOfDayInput.parse(hour: "99", minute: "00", meridiem: nil, locale: h24)
                 == Time(hour: 23, minute: 0))
     }
 
@@ -83,7 +95,7 @@ private let h24 = Locale(identifier: "en_GB")   // 24-hour clock
         let afternoon = Time(hour: 15, minute: 5)
         let twelve = TimeOfDayInput.segments(for: afternoon, locale: h12)
         #expect(twelve.hour == "3")
-        #expect(twelve.minute == "05")     // minutes always two digits
+        #expect(twelve.minute == "05")  // minutes always two digits
         #expect(twelve.meridiem == .pm)
 
         let twentyFour = TimeOfDayInput.segments(for: afternoon, locale: h24)

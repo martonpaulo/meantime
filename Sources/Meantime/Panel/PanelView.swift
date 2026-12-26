@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// Actions the panel can trigger, wired by the app so the view stays decoupled
 /// from lifecycle. Updates and About live in Settings and the app menu.
@@ -23,8 +23,9 @@ struct PanelView: View {
     private var previewDate: Date { panelModel.previewDate(from: timeSource.now) }
 
     private var rows: [PanelRow] {
-        PanelRowFormatter.rows(clocks: settingsPreview.clocks, at: previewDate,
-                               format: settingsPreview.timeFormat, formatter: formatter)
+        PanelRowFormatter.rows(
+            clocks: settingsPreview.clocks, at: previewDate,
+            format: settingsPreview.timeFormat, formatter: formatter)
     }
 
     var body: some View {
@@ -78,8 +79,9 @@ struct PanelView: View {
     private var clockRows: some View {
         LazyVStack(spacing: 0) {
             ForEach(rows) { row in
-                ClockRowView(row: row, textSize: settingsPreview.textSize,
-                             spacing: settingsPreview.elementSpacing)
+                ClockRowView(
+                    row: row, textSize: settingsPreview.textSize,
+                    spacing: settingsPreview.elementSpacing)
             }
         }
     }

@@ -18,9 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Guards a second Quit while the first is still waiting on a prompt, so
     /// only one termination reply is ever sent.
     private var isResolvingTermination = false
-#if DEBUG
-    private var validationPanelWindow: NSWindow?
-#endif
+    #if DEBUG
+        private var validationPanelWindow: NSWindow?
+    #endif
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Agent apps have no nib-provided menu; without one, standard key
@@ -29,62 +29,64 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-#if DEBUG
-        if CommandLine.arguments.contains("--diagnose-schedule-analysis") {
-            let passed = ScheduleAnalysisDiagnostic.run()
-            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
-            NSApp.terminate(nil)
-            return
-        }
-        if let index = CommandLine.arguments.firstIndex(of: "--capture-window"),
-           CommandLine.arguments.indices.contains(index + 1),
-           let subject = WindowCapture.Subject(rawValue: CommandLine.arguments[index + 1]) {
-            WindowCapture.present(subject)
-            return
-        }
-        if CommandLine.arguments.contains("--diagnose-quit-drafts") {
-            let passed = QuitDraftsDiagnostic.run()
-            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
-            NSApp.terminate(nil)
-            return
-        }
-        if CommandLine.arguments.contains("--diagnose-login-item") {
-            let passed = LoginItemDiagnostic.run()
-            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
-            NSApp.terminate(nil)
-            return
-        }
-        if CommandLine.arguments.contains("--diagnose-update-plan") {
-            let passed = UpdatePlanDiagnostic.run()
-            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
-            NSApp.terminate(nil)
-            return
-        }
-        if CommandLine.arguments.contains("--diagnose-panel-format") {
-            let passed = PanelFormatDiagnostic.run()
-            CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
-            NSApp.terminate(nil)
-            return
-        }
-        prepareValidationData()
-#endif
+        #if DEBUG
+            if CommandLine.arguments.contains("--diagnose-schedule-analysis") {
+                let passed = ScheduleAnalysisDiagnostic.run()
+                CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+                NSApp.terminate(nil)
+                return
+            }
+            if let index = CommandLine.arguments.firstIndex(of: "--capture-window"),
+                CommandLine.arguments.indices.contains(index + 1),
+                let subject = WindowCapture.Subject(rawValue: CommandLine.arguments[index + 1])
+            {
+                WindowCapture.present(subject)
+                return
+            }
+            if CommandLine.arguments.contains("--diagnose-quit-drafts") {
+                let passed = QuitDraftsDiagnostic.run()
+                CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+                NSApp.terminate(nil)
+                return
+            }
+            if CommandLine.arguments.contains("--diagnose-login-item") {
+                let passed = LoginItemDiagnostic.run()
+                CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+                NSApp.terminate(nil)
+                return
+            }
+            if CommandLine.arguments.contains("--diagnose-update-plan") {
+                let passed = UpdatePlanDiagnostic.run()
+                CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+                NSApp.terminate(nil)
+                return
+            }
+            if CommandLine.arguments.contains("--diagnose-panel-format") {
+                let passed = PanelFormatDiagnostic.run()
+                CommandLineOutput.line(passed ? "ALL CHECKS PASSED" : "CHECKS FAILED")
+                NSApp.terminate(nil)
+                return
+            }
+            prepareValidationData()
+        #endif
         let actions = PanelActions(
             openSettings: { [weak self] in self?.showSettings() },
             quit: { NSApp.terminate(nil) }
         )
-        menuBar = MenuBarController(preferences: preferences, settingsPreview: settingsPreview,
-                                    timeSource: timeSource, formatter: formatter, actions: actions)
-#if DEBUG
-        if CommandLine.arguments.contains("--ui-validation-settings") {
-            showSettings(pane: .clocks)
-        } else if CommandLine.arguments.contains("--ui-validation-format") {
-            showSettings(pane: .format)
-        } else if CommandLine.arguments.contains("--ui-validation-general") {
-            showSettings(pane: .general)
-        } else if CommandLine.arguments.contains("--ui-validation-panel") {
-            showValidationPanel()
-        }
-#endif
+        menuBar = MenuBarController(
+            preferences: preferences, settingsPreview: settingsPreview,
+            timeSource: timeSource, formatter: formatter, actions: actions)
+        #if DEBUG
+            if CommandLine.arguments.contains("--ui-validation-settings") {
+                showSettings(pane: .clocks)
+            } else if CommandLine.arguments.contains("--ui-validation-format") {
+                showSettings(pane: .format)
+            } else if CommandLine.arguments.contains("--ui-validation-general") {
+                showSettings(pane: .general)
+            } else if CommandLine.arguments.contains("--ui-validation-panel") {
+                showValidationPanel()
+            }
+        #endif
     }
 
     /// Quit must offer the same Save / Discard / Cancel decision that closing
@@ -128,8 +130,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         aboutItem.target = self
         appMenu.addItem(aboutItem)
         appMenu.addItem(.separator())
-        let settingsItem = NSMenuItem(title: String(localized: "Settings…"),
-                                      action: #selector(openSettingsFromMenu), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(
+            title: String(localized: "Settings…"),
+            action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         settingsItem.target = self
         appMenu.addItem(settingsItem)
         appMenu.addItem(.separator())
@@ -139,20 +142,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appMenu.addItem(servicesItem)
         NSApp.servicesMenu = servicesMenu
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: String(localized: "Hide Meantime"),
-                        action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(
+            withTitle: String(localized: "Hide Meantime"),
+            action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = NSMenuItem(
             title: String(localized: "Hide Others"),
             action: #selector(NSApplication.hideOtherApplications(_:)),
             keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
-        appMenu.addItem(withTitle: String(localized: "Show All"),
-                        action: #selector(NSApplication.unhideAllApplications(_:)),
-                        keyEquivalent: "")
+        appMenu.addItem(
+            withTitle: String(localized: "Show All"),
+            action: #selector(NSApplication.unhideAllApplications(_:)),
+            keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: String(localized: "Quit Meantime"),
-                        action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(
+            withTitle: String(localized: "Quit Meantime"),
+            action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appMenuItem = NSMenuItem(title: String(localized: "Meantime"), action: nil, keyEquivalent: "")
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
@@ -166,33 +172,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        editMenu.addItem(withTitle: "Select All",
-                         action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenu.addItem(
+            withTitle: "Select All",
+            action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         let editMenuItem = NSMenuItem(title: String(localized: "Edit"), action: nil, keyEquivalent: "")
         editMenuItem.submenu = editMenu
         mainMenu.addItem(editMenuItem)
 
         let windowMenu = NSMenu(title: String(localized: "Window"))
-        windowMenu.addItem(withTitle: "Close",
-                           action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        windowMenu.addItem(withTitle: "Minimize",
-                           action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Zoom",
-                           action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        windowMenu.addItem(
+            withTitle: "Close",
+            action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowMenu.addItem(
+            withTitle: "Minimize",
+            action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(
+            withTitle: "Zoom",
+            action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         let windowMenuItem = NSMenuItem(title: String(localized: "Window"), action: nil, keyEquivalent: "")
         windowMenuItem.submenu = windowMenu
         mainMenu.addItem(windowMenuItem)
         NSApp.windowsMenu = windowMenu
 
         let helpMenu = NSMenu(title: String(localized: "Help"))
-        helpMenu.addItem(menuItem(
-            title: "Meantime Help", action: #selector(openWebsiteFromMenu),
-            keyEquivalent: "?"))
-        helpMenu.addItem(menuItem(
-            title: "Date Format Guide", action: #selector(openFormatGuideFromMenu)))
+        helpMenu.addItem(
+            menuItem(
+                title: "Meantime Help", action: #selector(openWebsiteFromMenu),
+                keyEquivalent: "?"))
+        helpMenu.addItem(
+            menuItem(
+                title: "Date Format Guide", action: #selector(openFormatGuideFromMenu)))
         helpMenu.addItem(.separator())
-        helpMenu.addItem(menuItem(
-            title: "Report an Issue…", action: #selector(openIssueReporterFromMenu)))
+        helpMenu.addItem(
+            menuItem(
+                title: "Report an Issue…", action: #selector(openIssueReporterFromMenu)))
         let helpMenuItem = NSMenuItem(title: String(localized: "Help"), action: nil, keyEquivalent: "")
         helpMenuItem.submenu = helpMenu
         mainMenu.addItem(helpMenuItem)
@@ -201,8 +214,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return mainMenu
     }
 
-    private func menuItem(title: String, action: Selector,
-                          keyEquivalent: String = "") -> NSMenuItem {
+    private func menuItem(
+        title: String, action: Selector,
+        keyEquivalent: String = ""
+    ) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: keyEquivalent)
         item.target = self
         return item
@@ -233,65 +248,67 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(url)
     }
 
-#if DEBUG
-    private func prepareValidationData() {
-        if CommandLine.arguments.contains("--ui-validation-screenshot-data") {
-            preferences.clocks = [
-                WorldClock(timeZoneID: "America/New_York", customLabel: "New York"),
-                WorldClock(timeZoneID: "America/Recife", customLabel: "Recife"),
-            ]
-            preferences.menuBarLayout = .individual
-        } else if CommandLine.arguments.contains("--ui-validation-many-clocks") {
-            let identifiers = Array(TimeZone.knownTimeZoneIdentifiers.prefix(50))
-            preferences.clocks = identifiers.enumerated().map { index, identifier in
-                WorldClock(timeZoneID: identifier, customLabel: "Clock \(index + 1)")
+    #if DEBUG
+        private func prepareValidationData() {
+            if CommandLine.arguments.contains("--ui-validation-screenshot-data") {
+                preferences.clocks = [
+                    WorldClock(timeZoneID: "America/New_York", customLabel: "New York"),
+                    WorldClock(timeZoneID: "America/Recife", customLabel: "Recife"),
+                ]
+                preferences.menuBarLayout = .individual
+            } else if CommandLine.arguments.contains("--ui-validation-many-clocks") {
+                let identifiers = Array(TimeZone.knownTimeZoneIdentifiers.prefix(50))
+                preferences.clocks = identifiers.enumerated().map { index, identifier in
+                    WorldClock(timeZoneID: identifier, customLabel: "Clock \(index + 1)")
+                }
+            } else if CommandLine.arguments.contains("--ui-validation-many-windows") {
+                var clock = WorldClock(timeZoneID: "UTC", customLabel: "Schedule Stress Test")
+                clock.activeWindows = (0..<20).map { hour in
+                    ActiveWindow(startMinute: hour * 60, endMinute: (hour + 1) * 60)
+                }
+                preferences.clocks = [clock]
             }
-        } else if CommandLine.arguments.contains("--ui-validation-many-windows") {
-            var clock = WorldClock(timeZoneID: "UTC", customLabel: "Schedule Stress Test")
-            clock.activeWindows = (0..<20).map { hour in
-                ActiveWindow(startMinute: hour * 60, endMinute: (hour + 1) * 60)
-            }
-            preferences.clocks = [clock]
         }
-    }
 
-    /// Debug-only visual harness. It renders the production panel tree without
-    /// relying on status-item coordinates, keeping retained UI checks stable.
-    private func showValidationPanel() {
-        let model = PanelModel()
-        if CommandLine.arguments.contains("--ui-validation-travel") {
-            model.selectedDay = Calendar.current.date(
-                byAdding: .day, value: 30, to: timeSource.now)
-            model.selectedTime = Calendar.current.date(
-                bySettingHour: 10, minute: 36, second: 0, of: timeSource.now)
+        /// Debug-only visual harness. It renders the production panel tree without
+        /// relying on status-item coordinates, keeping retained UI checks stable.
+        private func showValidationPanel() {
+            let model = PanelModel()
+            if CommandLine.arguments.contains("--ui-validation-travel") {
+                model.selectedDay = Calendar.current.date(
+                    byAdding: .day, value: 30, to: timeSource.now)
+                model.selectedTime = Calendar.current.date(
+                    bySettingHour: 10, minute: 36, second: 0, of: timeSource.now)
+            }
+            var root = AnyView(
+                PanelView(
+                    formatter: formatter,
+                    actions: PanelActions(openSettings: {}, quit: {})
+                )
+                .environment(preferences)
+                .environment(settingsPreview)
+                .environment(timeSource)
+                .environment(model))
+            if CommandLine.arguments.contains("--ui-validation-light") {
+                root = AnyView(root.preferredColorScheme(.light))
+            }
+            if CommandLine.arguments.contains("--ui-validation-rtl") {
+                root = AnyView(root.environment(\.layoutDirection, .rightToLeft))
+            }
+            if CommandLine.arguments.contains("--ui-validation-large-text") {
+                root = AnyView(root.environment(\.dynamicTypeSize, .accessibility2))
+            }
+            let hosting = NSHostingController(rootView: root)
+            let panelWindow = NSWindow(contentViewController: hosting)
+            panelWindow.styleMask = [.borderless]
+            panelWindow.isOpaque = false
+            panelWindow.backgroundColor = .clear
+            panelWindow.hasShadow = true
+            panelWindow.isReleasedWhenClosed = false
+            panelWindow.center()
+            validationPanelWindow = panelWindow
+            NSApp.activate()
+            panelWindow.makeKeyAndOrderFront(nil)
         }
-        var root = AnyView(PanelView(
-            formatter: formatter,
-            actions: PanelActions(openSettings: {}, quit: {}))
-            .environment(preferences)
-            .environment(settingsPreview)
-            .environment(timeSource)
-            .environment(model))
-        if CommandLine.arguments.contains("--ui-validation-light") {
-            root = AnyView(root.preferredColorScheme(.light))
-        }
-        if CommandLine.arguments.contains("--ui-validation-rtl") {
-            root = AnyView(root.environment(\.layoutDirection, .rightToLeft))
-        }
-        if CommandLine.arguments.contains("--ui-validation-large-text") {
-            root = AnyView(root.environment(\.dynamicTypeSize, .accessibility2))
-        }
-        let hosting = NSHostingController(rootView: root)
-        let panelWindow = NSWindow(contentViewController: hosting)
-        panelWindow.styleMask = [.borderless]
-        panelWindow.isOpaque = false
-        panelWindow.backgroundColor = .clear
-        panelWindow.hasShadow = true
-        panelWindow.isReleasedWhenClosed = false
-        panelWindow.center()
-        validationPanelWindow = panelWindow
-        NSApp.activate()
-        panelWindow.makeKeyAndOrderFront(nil)
-    }
-#endif
+    #endif
 }

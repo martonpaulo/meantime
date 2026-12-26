@@ -53,9 +53,11 @@ public final class Preferences {
 
     public init(store: PreferenceStore = UserDefaults.standard) {
         self.store = store
-        self.clocks = Self.decode([WorldClock].self, forKey: Key.clocks, from: store)
+        self.clocks =
+            Self.decode([WorldClock].self, forKey: Key.clocks, from: store)
             ?? PreferenceDefaults.clocks
-        self.appearance = Self.decode(MenuBarAppearance.self, forKey: Key.appearance, from: store)
+        self.appearance =
+            Self.decode(MenuBarAppearance.self, forKey: Key.appearance, from: store)
             ?? Self.legacyAppearance(from: store)
     }
 
@@ -126,8 +128,10 @@ public final class Preferences {
         store.set(data, forKey: key)
     }
 
-    private static func decode<Value: Decodable>(_ type: Value.Type, forKey key: String,
-                                                 from store: PreferenceStore) -> Value? {
+    private static func decode<Value: Decodable>(
+        _ type: Value.Type, forKey key: String,
+        from store: PreferenceStore
+    ) -> Value? {
         guard let data = store.data(forKey: key) else { return nil }
         return try? JSONDecoder().decode(Value.self, from: data)
     }

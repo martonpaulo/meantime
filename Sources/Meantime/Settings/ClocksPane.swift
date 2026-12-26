@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// A selection-first native list. Row actions live in the footer and context
 /// menu, keeping long labels and accessibility sizes from fighting controls.
@@ -90,30 +90,30 @@ struct ClocksPane: View {
                     selectedIDs = [clock.id]
                     editingSession.beginEditing(clock)
                 }
-                    .tag(clock.id)
-                    .onTapGesture(count: 2) {
+                .tag(clock.id)
+                .onTapGesture(count: 2) {
+                    selectedIDs = [clock.id]
+                    editingSession.beginEditing(clock)
+                }
+                .contextMenu {
+                    Button("Edit…") {
                         selectedIDs = [clock.id]
                         editingSession.beginEditing(clock)
                     }
-                    .contextMenu {
-                        Button("Edit…") {
-                            selectedIDs = [clock.id]
-                            editingSession.beginEditing(clock)
-                        }
-                        Divider()
-                        Button("Move Up") {
-                            preferences.moveClock(id: clock.id, by: -1)
-                        }
-                        .disabled(preferences.clocks.first?.id == clock.id)
-                        Button("Move Down") {
-                            preferences.moveClock(id: clock.id, by: 1)
-                        }
-                        .disabled(preferences.clocks.last?.id == clock.id)
-                        Divider()
-                        Button("Remove Clock…", role: .destructive) {
-                            clocksPendingRemoval = [clock]
-                        }
+                    Divider()
+                    Button("Move Up") {
+                        preferences.moveClock(id: clock.id, by: -1)
                     }
+                    .disabled(preferences.clocks.first?.id == clock.id)
+                    Button("Move Down") {
+                        preferences.moveClock(id: clock.id, by: 1)
+                    }
+                    .disabled(preferences.clocks.last?.id == clock.id)
+                    Divider()
+                    Button("Remove Clock…", role: .destructive) {
+                        clocksPendingRemoval = [clock]
+                    }
+                }
             }
             .onMove { preferences.moveClocks(from: $0, to: $1) }
         }
@@ -177,7 +177,8 @@ struct ClocksPane: View {
 
     private var removalTitle: String {
         guard clocksPendingRemoval.count == 1,
-              let clock = clocksPendingRemoval.first else {
+            let clock = clocksPendingRemoval.first
+        else {
             return "Remove \(clocksPendingRemoval.count) clocks?"
         }
         return "Remove “\(clock.displayLabel)”?"
@@ -215,7 +216,8 @@ struct ClocksPane: View {
 
     private func canMoveSelection(by offset: Int) -> Bool {
         guard let clock = singleSelection,
-              let index = preferences.clocks.firstIndex(where: { $0.id == clock.id }) else {
+            let index = preferences.clocks.firstIndex(where: { $0.id == clock.id })
+        else {
             return false
         }
         return preferences.clocks.indices.contains(index + offset)

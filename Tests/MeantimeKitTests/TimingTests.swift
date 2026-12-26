@@ -1,13 +1,17 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
-private func utc(_ year: Int, _ month: Int, _ day: Int,
-                 _ hour: Int, _ minute: Int, _ second: Int) -> Date {
+private func utc(
+    _ year: Int, _ month: Int, _ day: Int,
+    _ hour: Int, _ minute: Int, _ second: Int
+) -> Date {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "UTC")!
-    return calendar.date(from: DateComponents(
-        year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
+    return calendar.date(
+        from: DateComponents(
+            year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
 }
 
 @Suite struct TimeGranularityTests {
@@ -40,25 +44,35 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
     let utcZone = TimeZone(identifier: "UTC")!
 
     @Test func minuteAndSecondBoundariesAreGlobal() {
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: utcZone) == utc(2026, 7, 23, 9, 48, 0))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: utcZone) == utc(2026, 7, 23, 9, 47, 31))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: utcZone)
+                == utc(2026, 7, 23, 9, 48, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: utcZone)
+                == utc(2026, 7, 23, 9, 47, 31))
     }
 
     @Test func hourBoundaryShiftsWithFractionalOffset() {
         // Kolkata is +5:30, so its displayed hour flips at :30 past the UTC hour.
         let kolkata = TimeZone(identifier: "Asia/Kolkata")!
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: utcZone) == utc(2026, 7, 23, 10, 0, 0))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kolkata) == utc(2026, 7, 23, 10, 30, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: utcZone)
+                == utc(2026, 7, 23, 10, 0, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kolkata)
+                == utc(2026, 7, 23, 10, 30, 0))
     }
 
     @Test func dayBoundaryIsNextMidnightInZone() {
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .day, timeZone: utcZone) == utc(2026, 7, 24, 0, 0, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .day, timeZone: utcZone)
+                == utc(2026, 7, 24, 0, 0, 0))
     }
 
     @Test func nextUpdateIsEarliestAcrossVisibleClocks() {
         let visible = [
-            ClockUpdatePlanner.Visible(granularity: .hour, timeZone: utcZone),   // 10:00
-            ClockUpdatePlanner.Visible(granularity: .minute, timeZone: utcZone), // 09:48
+            ClockUpdatePlanner.Visible(granularity: .hour, timeZone: utcZone),  // 10:00
+            ClockUpdatePlanner.Visible(granularity: .minute, timeZone: utcZone),  // 09:48
         ]
         #expect(ClockUpdatePlanner.nextUpdate(after: now, visible: visible) == utc(2026, 7, 23, 9, 48, 0))
     }
@@ -83,31 +97,47 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
 
     @Test func firstRepeatedHourOccurrenceAdvances() {
         let now = Self.firstOccurrence
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: newYork) == utc(2026, 11, 1, 5, 30, 31))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork) == utc(2026, 11, 1, 5, 31, 0))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork) == utc(2026, 11, 1, 6, 0, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: newYork)
+                == utc(2026, 11, 1, 5, 30, 31))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork)
+                == utc(2026, 11, 1, 5, 31, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork)
+                == utc(2026, 11, 1, 6, 0, 0))
     }
 
     @Test func secondRepeatedHourOccurrenceAdvances() {
         let now = Self.secondOccurrence
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: newYork) == utc(2026, 11, 1, 6, 30, 31))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork) == utc(2026, 11, 1, 6, 31, 0))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork) == utc(2026, 11, 1, 7, 0, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: newYork)
+                == utc(2026, 11, 1, 6, 30, 31))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork)
+                == utc(2026, 11, 1, 6, 31, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork)
+                == utc(2026, 11, 1, 7, 0, 0))
     }
 
     @Test func repeatedHourBoundaryItselfAdvances() {
         // The exact instant EDT becomes EST: 01:00:00 EST, already seen at 01:00 EDT.
         let now = utc(2026, 11, 1, 6, 0, 0)
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork) == utc(2026, 11, 1, 7, 0, 0))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork) == utc(2026, 11, 1, 6, 1, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork)
+                == utc(2026, 11, 1, 7, 0, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork)
+                == utc(2026, 11, 1, 6, 1, 0))
     }
 
     /// Lord Howe shifts by 30 minutes, so an hour of wall time is not always
     /// 3,600 seconds there. Sweep both transitions at every granularity.
     @Test func fractionalTransitionsNeverReturnAPastDeadline() {
         let transitions = [
-            utc(2026, 4, 4, 15, 0, 0),   // +11:00 -> +10:30, repeats 01:30..02:00
-            utc(2026, 10, 3, 15, 30, 0), // +10:30 -> +11:00, skips 02:00..02:30
+            utc(2026, 4, 4, 15, 0, 0),  // +11:00 -> +10:30, repeats 01:30..02:00
+            utc(2026, 10, 3, 15, 30, 0),  // +10:30 -> +11:00, skips 02:00..02:30
         ]
         for transition in transitions {
             for offset in stride(from: -5_400.0, through: 5_400.0, by: 137.0) {
@@ -122,10 +152,14 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
 
     @Test func ordinaryOffsetsKeepTheirExactBoundaries() {
         let now = utc(2026, 7, 23, 9, 47, 30)
-        let kathmandu = TimeZone(identifier: "Asia/Kathmandu")! // +05:45
-        let kolkata = TimeZone(identifier: "Asia/Kolkata")!     // +05:30
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kathmandu) == utc(2026, 7, 23, 10, 15, 0))
-        #expect(ClockUpdatePlanner.nextBoundary(after: now, granularity: .day, timeZone: kolkata) == utc(2026, 7, 23, 18, 30, 0))
+        let kathmandu = TimeZone(identifier: "Asia/Kathmandu")!  // +05:45
+        let kolkata = TimeZone(identifier: "Asia/Kolkata")!  // +05:30
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kathmandu)
+                == utc(2026, 7, 23, 10, 15, 0))
+        #expect(
+            ClockUpdatePlanner.nextBoundary(after: now, granularity: .day, timeZone: kolkata)
+                == utc(2026, 7, 23, 18, 30, 0))
     }
 
     /// Feeding each deadline back as the next `now` must always progress. Before
@@ -149,7 +183,8 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
     @Test func nextUpdateNeverSchedulesInThePast() {
         let now = Self.secondOccurrence
         let visible = [ClockUpdatePlanner.Visible(granularity: .minute, timeZone: newYork)]
-        let next = ClockUpdatePlanner.nextUpdate(after: now, visible: visible, transitions: [now.addingTimeInterval(-60)])
+        let next = ClockUpdatePlanner.nextUpdate(
+            after: now, visible: visible, transitions: [now.addingTimeInterval(-60)])
         #expect(next == utc(2026, 11, 1, 6, 31, 0))
     }
 }
@@ -168,17 +203,23 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
         DisplayDependencies.of(renderMode: .timeOnly, format: .custom(pattern))
     }
 
-    private func change(_ pattern: String, after now: Date, in zone: TimeZone,
-                        locale: Locale? = nil) -> Date? {
-        ClockUpdatePlanner.nextRenderedChange(after: now, format: .custom(pattern),
-                                              timeZone: zone, locale: locale ?? british,
-                                              formatter: formatter)
+    private func change(
+        _ pattern: String, after now: Date, in zone: TimeZone,
+        locale: Locale? = nil
+    ) -> Date? {
+        ClockUpdatePlanner.nextRenderedChange(
+            after: now, format: .custom(pattern),
+            timeZone: zone, locale: locale ?? british,
+            formatter: formatter)
     }
 
-    private func rendered(_ pattern: String, at date: Date, in zone: TimeZone,
-                          locale: Locale? = nil) -> String {
-        formatter.string(for: date, timeZone: zone, format: .custom(pattern),
-                         locale: locale ?? british)
+    private func rendered(
+        _ pattern: String, at date: Date, in zone: TimeZone,
+        locale: Locale? = nil
+    ) -> String {
+        formatter.string(
+            for: date, timeZone: zone, format: .custom(pattern),
+            locale: locale ?? british)
     }
 
     @Test func fieldFamiliesAreClassified() {
@@ -202,16 +243,17 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
         #expect(dependencies("A").granularity == .second)
         #expect(!dependencies("A").needsRenderedComparison)
         let now = utc(2026, 7, 23, 9, 47, 30)
-        #expect(ClockUpdatePlanner.nextUpdate(
-            after: now, visible: [.init(granularity: .second, timeZone: utcZone)])
-            == utc(2026, 7, 23, 9, 47, 31))
+        #expect(
+            ClockUpdatePlanner.nextUpdate(
+                after: now, visible: [.init(granularity: .second, timeZone: utcZone)])
+                == utc(2026, 7, 23, 9, 47, 31))
     }
 
     /// A minute or hour field already fires at least as often as a day period or
     /// an offset transition can move, so no rendering comparison is needed.
     @Test func finerFieldsMakeTheRenderedSearchUnnecessary() {
         #expect(!dependencies("h:mm a").needsRenderedComparison)
-        #expect(!dependencies("h a").needsRenderedComparison)   // hour boundaries include noon
+        #expect(!dependencies("h a").needsRenderedComparison)  // hour boundaries include noon
         #expect(!dependencies("HH:mm z").needsRenderedComparison)
         #expect(dependencies("a").needsRenderedComparison)
         #expect(dependencies("B").needsRenderedComparison)
@@ -239,8 +281,10 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
     /// is found by asking the formatter, never by a table in this app.
     @Test func flexibleDayPeriodsFollowTheLocale() {
         for pattern in ["B", "b", "BBBBB"] {
-            for locale in [Locale(identifier: "en_GB"), Locale(identifier: "de_DE"),
-                           Locale(identifier: "zh_CN")] {
+            for locale in [
+                Locale(identifier: "en_GB"), Locale(identifier: "de_DE"),
+                Locale(identifier: "zh_CN"),
+            ] {
                 let now = utc(2026, 7, 23, 9, 47, 30)
                 guard let next = change(pattern, after: now, in: utcZone, locale: locale) else {
                     // A locale with no boundary in the horizon is acceptable only
@@ -248,14 +292,16 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
                     continue
                 }
                 #expect(next > now)
-                #expect(rendered(pattern, at: next, in: utcZone, locale: locale)
+                #expect(
+                    rendered(pattern, at: next, in: utcZone, locale: locale)
                         != rendered(pattern, at: now, in: utcZone, locale: locale),
-                        "\(pattern)/\(locale.identifier)")
+                    "\(pattern)/\(locale.identifier)")
                 // The change is the *first* one: nothing earlier differs.
                 let earlier = next.addingTimeInterval(-60)
-                #expect(rendered(pattern, at: earlier, in: utcZone, locale: locale)
+                #expect(
+                    rendered(pattern, at: earlier, in: utcZone, locale: locale)
                         == rendered(pattern, at: now, in: utcZone, locale: locale),
-                        "\(pattern)/\(locale.identifier) changed before \(next)")
+                    "\(pattern)/\(locale.identifier) changed before \(next)")
             }
         }
     }
@@ -268,14 +314,18 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
         #expect(change("XXX", after: before, in: newYork) == utc(2026, 11, 1, 6, 0, 0))
         // The exact short name is the locale's business ("EDT" in en_US, "GMT-4"
         // in en_GB); what matters is that it differs across the transition.
-        #expect(rendered("z", at: before, in: newYork)
+        #expect(
+            rendered("z", at: before, in: newYork)
                 != rendered("z", at: utc(2026, 11, 1, 6, 0, 0), in: newYork))
         #expect(rendered("z", at: before, in: newYork, locale: Locale(identifier: "en_US")) == "EDT")
-        #expect(rendered("z", at: utc(2026, 11, 1, 6, 0, 0), in: newYork,
-                         locale: Locale(identifier: "en_US")) == "EST")
+        #expect(
+            rendered(
+                "z", at: utc(2026, 11, 1, 6, 0, 0), in: newYork,
+                locale: Locale(identifier: "en_US")) == "EST")
 
         // Lord Howe shifts by 30 minutes and is found the same way.
-        #expect(change("XXX", after: utc(2026, 10, 3, 0, 0, 0), in: lordHowe)
+        #expect(
+            change("XXX", after: utc(2026, 10, 3, 0, 0, 0), in: lordHowe)
                 == utc(2026, 10, 3, 15, 30, 0))
     }
 
@@ -296,7 +346,7 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
         // 01:30:30 EST, the second pass of the New York repeated hour.
         let inside = utc(2026, 11, 1, 6, 30, 30)
         let next = change("a", after: inside, in: newYork)
-        #expect(next == utc(2026, 11, 1, 17, 0, 0)) // noon EST
+        #expect(next == utc(2026, 11, 1, 17, 0, 0))  // noon EST
         #expect(rendered("a", at: inside, in: newYork) != rendered("a", at: next!, in: newYork))
     }
 
@@ -307,8 +357,9 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
             let visible = ClockUpdatePlanner.Visible(
                 granularity: dependencies(pattern).granularity, timeZone: utcZone,
                 rendered: .init(format: .custom(pattern), locale: british))
-            let next = ClockUpdatePlanner.nextUpdate(after: now, visible: [visible],
-                                                     formatter: formatter)
+            let next = ClockUpdatePlanner.nextUpdate(
+                after: now, visible: [visible],
+                formatter: formatter)
             let seconds = next!.timeIntervalSince(now)
             #expect(seconds > 60, "\(pattern) planned a wake in \(seconds) s")
         }
@@ -322,9 +373,12 @@ private func utc(_ year: Int, _ month: Int, _ day: Int,
             rendered: .init(format: .custom("a"), locale: british))
         var cursor = utc(2026, 10, 31, 12, 0, 0)
         var wakes: [Date] = []
-        for _ in 0 ..< 6 {
-            guard let next = ClockUpdatePlanner.nextUpdate(after: cursor, visible: [visible],
-                                                           formatter: formatter) else { break }
+        for _ in 0..<6 {
+            guard
+                let next = ClockUpdatePlanner.nextUpdate(
+                    after: cursor, visible: [visible],
+                    formatter: formatter)
+            else { break }
             #expect(next > cursor)
             wakes.append(next)
             cursor = next

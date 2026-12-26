@@ -1,5 +1,5 @@
-import SwiftUI
 import MeantimeKit
+import SwiftUI
 
 /// The first stage of Add Clock, embedded in the Clocks settings pane. Search
 /// covers every place-bearing time zone and selecting one opens its draft.

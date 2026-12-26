@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import MeantimeKit
 
 @Suite struct MonthGridTests {
@@ -23,14 +24,14 @@ import Testing
         #expect(grid.weeks.allSatisfy { $0.count == 7 })
 
         let firstRow = grid.weeks[0]
-        #expect(firstRow[0].dayNumber == 28) // June 28
+        #expect(firstRow[0].dayNumber == 28)  // June 28
         #expect(!firstRow[0].isInMonth)
         #expect(firstRow[3].dayNumber == 1)  // July 1 under Wednesday
         #expect(firstRow[3].isInMonth)
 
         let fifthRow = grid.weeks[4]
         #expect(fifthRow[5].dayNumber == 31)  // July 31 on Friday
-        #expect(fifthRow[6].dayNumber == 1)   // August 1 trailing
+        #expect(fifthRow[6].dayNumber == 1)  // August 1 trailing
         #expect(!fifthRow[6].isInMonth)
         #expect(grid.weeks[5][0].dayNumber == 2)
         #expect(!grid.weeks[5][0].isInMonth)
@@ -57,10 +58,11 @@ import Testing
 
     @Test func weekendMetadataFollowsTheCalendar() {
         let grid = MonthGrid.make(containing: day(2026, 7, 1), calendar: calendar)
-        #expect(grid.weeks.allSatisfy { week in
-            week[0].isWeekend && week[6].isWeekend
-                && week.dropFirst().dropLast().allSatisfy { !$0.isWeekend }
-        })
+        #expect(
+            grid.weeks.allSatisfy { week in
+                week[0].isWeekend && week[6].isWeekend
+                    && week.dropFirst().dropLast().allSatisfy { !$0.isWeekend }
+            })
     }
 
     @Test func monthFollowsTheProvidedCalendarTimeZone() {
@@ -120,8 +122,8 @@ import Testing
     /// The Chinese calendar repeats a month number in a leap year: 2023 has a
     /// second second-month. Both must produce their own grid, not one shared one.
     @Test func leapMonthsKeepTheirOwnGrid() {
-        let regular = Self.utc(2023, 3, 1)      // second month of 2023
-        let leap = Self.utc(2023, 3, 25)        // leap second month of 2023
+        let regular = Self.utc(2023, 3, 1)  // second month of 2023
+        let leap = Self.utc(2023, 3, 25)  // leap second month of 2023
         let regularStart = Self.start(regular, .chinese)
         let leapStart = Self.start(leap, .chinese)
         #expect(regularStart != leapStart)
@@ -158,7 +160,7 @@ import Testing
             #expect(later.date > earlier.date)
         }
         let inMonth = days.filter(\.isInMonth)
-        #expect(inMonth.count == 30) // September has 30 days
+        #expect(inMonth.count == 30)  // September has 30 days
         #expect(inMonth.first?.date == grid.monthStart)
     }
 
@@ -174,9 +176,10 @@ import Testing
         let grid = MonthGrid.make(containing: target, calendar: japanese)
         let selected = grid.weeks.flatMap { $0 }.first { $0.isInMonth && $0.dayNumber == 15 }!
 
-        let travelled = TimeTravel.combine(day: selected.date,
-                                           time: Self.utc(2026, 1, 1),
-                                           timeZone: japanese.timeZone)
+        let travelled = TimeTravel.combine(
+            day: selected.date,
+            time: Self.utc(2026, 1, 1),
+            timeZone: japanese.timeZone)
         #expect(travelled < Self.utc(2019, 1, 1))
         #expect(travelled > Self.utc(2018, 1, 1))
     }

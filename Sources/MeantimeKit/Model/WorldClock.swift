@@ -54,7 +54,8 @@ public struct WorldClock: Codable, Identifiable, Hashable, Sendable {
         customLabel = try container.decodeIfPresent(String.self, forKey: .customLabel)
         customEmoji = try container.decodeIfPresent(String.self, forKey: .customEmoji)
         customText = try container.decodeIfPresent(String.self, forKey: .customText)
-        adornmentStyle = try container.decodeIfPresent(ClockAdornmentStyle.self, forKey: .adornmentStyle)
+        adornmentStyle =
+            try container.decodeIfPresent(ClockAdornmentStyle.self, forKey: .adornmentStyle)
             ?? (customEmoji?.meantime_trimmed.isEmpty == false ? .emoji : .flag)
         renderMode = try container.decodeIfPresent(ClockRenderMode.self, forKey: .renderMode) ?? .flagAndTime
         isPinned = try container.decodeIfPresent(Bool.self, forKey: .isPinned) ?? true

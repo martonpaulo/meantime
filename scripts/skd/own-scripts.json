@@ -1,0 +1,10 @@
+{
+  "trusted": "skills",
+  "tracked": [
+    "scripts"
+  ],
+  "headless_chrome": "`node skills/bench-owner-inbox/scripts/headless.mjs`, which drives headless Chrome with both flags; or add `--use-mock-keychain --password-store=basic` to the launch",
+  "trash_build": "`rm -rf` with the folder's literal path, or `python3 skills/bench-backlog/scripts/clean_builds.py --checkout .`, which deletes every idle build folder of the repository's worktrees",
+  "elsewhere": "skills/{relative} in a martonpaulo/workbench checkout (this repository carries a copy of the guard)",
+  "terminal_tab": "scripts/bench/ops/terminal_tab.py"
+}

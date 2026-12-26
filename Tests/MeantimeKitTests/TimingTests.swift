@@ -3,6 +3,10 @@ import Testing
 
 @testable import MeantimeKit
 
+private func boundary(after date: Date, _ granularity: TimeGranularity, in timeZone: TimeZone) -> Date {
+    ClockUpdatePlanner.nextBoundary(after: date, granularity: granularity, timeZone: timeZone)
+}
+
 @Suite struct TimeGranularityTests {
     @Test func finestFieldFromPattern() {
         #expect(TimeGranularity.from(pattern: "HH:mm:ss") == .second)
@@ -33,29 +37,19 @@ import Testing
     let utcZone = zone("UTC")
 
     @Test func minuteAndSecondBoundariesAreGlobal() {
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: utcZone)
-                == utc(2026, 7, 23, 9, 48, 0))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: utcZone)
-                == utc(2026, 7, 23, 9, 47, 31))
+        #expect(boundary(after: now, .minute, in: utcZone) == utc(2026, 7, 23, 9, 48, 0))
+        #expect(boundary(after: now, .second, in: utcZone) == utc(2026, 7, 23, 9, 47, 31))
     }
 
     @Test func hourBoundaryShiftsWithFractionalOffset() {
         // Kolkata is +5:30, so its displayed hour flips at :30 past the UTC hour.
         let kolkata = zone("Asia/Kolkata")
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: utcZone)
-                == utc(2026, 7, 23, 10, 0, 0))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kolkata)
-                == utc(2026, 7, 23, 10, 30, 0))
+        #expect(boundary(after: now, .hour, in: utcZone) == utc(2026, 7, 23, 10, 0, 0))
+        #expect(boundary(after: now, .hour, in: kolkata) == utc(2026, 7, 23, 10, 30, 0))
     }
 
     @Test func dayBoundaryIsNextMidnightInZone() {
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .day, timeZone: utcZone)
-                == utc(2026, 7, 24, 0, 0, 0))
+        #expect(boundary(after: now, .day, in: utcZone) == utc(2026, 7, 24, 0, 0, 0))
     }
 
     @Test func nextUpdateIsEarliestAcrossVisibleClocks() {
@@ -86,39 +80,23 @@ import Testing
 
     @Test func firstRepeatedHourOccurrenceAdvances() {
         let now = Self.firstOccurrence
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: newYork)
-                == utc(2026, 11, 1, 5, 30, 31))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork)
-                == utc(2026, 11, 1, 5, 31, 0))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork)
-                == utc(2026, 11, 1, 6, 0, 0))
+        #expect(boundary(after: now, .second, in: newYork) == utc(2026, 11, 1, 5, 30, 31))
+        #expect(boundary(after: now, .minute, in: newYork) == utc(2026, 11, 1, 5, 31, 0))
+        #expect(boundary(after: now, .hour, in: newYork) == utc(2026, 11, 1, 6, 0, 0))
     }
 
     @Test func secondRepeatedHourOccurrenceAdvances() {
         let now = Self.secondOccurrence
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .second, timeZone: newYork)
-                == utc(2026, 11, 1, 6, 30, 31))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork)
-                == utc(2026, 11, 1, 6, 31, 0))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork)
-                == utc(2026, 11, 1, 7, 0, 0))
+        #expect(boundary(after: now, .second, in: newYork) == utc(2026, 11, 1, 6, 30, 31))
+        #expect(boundary(after: now, .minute, in: newYork) == utc(2026, 11, 1, 6, 31, 0))
+        #expect(boundary(after: now, .hour, in: newYork) == utc(2026, 11, 1, 7, 0, 0))
     }
 
     @Test func repeatedHourBoundaryItselfAdvances() {
         // The exact instant EDT becomes EST: 01:00:00 EST, already seen at 01:00 EDT.
         let now = utc(2026, 11, 1, 6, 0, 0)
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: newYork)
-                == utc(2026, 11, 1, 7, 0, 0))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .minute, timeZone: newYork)
-                == utc(2026, 11, 1, 6, 1, 0))
+        #expect(boundary(after: now, .hour, in: newYork) == utc(2026, 11, 1, 7, 0, 0))
+        #expect(boundary(after: now, .minute, in: newYork) == utc(2026, 11, 1, 6, 1, 0))
     }
 
     /// Lord Howe shifts by 30 minutes, so an hour of wall time is not always
@@ -143,12 +121,8 @@ import Testing
         let now = utc(2026, 7, 23, 9, 47, 30)
         let kathmandu = zone("Asia/Kathmandu")  // +05:45
         let kolkata = zone("Asia/Kolkata")  // +05:30
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kathmandu)
-                == utc(2026, 7, 23, 10, 15, 0))
-        #expect(
-            ClockUpdatePlanner.nextBoundary(after: now, granularity: .day, timeZone: kolkata)
-                == utc(2026, 7, 23, 18, 30, 0))
+        #expect(boundary(after: now, .hour, in: kathmandu) == utc(2026, 7, 23, 10, 15, 0))
+        #expect(boundary(after: now, .day, in: kolkata) == utc(2026, 7, 23, 18, 30, 0))
     }
 
     /// Feeding each deadline back as the next `now` must always progress. Before

@@ -7,3 +7,13 @@ enum CommandLineOutput {
         FileHandle.standardOutput.write(Data((text + "\n").utf8))
     }
 }
+
+#if DEBUG
+    /// The fixed instants the Debug-only modes run at, so their output is the same on every machine.
+    enum FixtureInstant {
+        static func utc(_ text: String) -> Date {
+            guard let date = ISO8601DateFormatter().date(from: text) else { fatalError("no instant \(text)") }
+            return date
+        }
+    }
+#endif

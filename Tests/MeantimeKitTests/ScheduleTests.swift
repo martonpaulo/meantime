@@ -3,6 +3,10 @@ import Testing
 
 @testable import MeantimeKit
 
+private func transition(after date: Date, _ windows: [ActiveWindow], in timeZone: TimeZone) -> Date? {
+    ClockSchedule.nextTransition(after: date, windows: windows, timeZone: timeZone)
+}
+
 @Suite struct ClockScheduleTests {
     let newYork = zone("America/New_York")
     // The user's canonical example: NY clock shown 8:00–12:00 and 13:00–17:00 NY time.
@@ -41,14 +45,10 @@ import Testing
 
     @Test func nextTransitionIsTheNearestEdge() {
         // 10:00 NY (active) → next edge is 12:00 NY = 16:00 UTC.
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 23, 14, 0),
-            windows: workday, timeZone: newYork)
+        let next = transition(after: utc(2026, 7, 23, 14, 0), workday, in: newYork)
         #expect(next == utc(2026, 7, 23, 16, 0))
         // 19:00 NY (after hours) → next edge is tomorrow 8:00 NY = 12:00 UTC.
-        let overnight = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 23, 23, 0),
-            windows: workday, timeZone: newYork)
+        let overnight = transition(after: utc(2026, 7, 23, 23, 0), workday, in: newYork)
         #expect(overnight == utc(2026, 7, 24, 12, 0))
     }
 
@@ -63,9 +63,7 @@ import Testing
                 at: utc(2026, 7, 23, 14, 0),
                 windows: equal, timeZone: newYork))
         #expect(
-            ClockSchedule.nextTransition(
-                after: utc(2026, 7, 23, 14, 0),
-                windows: equal, timeZone: newYork) == nil)
+            transition(after: utc(2026, 7, 23, 14, 0), equal, in: newYork) == nil)
     }
 
     @Test func civilScheduleRemainsCorrectAcrossSpringDSTJump() {
@@ -128,9 +126,7 @@ import Testing
         // Friday 2026-07-24 18:00 NY, workweek-only window → the next edge is
         // Monday 2026-07-27 09:00 NY (13:00 UTC), three days out.
         let workweek = [ActiveWindow(days: Weekday.workweek, startMinute: 9 * 60, endMinute: 17 * 60)]
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 24, 22, 0),
-            windows: workweek, timeZone: newYork)
+        let next = transition(after: utc(2026, 7, 24, 22, 0), workweek, in: newYork)
         #expect(next == utc(2026, 7, 27, 13, 0))
     }
 
@@ -138,9 +134,7 @@ import Testing
         // A Sunday-only window seen on Monday: the edge is six days out, so a
         // scan that only looked at today and tomorrow would find nothing.
         let sunday = [ActiveWindow(days: [.sunday], startMinute: 10 * 60, endMinute: 11 * 60)]
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 27, 13, 0),
-            windows: sunday, timeZone: newYork)
+        let next = transition(after: utc(2026, 7, 27, 13, 0), sunday, in: newYork)
         #expect(next == utc(2026, 8, 2, 14, 0))  // Sunday 2026-08-02, 10:00 NY
     }
 
@@ -148,9 +142,7 @@ import Testing
         // 2026-03-08 NY skips 02:00-03:00. A window ending at 03:30 must flip at
         // 03:30 EDT (07:30 UTC), not 210 elapsed minutes after midnight EST.
         let window = [ActiveWindow(startMinute: 90, endMinute: 210)]
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 3, 8, 6, 45),
-            windows: window, timeZone: newYork)
+        let next = transition(after: utc(2026, 3, 8, 6, 45), window, in: newYork)
         #expect(next == utc(2026, 3, 8, 7, 30))
     }
 
@@ -545,7 +537,7 @@ import Testing
         ]
         var cursor = utc(2026, 11, 1, 4, 0)
         for (index, instant) in expected.enumerated() {
-            let next = ClockSchedule.nextTransition(after: cursor, windows: windows, timeZone: newYork)
+            let next = transition(after: cursor, windows, in: newYork)
             #expect(next == instant, "step \(index): got \(String(describing: next))")
             assertFlips(instant, windows, newYork, becomes: index % 2 == 0)
             cursor = instant
@@ -556,9 +548,7 @@ import Testing
     /// second 01:30, not the same weekday a week later.
     @Test func theSecondOccurrenceIsNotSkippedForAWholeWeek() {
         let windows = [window(90, 105, [.sunday])]
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 11, 1, 5, 45),
-            windows: windows, timeZone: newYork)
+        let next = transition(after: utc(2026, 11, 1, 5, 45), windows, in: newYork)
         #expect(next == utc(2026, 11, 1, 6, 30))
         #expect(ClockSchedule.isActive(at: utc(2026, 11, 1, 6, 30), windows: windows, timeZone: newYork))
     }
@@ -567,15 +557,11 @@ import Testing
     /// no real 02:30, so it starts at the jump itself, 03:00 local = 07:00Z.
     @Test func aStartInsideTheSpringGapWakesAtTheJump() {
         let windows = [window(150, 240, [.sunday])]
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 3, 8, 6, 59),
-            windows: windows, timeZone: newYork)
+        let next = transition(after: utc(2026, 3, 8, 6, 59), windows, in: newYork)
         #expect(next == utc(2026, 3, 8, 7, 0))
         assertFlips(utc(2026, 3, 8, 7, 0), windows, newYork, becomes: true)
 
-        let end = ClockSchedule.nextTransition(
-            after: utc(2026, 3, 8, 7, 0),
-            windows: windows, timeZone: newYork)
+        let end = transition(after: utc(2026, 3, 8, 7, 0), windows, in: newYork)
         #expect(end == utc(2026, 3, 8, 8, 0))
         assertFlips(utc(2026, 3, 8, 8, 0), windows, newYork, becomes: false)
     }
@@ -587,9 +573,7 @@ import Testing
         var cursor = utc(2026, 3, 8, 5, 0)
         for _ in 0..<3 {
             guard
-                let next = ClockSchedule.nextTransition(
-                    after: cursor, windows: windows,
-                    timeZone: newYork)
+                let next = transition(after: cursor, windows, in: newYork)
             else { break }
             #expect(next > utc(2026, 3, 8, 12, 0), "woke inside the skipped hour at \(next)")
             cursor = next
@@ -605,9 +589,7 @@ import Testing
     @Test func fractionalTransitionsStillFlipExactly() {
         // 2026-10-04 local: 02:00 jumps to 02:30 (+10:30 -> +11:00).
         let springWindows = [window(135, 300, [.sunday])]  // 02:15-05:00, start skipped
-        let springWake = ClockSchedule.nextTransition(
-            after: utc(2026, 10, 3, 15, 0),
-            windows: springWindows, timeZone: lordHowe)
+        let springWake = transition(after: utc(2026, 10, 3, 15, 0), springWindows, in: lordHowe)
         #expect(springWake == utc(2026, 10, 3, 15, 30))
         assertFlips(utc(2026, 10, 3, 15, 30), springWindows, lordHowe, becomes: true)
 
@@ -617,9 +599,7 @@ import Testing
         var wakes: [Date] = []
         for _ in 0..<4 {
             guard
-                let next = ClockSchedule.nextTransition(
-                    after: cursor, windows: fallWindows,
-                    timeZone: lordHowe)
+                let next = transition(after: cursor, fallWindows, in: lordHowe)
             else { break }
             wakes.append(next)
             cursor = next
@@ -639,9 +619,7 @@ import Testing
         ]
         // Overlapping windows are invalid at edit time but can exist in storage;
         // runtime keeps both, and visibility is their union.
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 22, 13, 0),
-            windows: windows, timeZone: newYork)
+        let next = transition(after: utc(2026, 7, 22, 13, 0), windows, in: newYork)
         let instant = try #require(next)
         assertFlips(
             instant, windows, newYork,
@@ -653,28 +631,20 @@ import Testing
 
     @Test func midnightBoundsAndOvernightOwnershipAreUnchanged() {
         let untilMidnight = [window(1_320, 1_440, [.saturday])]  // Sat 22:00-24:00
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 25, 0, 0),
-            windows: untilMidnight, timeZone: newYork)
+        let next = transition(after: utc(2026, 7, 25, 0, 0), untilMidnight, in: newYork)
         #expect(next == utc(2026, 7, 26, 2, 0))  // Sat 22:00 EDT
         assertFlips(utc(2026, 7, 26, 2, 0), untilMidnight, newYork, becomes: true)
 
         let overnight = [window(1_320, 360, [.friday])]  // Fri 22:00-06:00 Sat
-        let start = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 24, 0, 0),
-            windows: overnight, timeZone: newYork)
+        let start = transition(after: utc(2026, 7, 24, 0, 0), overnight, in: newYork)
         #expect(start == utc(2026, 7, 25, 2, 0))
-        let end = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 25, 2, 0),
-            windows: overnight, timeZone: newYork)
+        let end = transition(after: utc(2026, 7, 25, 2, 0), overnight, in: newYork)
         #expect(end == utc(2026, 7, 25, 10, 0))  // Sat 06:00 EDT
     }
 
     @Test func anEdgeAFullWeekAwayIsStillFound() {
         let windows = [window(540, 600, [.wednesday])]
-        let next = ClockSchedule.nextTransition(
-            after: utc(2026, 7, 22, 14, 0),
-            windows: windows, timeZone: newYork)
+        let next = transition(after: utc(2026, 7, 22, 14, 0), windows, in: newYork)
         #expect(next == utc(2026, 7, 29, 13, 0))  // next Wednesday 09:00 EDT
     }
 
@@ -683,7 +653,7 @@ import Testing
     @Test func aHiddenClocksTransitionSurvivesToThePlanner() {
         let fall = [window(90, 105, [.sunday])]
         let fallNow = utc(2026, 11, 1, 5, 45)
-        let fallTransition = ClockSchedule.nextTransition(after: fallNow, windows: fall, timeZone: newYork)
+        let fallTransition = transition(after: fallNow, fall, in: newYork)
         #expect(
             ClockUpdatePlanner.nextUpdate(
                 after: fallNow, visible: [],
@@ -692,7 +662,7 @@ import Testing
 
         let spring = [window(150, 240, [.sunday])]
         let springNow = utc(2026, 3, 8, 6, 59)
-        let springTransition = ClockSchedule.nextTransition(after: springNow, windows: spring, timeZone: newYork)
+        let springTransition = transition(after: springNow, spring, in: newYork)
         #expect(
             ClockUpdatePlanner.nextUpdate(
                 after: springNow, visible: [],
@@ -709,9 +679,7 @@ import Testing
             volgograd.nextDaylightSavingTimeTransition(after: utc(2020, 12, 1, 0, 0))
                 == utc(2020, 12, 26, 22, 0))
         let windows = [window(120, 180, [.sunday])]  // Sunday 02:00-03:00 local
-        let next = ClockSchedule.nextTransition(
-            after: utc(2020, 12, 26, 21, 0),
-            windows: windows, timeZone: volgograd)
+        let next = transition(after: utc(2020, 12, 26, 21, 0), windows, in: volgograd)
         let instant = try #require(next)
         assertFlips(instant, windows, volgograd, becomes: true)
     }

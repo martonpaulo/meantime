@@ -110,9 +110,6 @@
     "number": 1,
     "url": 1
    },
-   "scripts/make-keys.sh": {
-    "path": 1
-   },
    "scripts/render-dmg-background.swift": {
     "colour": 3,
     "number": 29

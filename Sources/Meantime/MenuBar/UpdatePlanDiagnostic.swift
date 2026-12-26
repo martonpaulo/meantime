@@ -14,7 +14,7 @@
                 CommandLineOutput.line("  FAIL  this system has no America/New_York time zone")
                 return false
             }
-            let now = Date(timeIntervalSince1970: 1_793_448_000)  // 2026-10-31 12:00 UTC
+            let now = FixtureInstant.utc("2026-10-31T12:00:00Z")
 
             var passed = true
             func check(_ condition: Bool, _ label: String) {

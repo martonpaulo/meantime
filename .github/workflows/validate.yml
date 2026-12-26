@@ -71,6 +71,11 @@ jobs:
     if: needs.scope.outputs.swift == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # The Xcode pin above names a folder this image does not have, and Swift Build stops on it, so
+    # each step's shell drops the variable.
+    defaults:
+      run:
+        shell: env -u DEVELOPER_DIR bash -e {0}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Show the Swift version

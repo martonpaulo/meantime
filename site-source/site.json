@@ -1,0 +1,71 @@
+{
+  "product": {
+    "name": "Meantime",
+    "host": "meantime.martonpaulo.com",
+    "icon": "/assets/app-icon-72.png",
+    "category": "UtilitiesApplication",
+    "operatingSystem": "macOS 26 or later",
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/martonpaulo/meantime/blob/main/LICENSE"
+    },
+    "author": {
+      "name": "Marton Paulo",
+      "url": "https://martonpaulo.com",
+      "id": "https://martonpaulo.com/#person"
+    },
+    "socialCard": {
+      "path": "/social-card.jpg",
+      "alt": "The Meantime clock icon and the words Free for Mac, open source, Meantime, World clocks in your menu bar, beside the Meantime panel with two clocks and a month calendar."
+    }
+  },
+  "theme": {
+    "background": {
+      "light": "#f7f9ff",
+      "dark": "#0b0e1a"
+    },
+    "accent": {
+      "light": {
+        "bg": "#f7f9ff",
+        "surface": "#ffffff",
+        "surface-strong": "#ffffff",
+        "text": "#101426",
+        "secondary": "#5a6178",
+        "line": "rgba(16, 20, 38, 0.10)",
+        "accent": "#2f63e7",
+        "accent-hover": "#2451c7",
+        "button-primary-fg": "#ffffff",
+        "button-primary-bg": "#2f63e7",
+        "button-primary-bg-hover": "#2451c7"
+      },
+      "dark": {
+        "bg": "#0b0e1a",
+        "surface": "#151a2c",
+        "surface-strong": "#151a2c",
+        "text": "#eef1fb",
+        "secondary": "#9aa3c0",
+        "line": "rgba(238, 241, 251, 0.12)",
+        "accent": "#5a8bff",
+        "accent-hover": "#82a8ff",
+        "button-primary-fg": "#0b0e1a",
+        "button-primary-bg": "#5a8bff",
+        "button-primary-bg-hover": "#82a8ff"
+      }
+    }
+  },
+  "nav": [
+    {"label": "Features", "href": "/#features"},
+    {"label": "Format Builder", "href": "/format/"},
+    {"label": "Releases", "href": "/release-notes/"},
+    {"label": "Download", "href": "/#download"}
+  ],
+  "footer": {
+    "html": "Developed by Marton Paulo · MIT licensed · © 2026 Meantime contributors.",
+    "links": [
+      {"label": "Source", "href": "https://github.com/martonpaulo/meantime"},
+      {"label": "Report a bug", "href": "https://github.com/martonpaulo/meantime/issues/new?template=bug_report.yml&title=Meantime%3A%20"},
+      {"label": "Releases", "href": "https://github.com/martonpaulo/meantime/releases"},
+      {"label": "Privacy", "href": "/privacy/"}
+    ]
+  }
+}

@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The website has a privacy page, linked from the home page and every footer: Meantime has no account, no analytics and no tracking, and your clocks and settings stay on your Mac.
+
 ### Changed
 
 - The website's footer links to Report a bug, which opens the bug form with its title started, in place of the bare issue list.

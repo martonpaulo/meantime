@@ -1,3 +1,4 @@
+import MeantimeKit
 import SwiftUI
 
 /// Identity, version, and project links.
@@ -45,7 +46,7 @@ struct AboutPane: View {
                 Link("Meantime on GitHub",
                      destination: URL(string: "https://github.com/martonpaulo/meantime")!)
                 Link("Report an Issue",
-                     destination: URL(string: "https://github.com/martonpaulo/meantime/issues")!)
+                     destination: ReportBugLink.url)
                 Link("Latest Release",
                      destination: URL(string: "https://github.com/martonpaulo/meantime/releases/latest")!)
             }

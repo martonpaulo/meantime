@@ -225,7 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openIssueReporterFromMenu() {
-        open("https://github.com/martonpaulo/meantime/issues")
+        NSWorkspace.shared.open(ReportBugLink.url)
     }
 
     private func open(_ address: String) {

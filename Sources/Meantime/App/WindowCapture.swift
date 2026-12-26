@@ -25,9 +25,11 @@
 
         private static var retained: [NSWindow] = []
 
-        /// Opens `subject`, prints `SCALE`, `WINDOW_ID` and finally `READY`, and
+        /// Prints `PID`, opens `subject`, prints `SCALE`, `WINDOW_ID`, `KEY`, `APPEARANCE` and finally `READY`, and
         /// keeps the app alive until the caller terminates it.
         static func present(_ subject: Subject) {
+            // The script launches the app through `open`, so only the app knows which process to stop.
+            CommandLineOutput.line("PID \(ProcessInfo.processInfo.processIdentifier)")
             let preferences = Preferences(store: EphemeralPreferenceStore())
             // A fixed fixture: the same clocks, layout and format on any machine.
             preferences.clocks = [
@@ -62,7 +64,7 @@
             // traffic lights and control tints only render active when it can, so
             // the capture run promotes itself to a regular app for its lifetime.
             NSApp.setActivationPolicy(.regular)
-            window.center()
+            center(window, on: NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor })
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
 
@@ -79,10 +81,20 @@
                 window.makeKeyAndOrderFront(nil)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                     CommandLineOutput.line("KEY \(window.isKeyWindow) MAIN \(window.isMainWindow)")
+                    let isDark = window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                    CommandLineOutput.line("APPEARANCE \(isDark ? "dark" : "light")")
                     CommandLineOutput.line("READY")
                     fflush(stdout)
                 }
             }
+        }
+
+        /// Centers `window` on `screen`: with several displays, macOS may open it on a 1x one, which
+        /// the capture refuses.
+        private static func center(_ window: NSWindow, on screen: NSScreen?) {
+            guard let visible = screen?.visibleFrame else { return window.center() }
+            window.setFrameOrigin(
+                NSPoint(x: visible.midX - window.frame.width / 2, y: visible.midY - window.frame.height / 2))
         }
 
         private static func paneWindow(_ view: some View) -> NSWindow {

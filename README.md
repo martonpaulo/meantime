@@ -174,7 +174,8 @@ make notarize DMG=artifacts/Meantime-x.y.z.dmg
 the window shadow, corner radius and material are drawn by the window server and an offscreen render
 of the same view has none of them. It needs a Retina display and `cwebp`, and refuses to run without
 them. The method, and the reason for each rule, is documented at the top of
-[`scripts/capture-screenshots.sh`](scripts/capture-screenshots.sh).
+[`scripts/capture-screenshots.sh`](scripts/capture-screenshots.sh); the capture itself is
+[`scripts/lib/capture.sh`](scripts/lib/capture.sh).
 
 Further reading: [architecture](docs/architecture.md) · [design system](docs/design-system.md) ·
 [feature defaults](docs/feature-defaults.md) · [agent policy](AGENTS.md) ·

@@ -5,42 +5,55 @@
 # and elevation are drawn by the window server, not by the view. An offscreen
 # bitmap of the same view has none of them, and rendering at a larger scale does
 # not bring them back. So the app opens its own window, prints that window's id,
-# and `screencapture -l<id>` copies exactly what macOS drew.
+# and the shared protocol in scripts/lib/capture.sh copies exactly what macOS drew:
+# it waits for READY, requires a 2x display, a key window and the light appearance,
+# keeps the shadow, and writes lossless WebP.
 #
-# Rules this script keeps:
+# What this driver keeps:
 #   * Only Meantime's own windows are captured. Window ids come from the app
 #     itself, never from guessing at the window list.
-#   * `-o` is never passed: that is the flag that strips the shadow.
-#   * A Retina display is required. A 1x display silently halves the capture.
-#   * The window must be key at the moment of capture, or the traffic lights
-#     come out grey and every control renders inactive. The app is an accessory
-#     app and cannot take key focus on its own, so the capture runs from a
-#     throwaway .app wrapper launched through LaunchServices, and announces
-#     READY only once the window is genuinely key.
+#   * The app is an accessory app and cannot take key focus on its own, so the
+#     capture runs from a throwaway .app wrapper launched through LaunchServices.
 #   * Sizes come from the design tokens and a fixed clock fixture, so the
 #     result does not depend on this machine's window sizes or display.
-#   * Output is lossless WebP: identical pixels, the shadow's alpha preserved,
-#     and roughly 70% fewer bytes than PNG.
-#
-# Every picture shows the light appearance: WindowCapture sets it on each window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=scripts/lib/capture.sh
+. scripts/lib/capture.sh
 
 OUT="site/screenshots"
+SCRATCH="${SWIFT_SCRATCH:-.build.noindex}"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/meantime-screenshots.XXXXXX")
 BUNDLE="$WORK/Meantime Capture.app"
+
+# `open` is not the app process, so the app prints its own PID and the protocol stops that one.
+capture_stop() {
+    local app=''
+    [[ ! -f ${CAPTURE_LOG:-} ]] || app=$(capture_field PID)
+    if [[ $app =~ ^[0-9]+$ ]]; then
+        kill -TERM "$app" 2>/dev/null || true
+    fi
+    if [[ -n ${CAPTURE_PID:-} ]]; then
+        wait "$CAPTURE_PID" 2>/dev/null || true
+        CAPTURE_PID=''
+    fi
+    return 0
+}
+
+launch_capture() {
+    open -n "$BUNDLE" --stdout "$CAPTURE_LOG" --stderr "$CAPTURE_LOG" --args --capture-window "$1"
+}
+
 cleanup() {
-    pkill -f "Meantime Capture" 2>/dev/null || true
+    capture_cleanup
     rm -rf "$WORK"
 }
 trap cleanup EXIT
 
-command -v cwebp >/dev/null || {
-    echo "cwebp is required (brew install webp)"; exit 1
-}
+capture_preflight
 
-swift build
-BIN_DIR=$(swift build --show-bin-path)
+swift build --scratch-path "$SCRATCH"
+BIN_DIR=$(swift build --scratch-path "$SCRATCH" --show-bin-path)
 
 # A throwaway bundle: LaunchServices is what lets the app become frontmost, and
 # a bare binary launched from a shell cannot. It is deleted on exit.
@@ -58,48 +71,8 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 
-capture() {
-    local subject="$1"
-    local log="$WORK/$subject.log"
-    : > "$log"
-    open -n "$BUNDLE" --stdout "$log" --stderr "$WORK/$subject.err" \
-        --args --capture-window "$subject"
-
-    # Wait for the window to be open, key, and settled.
-    local waited=0
-    until grep -q '^READY$' "$log" 2>/dev/null; do
-        sleep 0.2
-        waited=$((waited + 1))
-        [ "$waited" -lt 100 ] || { echo "timed out waiting for $subject"; cat "$WORK/$subject.err"; exit 1; }
-    done
-
-    local scale window_id key
-    scale=$(awk '/^SCALE /{print $2}' "$log")
-    window_id=$(awk '/^WINDOW_ID /{print $2}' "$log")
-    key=$(awk '/^KEY /{print $2}' "$log")
-    [ "$scale" = "2.0" ] || {
-        echo "$subject: needs a Retina display, this one reports scale $scale"; exit 1
-    }
-    [ "$key" = "true" ] || {
-        echo "$subject: the window was not key, controls would render inactive"; exit 1
-    }
-
-    # No -o: that flag is what removes the shadow.
-    screencapture -l"$window_id" -x "$WORK/$subject.png"
-    pkill -f "Meantime Capture" 2>/dev/null || true
-    sleep 0.3
-}
-
 for subject in panel settings-clocks settings-format settings-general; do
-    capture "$subject"
-done
-
-mkdir -p "$OUT"
-rm -f "$OUT"/*.png
-for subject in panel settings-clocks settings-format settings-general; do
-    # -exact keeps the RGB values under fully transparent pixels, so the
-    # shadow's soft edge is preserved rather than replaced with black.
-    cwebp -quiet -lossless -exact "$WORK/$subject.png" -o "$OUT/$subject.webp"
+    capture_window --name "$subject" --output-dir "$OUT" -- launch_capture "$subject"
 done
 
 echo "Captured screenshots (published width, and the width attribute to use):"

@@ -106,8 +106,6 @@
     "number": 12
    },
    "scripts/capture-screenshots.sh": {
-    "duration": 2,
-    "number": 1,
     "url": 1
    },
    "scripts/render-dmg-background.swift": {

@@ -311,21 +311,23 @@ fi
 # Window screenshots are captured from the real windows on screen: an offscreen
 # bitmap loses the shadow, corner radius, material and elevation, and a larger
 # render does not bring them back. These rules keep that capture honest.
-if ! grep -q 'screencapture -l' scripts/capture-screenshots.sh; then
+# The protocol is the shared scripts/lib/capture.sh; capture-screenshots.sh only drives it.
+CAPTURE_SCRIPTS=(scripts/capture-screenshots.sh scripts/lib/capture.sh)
+if ! grep -q '^\. scripts/lib/capture.sh' scripts/capture-screenshots.sh \
+    || ! grep -q '^  if ! screencapture -x -l"$window_id"' scripts/lib/capture.sh; then
     note "window screenshots must be captured with screencapture -l<windowid>"
 fi
-if grep -Eq 'screencapture[^|]*[[:space:]]-[a-zA-Z]*o' scripts/capture-screenshots.sh; then
+if grep -hv '^[[:space:]]*#' "${CAPTURE_SCRIPTS[@]}" | grep -Eq 'screencapture[^|]*[[:space:]]-[a-zA-Z]*o'; then
     note "screencapture must never be given -o: that is the flag that removes the shadow"
 fi
-if ! grep -q 'WINDOW_ID' scripts/capture-screenshots.sh \
+if ! grep -q 'WINDOW_ID' scripts/lib/capture.sh \
     || ! grep -q 'WINDOW_ID' Sources/Meantime/App/WindowCapture.swift; then
     note "the app must print its own window id; the script must not guess from the window list"
 fi
-if ! grep -q 'scale' scripts/capture-screenshots.sh \
-    || ! grep -q '2.0' scripts/capture-screenshots.sh; then
+if ! grep -q 'needs a 2x display' scripts/lib/capture.sh; then
     note "the capture script must refuse a non-Retina display"
 fi
-if ! grep -q 'lossless' scripts/capture-screenshots.sh; then
+if ! grep -q 'cwebp -quiet -lossless' scripts/lib/capture.sh; then
     note "screenshots must be encoded as lossless WebP"
 fi
 if grep -rq --exclude=validate.sh '—' CHANGELOG.md CONTEXT.md CONTRIBUTING.md \

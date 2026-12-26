@@ -1,6 +1,6 @@
 # Build products (.build.noindex is the Makefile's SWIFT_SCRATCH)
-.build.noindex/
 .build/
+.build.noindex/
 build/
 *.o
 *.swiftmodule
@@ -19,8 +19,16 @@ artifacts/
 
 # Local secrets and signing configuration — never committed
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 *.p12
 *.cer.private
+
+# The legal-risk map is private material in a public repository (legal-risks.md): kept in the
+# assets bucket, never tracked.
+docs/legal-risks.md
 
 # macOS
 .DS_Store

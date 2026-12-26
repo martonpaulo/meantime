@@ -5,7 +5,7 @@
 
 Reads every `*.md` file under ROOT (default `.`) that Git lists (tracked, or new and not ignored), so an ignored
 folder never fails a local run CI passes (#2169), else, outside a Git work tree, every one on disk; dot folders, `node_modules`, `vendor`,
-`third_party`, `.build` and symbolic links are left out. A bare reference is `#N`, `PR #N` or
+`third_party`, `.build`, symbolic links and the root's `notes`, its dated working notes, are left out. A bare reference is `#N`, `PR #N` or
 `owner/repo#N`; `[#N](https://github.com/OWNER/NAME/issues/N)` is the link form, and so is `[#N]` when the file
 defines `[#N]: <url>` (#822). Left as written: fenced blocks, code spans (a quoted commit subject
 sits in one), links, autolinks, URLs, HTML comments, reference definitions and quoted lines (`>`). It never asks GitHub whether a number exists: the author checks
@@ -30,6 +30,7 @@ from pathlib import Path
 
 GITHUB = "https://github.com"
 GIT_TIMEOUT = 10  # seconds for `git remote get-url`
+NOTES = "notes/"  # the project's own working notes, dated and never published (#2999)
 SKIP_DIRS = {"node_modules", "vendor", "third_party", ".build"}
 PROTECTED = re.compile(
     r"(`+).+?\1"  # code span
@@ -121,7 +122,7 @@ def listed(root: Path) -> list[Path] | None:
     if run.returncode != 0:
         return None
     names = sorted(set(name for name in run.stdout.split("\0") if name))
-    return [root / name for name in names if not skipped(Path(name).parts[:-1])]
+    return [root / name for name in names if not skipped(Path(name).parts[:-1]) and not name.startswith(NOTES)]
 
 
 def walked(root: Path) -> list[Path]:

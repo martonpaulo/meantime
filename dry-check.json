@@ -14,6 +14,9 @@
    "scripts/lib/**",
    "scripts/validate-site.sh",
    "scripts/version-site-assets.sh",
+   "scripts/bump-version.sh",
+   "scripts/fail-on-warnings.sh",
+   "scripts/publish-release.sh",
    "scripts/release-notes.sh",
    "scripts/make-appcast.sh",
    "scripts/render-release-notes.sh",
@@ -28,6 +31,80 @@
    "site/styles/main.css"
   ],
   "counts": {
+   "Package.swift": {
+    "url": 1
+   },
+   "Sources/Meantime/App/AppDelegate.swift": {
+    "number": 6,
+    "repeated": 10,
+    "url": 2
+   },
+   "Sources/Meantime/App/LoginItemDiagnostic.swift": {
+    "number": 2,
+    "repeated": 1
+   },
+   "Sources/Meantime/App/QuitDraftsDiagnostic.swift": {
+    "number": 11,
+    "repeated": 1
+   },
+   "Sources/Meantime/App/ScheduleAnalysisDiagnostic.swift": {
+    "number": 10,
+    "repeated": 1
+   },
+   "Sources/Meantime/App/WindowCapture.swift": {
+    "number": 2
+   },
+   "Sources/Meantime/MenuBar/AnalogClockRenderer.swift": {
+    "colour": 1,
+    "number": 9
+   },
+   "Sources/Meantime/MenuBar/UpdatePlanDiagnostic.swift": {
+    "number": 8,
+    "repeated": 1
+   },
+   "Sources/Meantime/Panel/MonthCalendarView.swift": {
+    "number": 1
+   },
+   "Sources/Meantime/Panel/PanelFormatDiagnostic.swift": {
+    "repeated": 1
+   },
+   "Sources/Meantime/Panel/PanelView.swift": {
+    "number": 1
+   },
+   "Sources/Meantime/Settings/AboutPane.swift": {
+    "url": 3
+   },
+   "Sources/Meantime/Settings/ClockEditorSheet.swift": {
+    "repeated": 1
+   },
+   "Sources/Meantime/Settings/FormatPane.swift": {
+    "repeated": 1,
+    "url": 2
+   },
+   "Sources/Meantime/Settings/SettingsSupport.swift": {
+    "number": 2
+   },
+   "Sources/Meantime/Settings/SettingsWindowController.swift": {
+    "repeated": 2
+   },
+   "Sources/MeantimeKit/Formatting/RegionFlag.swift": {
+    "number": 3
+   },
+   "Sources/MeantimeKit/Formatting/ZoneOffset.swift": {
+    "number": 3
+   },
+   "Sources/MeantimeKit/Model/ActiveWindow.swift": {
+    "number": 23
+   },
+   "Sources/MeantimeKit/Model/Weekday.swift": {
+    "number": 5
+   },
+   "Sources/MeantimeKit/Timing/MonthGrid.swift": {
+    "number": 5
+   },
+   "Sources/MeantimeKit/Timing/TimeOfDayInput.swift": {
+    "number": 12
+   },
    "scripts/capture-screenshots.sh": {
     "duration": 2,
     "number": 1,
@@ -35,6 +112,18 @@
    },
    "scripts/make-keys.sh": {
     "path": 1
+   },
+   "scripts/render-dmg-background.swift": {
+    "colour": 3,
+    "number": 29
+   },
+   "scripts/render-installer-icon.swift": {
+    "colour": 7,
+    "number": 35,
+    "path": 1
+   },
+   "scripts/render-web-assets.swift": {
+    "number": 2
    },
    "scripts/test-format-builder.js": {
     "number": 5
@@ -55,6 +144,9 @@
    "scripts/lib/**",
    "scripts/validate-site.sh",
    "scripts/version-site-assets.sh",
+   "scripts/bump-version.sh",
+   "scripts/fail-on-warnings.sh",
+   "scripts/publish-release.sh",
    "scripts/release-notes.sh",
    "scripts/make-appcast.sh",
    "scripts/render-release-notes.sh",

@@ -92,6 +92,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.swift == 'true'
     runs-on: macos-26
+    # The Makefile's scratch folder, so the packaging step below reuses the release build (#27).
+    env:
+      SWIFT_SCRATCH: .build.noindex
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Confirm the pinned Xcode
@@ -103,11 +106,11 @@ jobs:
       - name: Restore the SwiftPM build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .build
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('Package.resolved') }}
-      # build, test and validate, stopping at the first failure.
-      - name: Check (build, tests, invariants)
-        run: make check
+          path: .build.noindex
+          key: swiftpm-noindex-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('Package.resolved') }}
+      # A release build, the tests and validate, stopping at the first failure (swift-apps.md, #27).
+      - name: Check (release build, tests, invariants)
+        run: make check CONFIGURATION=release
       # A test build, signed ad hoc: a release signs its own. package-app.sh refuses an app that does
       # not run on macOS 26 with either processor, and the app then starts on this macOS 26 runner (#57).
       - name: Check that the packaged app runs on macOS 26

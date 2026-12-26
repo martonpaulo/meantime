@@ -193,9 +193,9 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$MOUNT/Meantime.app"
           spctl --assess --type execute --verbose=2 "$MOUNT/Meantime.app"
 
-      # Assets are staged in a draft and checked before the release becomes
-      # public, because the appcast step below may only advertise files that
-      # already exist.
+      # scripts/publish-release.sh stages the assets in a draft, checks them by name, size and
+      # SHA-256, publishes, and checks the public release again, because the appcast step below
+      # may only advertise files that already exist (#27).
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -206,22 +206,8 @@ jobs:
             echo "Missing CHANGELOG release notes for $VERSION" >&2
             exit 1
           }
-          ASSETS=("artifacts/Meantime-$VERSION.dmg" "artifacts/Meantime-$VERSION.zip")
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            echo "Release $GITHUB_REF_NAME already exists; resolve it by hand." >&2
-            exit 1
-          fi
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "Meantime $VERSION" --notes-file release-notes.md "${ASSETS[@]}"
-          PUBLISHED=$(gh release view "$GITHUB_REF_NAME" --json assets \
-            --jq '.assets[] | "\(.name) \(.size)"')
-          for asset in "${ASSETS[@]}"; do
-            grep -qxF "$(basename "$asset") $(stat -f%z "$asset")" <<< "$PUBLISHED" || {
-              echo "Draft release is missing $(basename "$asset") or its size differs." >&2
-              exit 1
-            }
-          done
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          scripts/publish-release.sh --tag "$GITHUB_REF_NAME" --notes-file release-notes.md \
+            --artifact "artifacts/Meantime-$VERSION.dmg" --artifact "artifacts/Meantime-$VERSION.zip"
 
       # Only now, with the update ZIP downloadable, does the public feed learn
       # about it. scripts/make-appcast.sh leaves an existing entry unchanged.

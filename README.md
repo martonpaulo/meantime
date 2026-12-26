@@ -53,11 +53,11 @@ make run
 | Command | What it does |
 | --- | --- |
 | `make check` | Run the full gate before a commit: `build`, `test`, `validate` |
-| `make build` | Build the debug artifacts, which must be warning-free |
-| `make test` | Run the `MeantimeKit` unit tests |
+| `make build` | Build (`CONFIGURATION=debug` or `release`); any warning fails it |
+| `make test` | Run the `MeantimeKit` unit tests; any warning fails it |
 | `make run` | Run the debug app from the terminal, unbundled |
 | `make validate` | Check the repository invariants (`scripts/validate.sh`) |
-| `make app` | Build the Release `.app`, signed with the Keychain's Developer ID certificate |
+| `make app` | Build the Release `.app`, signed with the Keychain's Developer ID certificate (`FORCE=1` replaces) |
 | `make dmg` | Build the installer DMG |
 | `make notarize` | Rehearse notarization of a signed DMG (`DMG=…`, optional `NOTARY_PROFILE`) |
 | `make sign-update` | Print the Sparkle appcast signature for a release zip (`ZIP=…`) |
@@ -69,7 +69,7 @@ make run
 | `make regions` | Rebuild the time-zone to region table from the system tz database |
 | `make social-card` | Render `site/social-card.jpg` from `design/social-card/` |
 | `make screenshots` | Refresh the screenshots in `site/screenshots/`, needing a Retina display and `cwebp` |
-| `make clean` | Remove the build artifacts |
+| `make clean` | Remove the build products; `artifacts/` stays |
 
 `make` with no target lists every target.
 
@@ -131,10 +131,11 @@ and cancel: switching panes, closing the window, and quitting the app all ask.
 
 ## How CI is split
 
-CI is split by what each job can actually observe. **Validate** runs `make validate` (the repository
-invariants and the website's behavior tests) for every change, and its `build-and-test` job runs
-`make check` on a hosted macOS runner with a pinned Xcode only when Swift sources, tests, the package
-manifest, the packaged app resources, the scripts or the Makefile change.
+CI is split by what each job can actually observe. The **Validate** workflow has two kinds of job:
+
+- every change: `make validate`, the repository invariants and the website's behavior tests;
+- a change to Swift sources, tests, the package manifest, the packaged app resources, the scripts or
+  the Makefile: `make check CONFIGURATION=release` on a hosted macOS runner with a pinned Xcode.
 
 Website acceptance covers Chromium and WebKit/Safari. `make check` covers domain and JavaScript
 behavior; browser layout, clipboard permissions, and assistive technology still need the relevant
@@ -144,10 +145,12 @@ real-browser or human checks.
 
 ## Releasing (maintainers)
 
-Official releases come only from the **Release** workflow. Bump `CFBundleShortVersionString` and
-`CFBundleVersion` (`major × 10000 + minor × 100 + patch`) in `Support/Info.plist`, move the
-`## [Unreleased]` notes under `## [x.y.z] - date` in `CHANGELOG.md`, update the website version,
-push to `main`, then tag that exact commit:
+Official releases come only from the **Release** workflow. In this order:
+
+1. Run `scripts/bump-version.sh x.y.z`. It sets the version and the build number in the plist and
+   moves the unreleased changelog notes under the new version.
+2. Update the website version.
+3. Push to `main`, then tag that exact commit:
 
 ```bash
 git tag vx.y.z && git push origin vx.y.z
@@ -157,8 +160,8 @@ The workflow tests, signs, notarizes and staples, signs the Sparkle update, publ
 the update zip with the changelog notes, and commits the appcast entry to `main`. Run the
 **Notary credentials check** workflow after creating or rotating the API key.
 
-A local build is a rehearsal only and is never uploaded. It uses the Keychain Sparkle key
-(`make keys`) and the `skd-notary` `notarytool` profile:
+A local build is a rehearsal only and is never uploaded. It uses the Keychain Sparkle key, which
+`make keys` makes, and the notary profile `skd-notary`:
 
 ```bash
 make dmg

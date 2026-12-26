@@ -1,5 +1,18 @@
 SWIFT ?= swift
 
+# Build configuration for `build` (debug or release); CI's Swift job passes CONFIGURATION=release.
+CONFIGURATION ?= debug
+
+# SwiftPM's build folder, which Spotlight does not index (workbench#1517). Exported, so package-app.sh
+# and sign-update.sh read the same products.
+SWIFT_SCRATCH ?= .build.noindex
+export SWIFT_SCRATCH
+SCRATCH := --scratch-path "$(SWIFT_SCRATCH)"
+
+# FORCE=1 lets `app` replace an existing bundle or archive.
+FORCE ?=
+FORCE_FLAG := $(if $(filter 1,$(FORCE)),--force,)
+
 # An untracked .env (.env.example) holds optional settings; export hands them to the scripts.
 -include .env
 export
@@ -15,14 +28,16 @@ RESET := \033[0m
 
 .PHONY: build test run check validate
 
-build: ## Build debug artifacts (must be warning-free)
-	@$(SWIFT) build
+# Package.swift turns warnings into errors, but some Swift 6 diagnostics stay warnings, so
+# scripts/fail-on-warnings.sh also fails on any `warning:` line for a file of this repository (#27).
+build: ## Build (CONFIGURATION=debug|release); fails on any warning
+	@scripts/fail-on-warnings.sh -- $(SWIFT) build $(SCRATCH) -c $(CONFIGURATION)
 
-test: ## Run the domain-kit unit tests
-	@$(SWIFT) test
+test: ## Run the domain-kit unit tests; fails on any warning
+	@scripts/fail-on-warnings.sh -- $(SWIFT) test $(SCRATCH)
 
 run: ## Run the debug app from the terminal (unbundled)
-	@$(SWIFT) run Meantime
+	@$(SWIFT) run $(SCRATCH) Meantime
 
 validate: ## Check repository invariants
 	@bash scripts/validate.sh
@@ -77,11 +92,8 @@ regions: ## Regenerate the time-zone → region table from the system tz databas
 web-assets: icon ## Regenerate the website's app-icon sizes
 	@$(SWIFT) scripts/render-web-assets.swift
 
-social-card: ## Render site/social-card.jpg from design/social-card/social-card.html (on a Mac)
-	@npx --yes playwright@1.63.0 screenshot --viewport-size="1200,630" \
-		"file://$(CURDIR)/design/social-card/social-card.html" $(TMPDIR)meantime-card.png
-	@magick $(TMPDIR)meantime-card.png -strip -quality 92 -sampling-factor 4:4:4 -interlace Plane site/social-card.jpg
-	@rm -f $(TMPDIR)meantime-card.png
+social-card: ## Render site/social-card.jpg from design/social-card/social-card.html
+	@bash scripts/social-card.sh
 
 site-pages: ## Rewrite the kit's template pages (/privacy/) from product.json and site-source/
 	@node "$(SKILL_DECK)/skills/bench-setup/scripts/site.mjs" build --output pages
@@ -94,8 +106,8 @@ screenshots: ## Refresh README/website screenshots from the real app
 
 .PHONY: app dmg dmg-pack notarize sign-update appcast keys
 
-app: ## Build the Release .app signed with the Keychain's Developer ID certificate
-	@bash scripts/package-app.sh
+app: ## Build the Release .app signed with the Keychain's Developer ID certificate (FORCE=1 replaces)
+	@bash scripts/package-app.sh $(FORCE_FLAG)
 
 dmg: app installer-assets ## Build the installer DMG
 	@$(MAKE) --no-print-directory dmg-pack
@@ -128,9 +140,9 @@ keys: ## Generate the Sparkle signing key (Keychain) and set the public key
 
 .PHONY: clean
 
-clean: ## Remove build artifacts
-	@$(SWIFT) package clean
-	@rm -rf .build build
+# artifacts/ stays: AGENTS.md keeps every task artifact for review.
+clean: ## Remove build products
+	@rm -rf "$(SWIFT_SCRATCH)" .build build
 
 # -- Help ---------------------------------------------------------------------
 

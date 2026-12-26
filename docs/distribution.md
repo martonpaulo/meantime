@@ -15,9 +15,13 @@ an edit under `scripts/`, `.github/workflows/` or `appcast.xml`.
   the derived `CFBundleVersion`, signs with the Developer ID certificate in a
   temporary keychain, notarizes and staples through `scripts/notarize.sh` with
   the team App Store Connect API key, signs the Sparkle update, publishes the
-  DMG and the update zip with notes from `CHANGELOG.md`, then adds the appcast
-  entry on `main`. The Notary credentials check workflow verifies the API key
-  without building anything.
+  DMG and the update zip with notes from `CHANGELOG.md` through
+  `scripts/publish-release.sh`, the only script that publishes, then adds the
+  appcast entry on `main`. The Notary credentials check workflow verifies the
+  API key without building anything.
+- **A version moves only with `scripts/bump-version.sh X.Y.Z`** ([#27](https://github.com/martonpaulo/meantime/issues/27)): it sets
+  both plist values and moves the `## [Unreleased]` notes, never by a text
+  substitution of the old version.
 - The workflow requires six repository secrets: `DEVELOPER_ID_CERT_P12`,
   `DEVELOPER_ID_CERT_PASSWORD`, `NOTARY_API_KEY`, `NOTARY_API_KEY_ID`,
   `NOTARY_API_ISSUER_ID`, and `SPARKLE_PRIVATE_KEY`.

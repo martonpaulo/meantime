@@ -1,4 +1,5 @@
-# Build products
+# Build products (.build.noindex is the Makefile's SWIFT_SCRATCH)
+.build.noindex/
 .build/
 build/
 *.o

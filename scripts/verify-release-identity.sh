@@ -28,6 +28,10 @@
 # stable empty set. Both sides pass through plutil and `jq -S -c .`, so neither the XML layout nor
 # the key order matters: codesign returns the keys sorted, the file keeps the order it was written in.
 #
+# Provisioning profile (#3222). An app that holds Contents/embedded.provisionprofile must be signed with
+# exactly Support/<CFBundleExecutable>.provisioned.entitlements, and the profile must be of the expected
+# team, for this bundle identifier and for every Mac; a development profile covers registered ones only.
+#
 # Certificate rotation (#462). Apple renews a Developer ID leaf certificate on its own schedule, and
 # from 2026-10-01 a replacement comes from the Developer ID G2 Sub-CA, whose display name is the
 # original authority's (`Developer ID Certification Authority`) and whose OU is `G2`. What macOS
@@ -138,7 +142,8 @@ read_expectation() { # $1 app, $2 expectation directory
 
 # Checks one signed app against the expected_* values; sets actual_requirement and leaf_issuer.
 verify_app() { # $1 app
-  local target=$1 signature runtime=0 line entitlements requirement_output description \
+  local target=$1 entitlements_file=$entitlements_file profile=$1/Contents/embedded.provisionprofile \
+    signature runtime=0 line entitlements requirement_output description \
     actual_entitlements wanted_entitlements nested nested_signature certificates
   codesign --verify --deep --strict --verbose=2 "$target" >&2 || fail "the deep strict verification failed"
 
@@ -153,6 +158,12 @@ verify_app() { # $1 app
   # `Signed Time` instead of `Timestamp` is a signature without a secure timestamp.
   grep -q '^Timestamp=' <<<"$signature" || fail "the signature has no secure timestamp"
 
+  if [[ -e $profile ]]; then
+    require_profile "$profile" "$expected_team" "$identifier"
+    [[ $PROFILE_EVERY_MAC == true ]] || fail "the embedded profile does not cover every Mac"
+    entitlements_file=Support/$executable.provisioned.entitlements
+    [[ -f $entitlements_file ]] || fail "$entitlements_file not found; the app embeds a profile"
+  fi
   if [[ -f $entitlements_file ]]; then
     entitlements=$(codesign -d --entitlements - --xml "$target" 2>/dev/null) \
       || fail "codesign could not read the entitlements"

@@ -3,15 +3,9 @@ import Testing
 
 @testable import MeantimeKit
 
-private func utc(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Date {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC")!
-    return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
-}
-
 @Suite struct CivilDayTests {
-    let la = TimeZone(identifier: "America/Los_Angeles")!
-    let sydney = TimeZone(identifier: "Australia/Sydney")!
+    let la = zone("America/Los_Angeles")
+    let sydney = zone("Australia/Sydney")
 
     @Test func targetAheadIsPositive() {
         // 2026-07-23 20:00 UTC → LA is 13:00 Jul 23, Sydney is 06:00 Jul 24.

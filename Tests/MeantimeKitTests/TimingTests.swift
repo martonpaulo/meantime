@@ -3,17 +3,6 @@ import Testing
 
 @testable import MeantimeKit
 
-private func utc(
-    _ year: Int, _ month: Int, _ day: Int,
-    _ hour: Int, _ minute: Int, _ second: Int
-) -> Date {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC")!
-    return calendar.date(
-        from: DateComponents(
-            year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
-}
-
 @Suite struct TimeGranularityTests {
     @Test func finestFieldFromPattern() {
         #expect(TimeGranularity.from(pattern: "HH:mm:ss") == .second)
@@ -41,7 +30,7 @@ private func utc(
 
 @Suite struct ClockUpdatePlannerTests {
     let now = utc(2026, 7, 23, 9, 47, 30)
-    let utcZone = TimeZone(identifier: "UTC")!
+    let utcZone = zone("UTC")
 
     @Test func minuteAndSecondBoundariesAreGlobal() {
         #expect(
@@ -54,7 +43,7 @@ private func utc(
 
     @Test func hourBoundaryShiftsWithFractionalOffset() {
         // Kolkata is +5:30, so its displayed hour flips at :30 past the UTC hour.
-        let kolkata = TimeZone(identifier: "Asia/Kolkata")!
+        let kolkata = zone("Asia/Kolkata")
         #expect(
             ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: utcZone)
                 == utc(2026, 7, 23, 10, 0, 0))
@@ -86,8 +75,8 @@ private func utc(
 /// a zone shifts by a fraction of an hour: a past deadline makes the one-shot
 /// ticker rearm an already-expired timer and spin. See issue #11.
 @Suite struct ClockUpdatePlannerDSTTests {
-    let newYork = TimeZone(identifier: "America/New_York")!
-    let lordHowe = TimeZone(identifier: "Australia/Lord_Howe")!
+    let newYork = zone("America/New_York")
+    let lordHowe = zone("Australia/Lord_Howe")
 
     /// 2026-11-01 01:30:30 happens twice in New York: once at -04:00 (EDT) and
     /// again an hour later at -05:00 (EST). Fixtures are absolute UTC instants
@@ -152,8 +141,8 @@ private func utc(
 
     @Test func ordinaryOffsetsKeepTheirExactBoundaries() {
         let now = utc(2026, 7, 23, 9, 47, 30)
-        let kathmandu = TimeZone(identifier: "Asia/Kathmandu")!  // +05:45
-        let kolkata = TimeZone(identifier: "Asia/Kolkata")!  // +05:30
+        let kathmandu = zone("Asia/Kathmandu")  // +05:45
+        let kolkata = zone("Asia/Kolkata")  // +05:30
         #expect(
             ClockUpdatePlanner.nextBoundary(after: now, granularity: .hour, timeZone: kathmandu)
                 == utc(2026, 7, 23, 10, 15, 0))
@@ -193,9 +182,9 @@ private func utc(
 /// `b`, `B` and the zone families change within a day while containing no hour,
 /// minute or second field. They used to sit stale until midnight. See #15.
 @Suite struct DisplayDependencyTests {
-    let newYork = TimeZone(identifier: "America/New_York")!
-    let lordHowe = TimeZone(identifier: "Australia/Lord_Howe")!
-    let utcZone = TimeZone(identifier: "UTC")!
+    let newYork = zone("America/New_York")
+    let lordHowe = zone("Australia/Lord_Howe")
+    let utcZone = zone("UTC")
     let british = Locale(identifier: "en_GB")
     let formatter = ClockFormatter()
 
@@ -329,9 +318,9 @@ private func utc(
                 == utc(2026, 10, 3, 15, 30, 0))
     }
 
-    @Test func aZoneThatNeverChangesNeedsNoWakeAndNorDoesAnIdentifier() {
+    @Test func aZoneThatNeverChangesNeedsNoWakeAndNorDoesAnIdentifier() throws {
         // A fixed-offset zone has no transitions at all.
-        let fixed = TimeZone(secondsFromGMT: 5 * 3_600)!
+        let fixed = try #require(TimeZone(secondsFromGMT: 5 * 3_600))
         #expect(change("XXX", after: utc(2026, 7, 23, 9, 0, 0), in: fixed) == nil)
         #expect(change("z", after: utc(2026, 7, 23, 9, 0, 0), in: utcZone) == nil)
         // The IANA identifier is stable across transitions, so it never expires.
@@ -342,16 +331,16 @@ private func utc(
 
     /// Hourly candidates are taken from the future-safe interval helper, so a
     /// repeated hour advances instead of stalling.
-    @Test func candidatesTraverseARepeatedHour() {
+    @Test func candidatesTraverseARepeatedHour() throws {
         // 01:30:30 EST, the second pass of the New York repeated hour.
         let inside = utc(2026, 11, 1, 6, 30, 30)
-        let next = change("a", after: inside, in: newYork)
+        let next = try #require(change("a", after: inside, in: newYork))
         #expect(next == utc(2026, 11, 1, 17, 0, 0))  // noon EST
-        #expect(rendered("a", at: inside, in: newYork) != rendered("a", at: next!, in: newYork))
+        #expect(rendered("a", at: inside, in: newYork) != rendered("a", at: next, in: newYork))
     }
 
     /// A day-period or zone-only clock must not be promoted to a fast cadence.
-    @Test func coarsePatternsKeepACoarsePlan() {
+    @Test func coarsePatternsKeepACoarsePlan() throws {
         let now = utc(2026, 7, 23, 9, 47, 30)
         for pattern in ["a", "B", "z", "EEE z"] {
             let visible = ClockUpdatePlanner.Visible(
@@ -360,7 +349,7 @@ private func utc(
             let next = ClockUpdatePlanner.nextUpdate(
                 after: now, visible: [visible],
                 formatter: formatter)
-            let seconds = next!.timeIntervalSince(now)
+            let seconds = try #require(next).timeIntervalSince(now)
             #expect(seconds > 60, "\(pattern) planned a wake in \(seconds) s")
         }
     }

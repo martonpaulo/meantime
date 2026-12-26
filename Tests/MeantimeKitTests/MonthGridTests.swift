@@ -8,12 +8,12 @@ import Testing
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.firstWeekday = 1
-        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.timeZone = zone("UTC")
         return calendar
     }
 
     private func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
-        calendar.date(from: DateComponents(year: year, month: month, day: day))!
+        utc(year, month, day, 0, 0)
     }
 
     @Test func julyTwentyTwentySixLaysOutCorrectly() {
@@ -67,9 +67,8 @@ import Testing
 
     @Test func monthFollowsTheProvidedCalendarTimeZone() {
         var kiritimati = calendar
-        kiritimati.timeZone = TimeZone(identifier: "Pacific/Kiritimati")!
-        let instant = calendar.date(
-            from: DateComponents(year: 2026, month: 12, day: 31, hour: 11, minute: 30))!
+        kiritimati.timeZone = zone("Pacific/Kiritimati")
+        let instant = utc(2026, 12, 31, 11, 30)
 
         let grid = MonthGrid.make(containing: instant, calendar: kiritimati)
         let components = kiritimati.dateComponents(
@@ -88,15 +87,13 @@ import Testing
 /// components alone silently jumped decades. See issue #17.
 @Suite struct MonthGridCalendarIdentityTests {
     private static func utc(_ year: Int, _ month: Int, _ day: Int) -> Date {
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = TimeZone(identifier: "UTC")!
-        return gregorian.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+        MeantimeKitTests.utc(year, month, day, 12, 0)
     }
 
     private static func calendar(_ identifier: Calendar.Identifier) -> Calendar {
         var calendar = Calendar(identifier: identifier)
         calendar.firstWeekday = 1
-        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.timeZone = zone("UTC")
         return calendar
     }
 
@@ -130,7 +127,7 @@ import Testing
         #expect(regularStart < leapStart)
         // Each start must be the month that actually contains its own input.
         var chinese = Self.calendar(.chinese)
-        chinese.timeZone = TimeZone(identifier: "UTC")!
+        chinese.timeZone = zone("UTC")
         for (input, monthStart) in [(regular, regularStart), (leap, leapStart)] {
             let interval = chinese.dateInterval(of: .month, for: input)
             #expect(interval?.start == monthStart)
@@ -166,15 +163,15 @@ import Testing
 
     /// A day picked from a historical grid must stay historical once time travel
     /// combines it with a typed time: the panel consumes `Day.date` directly.
-    @Test func selectedHistoricalDayStaysHistoricalThroughTimeTravel() {
+    @Test func selectedHistoricalDayStaysHistoricalThroughTimeTravel() throws {
         var japanese = Self.calendar(.japanese)
-        japanese.timeZone = TimeZone(identifier: "UTC")!
+        japanese.timeZone = zone("UTC")
         // Reproduce the panel's Previous-year then Previous-month navigation.
         let fromNow = Self.utc(2019, 5, 8)
-        let backOneYear = japanese.date(byAdding: .year, value: -1, to: fromNow)!
-        let target = japanese.date(byAdding: .month, value: -1, to: backOneYear)!
+        let backOneYear = try #require(japanese.date(byAdding: .year, value: -1, to: fromNow))
+        let target = try #require(japanese.date(byAdding: .month, value: -1, to: backOneYear))
         let grid = MonthGrid.make(containing: target, calendar: japanese)
-        let selected = grid.weeks.flatMap { $0 }.first { $0.isInMonth && $0.dayNumber == 15 }!
+        let selected = try #require(grid.weeks.flatMap { $0 }.first { $0.isInMonth && $0.dayNumber == 15 })
 
         let travelled = TimeTravel.combine(
             day: selected.date,

@@ -52,7 +52,9 @@ make run
 ## 🛠 Commands
 | Command | What it does |
 | --- | --- |
-| `make check` | Run the full gate before a commit: `build`, `test`, `validate` |
+| `make check` | Run the full gate before a commit: `build`, `lint`, `test`, `validate` |
+| `make lint` | Check the Swift style with SwiftLint and swift-format |
+| `make format` | Rewrite the sources with swift-format |
 | `make build` | Build (`CONFIGURATION=debug` or `release`); any warning fails it |
 | `make test` | Run the `MeantimeKit` unit tests; any warning fails it |
 | `make run` | Run the debug app from the terminal, unbundled |
@@ -135,7 +137,7 @@ CI is split by what each job can actually observe. The **Validate** workflow has
 
 - every change: `make validate`, the repository invariants and the website's behavior tests;
 - a change to Swift sources, tests, the package manifest, the packaged app resources, the scripts or
-  the Makefile: `make check CONFIGURATION=release` on a hosted macOS runner with a pinned Xcode.
+  the Makefile: `make lint` in a pinned Swift image, and `make check-mac CONFIGURATION=release` on a macOS runner.
 
 Website acceptance covers Chromium and WebKit/Safari. `make check` covers domain and JavaScript
 behavior; browser layout, clipboard permissions, and assistive technology still need the relevant

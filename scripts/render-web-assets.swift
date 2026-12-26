@@ -17,10 +17,11 @@ guard let icon = NSImage(contentsOf: iconURL) else {
 // The icon is shown in three slots. Serving the 512px original for a 36px slot
 // downloads about fourteen times the pixels the page can use.
 for side in [72, 280] {
-    let scaled = NSBitmapImageRep(
+    guard let scaled = NSBitmapImageRep(
         bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side,
         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-        colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0)
+    else { fatalError("no bitmap of \(side) pixels") }
     scaled.size = NSSize(width: side, height: side)
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: scaled)
@@ -28,6 +29,7 @@ for side in [72, 280] {
     icon.draw(in: NSRect(x: 0, y: 0, width: side, height: side))
     NSGraphicsContext.restoreGraphicsState()
     let url = URL(fileURLWithPath: "site/assets/app-icon-\(side).png")
-    try scaled.representation(using: .png, properties: [:])!.write(to: url)
+    guard let png = scaled.representation(using: .png, properties: [:]) else { fatalError("no PNG of \(side) pixels") }
+    try png.write(to: url)
     print("wrote \(url.path) at \(side)x\(side)")
 }

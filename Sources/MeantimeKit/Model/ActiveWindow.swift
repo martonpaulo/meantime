@@ -146,12 +146,9 @@ public enum ClockSchedule {
         // step, so a repeated local time is offered twice, a skipped one never,
         // and an edge hidden under another window is not reported as a change.
         let current = isActive(at: date, windows: windows, calendar: calendar)
-        for candidate in candidates.sorted() {
-            if isActive(at: candidate, windows: windows, calendar: calendar) != current {
-                return candidate
-            }
+        return candidates.sorted().first {
+            isActive(at: $0, windows: windows, calendar: calendar) != current
         }
-        return nil
     }
 
     /// Adds every instant on `base` at which the local clock actually reads

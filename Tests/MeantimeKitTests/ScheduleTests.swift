@@ -3,19 +3,8 @@ import Testing
 
 @testable import MeantimeKit
 
-private func utc(
-    _ year: Int, _ month: Int, _ day: Int,
-    _ hour: Int, _ minute: Int, _ second: Int = 0
-) -> Date {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC")!
-    return calendar.date(
-        from: DateComponents(
-            year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
-}
-
 @Suite struct ClockScheduleTests {
-    let newYork = TimeZone(identifier: "America/New_York")!
+    let newYork = zone("America/New_York")
     // The user's canonical example: NY clock shown 8:00–12:00 and 13:00–17:00 NY time.
     let workday = [
         ActiveWindow(startMinute: 8 * 60, endMinute: 12 * 60),
@@ -94,7 +83,7 @@ private func utc(
 }
 
 @Suite struct WeekdayScheduleTests {
-    let newYork = TimeZone(identifier: "America/New_York")!
+    let newYork = zone("America/New_York")
     // The user's canonical split: office hours on weekdays, a later start at
     // the weekend. All times are New York wall-clock time.
     let split = [
@@ -211,9 +200,10 @@ private func utc(
     }
 
     @Test func windowStoredBeforePerDaySchedulingRunsEveryDay() throws {
-        let legacy = """
+        let legacy = Data(
+            """
             {"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","startMinute":480,"endMinute":720}
-            """.data(using: .utf8)!
+            """.utf8)
         let window = try JSONDecoder().decode(ActiveWindow.self, from: legacy)
         #expect(window.days == Weekday.everyDay)
     }
@@ -290,10 +280,11 @@ private func utc(
 @Suite struct WorldClockMigrationTests {
     @Test func decodesV1PayloadWithoutNewFields() throws {
         // Exactly what 1.0.0 persisted: no activeWindows key.
-        let v1 = """
+        let v1 = Data(
+            """
             {"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","timeZoneID":"Asia/Tokyo",
              "customLabel":"Office","renderMode":"timeOnly","isPinned":false}
-            """.data(using: .utf8)!
+            """.utf8)
         let clock = try JSONDecoder().decode(WorldClock.self, from: v1)
         #expect(clock.customLabel == "Office")
         #expect(clock.renderMode == .timeOnly)
@@ -304,10 +295,11 @@ private func utc(
     }
 
     @Test func legacyCustomEmojiMigratesToEmojiAdornment() throws {
-        let legacy = """
+        let legacy = Data(
+            """
             {"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","timeZoneID":"Asia/Tokyo",
              "customEmoji":"🏯","renderMode":"flagAndTime","isPinned":true}
-            """.data(using: .utf8)!
+            """.utf8)
         let clock = try JSONDecoder().decode(WorldClock.self, from: legacy)
         #expect(clock.adornmentStyle == .emoji)
         #expect(clock.displayAdornment == "🏯")
@@ -325,7 +317,7 @@ private func utc(
 }
 
 @Suite struct PlannerTransitionTests {
-    let utcZone = TimeZone(identifier: "UTC")!
+    let utcZone = zone("UTC")
 
     @Test func transitionCanBeTheEarliestWake() {
         let now = utc(2026, 7, 23, 9, 47)
@@ -354,17 +346,17 @@ private func utc(
 @Suite struct ZoneOffsetTests {
     @Test func wholeAndFractionalOffsets() {
         let date = utc(2026, 7, 23, 12, 0, 0)
-        #expect(ZoneOffset.caption(for: TimeZone(identifier: "UTC")!, at: date) == "GMT")
-        #expect(ZoneOffset.caption(for: TimeZone(identifier: "America/Sao_Paulo")!, at: date) == "GMT−3")
-        #expect(ZoneOffset.caption(for: TimeZone(identifier: "Asia/Kolkata")!, at: date) == "GMT+5:30")
+        #expect(ZoneOffset.caption(for: zone("UTC"), at: date) == "GMT")
+        #expect(ZoneOffset.caption(for: zone("America/Sao_Paulo"), at: date) == "GMT−3")
+        #expect(ZoneOffset.caption(for: zone("Asia/Kolkata"), at: date) == "GMT+5:30")
         // DST-aware: New York in July is −4, not −5.
-        #expect(ZoneOffset.caption(for: TimeZone(identifier: "America/New_York")!, at: date) == "GMT−4")
+        #expect(ZoneOffset.caption(for: zone("America/New_York"), at: date) == "GMT−4")
     }
 }
 
 @Suite struct TimeTravelTests {
     @Test func combinesDayAndTimeInZone() {
-        let utcZone = TimeZone(identifier: "UTC")!
+        let utcZone = zone("UTC")
         let day = utc(2026, 12, 25, 3, 3, 3)
         let time = utc(2026, 1, 1, 14, 30, 0)
         let combined = TimeTravel.combine(day: day, time: time, timeZone: utcZone)
@@ -372,7 +364,7 @@ private func utc(
     }
 
     @Test func sameMinuteIgnoresSecondsWithinAMinute() {
-        let utcZone = TimeZone(identifier: "UTC")!
+        let utcZone = zone("UTC")
         // Seconds differ, minute is the same: treated as the same minute so the
         // panel drops the redundant "Previewing" state when the preview equals now.
         #expect(
@@ -382,7 +374,7 @@ private func utc(
     }
 
     @Test func sameMinuteSeparatesAcrossTheMinuteBoundary() {
-        let utcZone = TimeZone(identifier: "UTC")!
+        let utcZone = zone("UTC")
         #expect(
             !TimeTravel.sameMinute(
                 utc(2026, 7, 24, 17, 39, 59),
@@ -396,7 +388,7 @@ private func utc(
     @Test func sameMinuteIsEvaluatedInTheGivenZone() {
         // The same instant is a different wall-clock minute in a half-hour zone.
         let instant = utc(2026, 7, 24, 12, 0, 0)
-        let kolkata = TimeZone(identifier: "Asia/Kolkata")!  // +5:30
+        let kolkata = zone("Asia/Kolkata")  // +5:30
         #expect(TimeTravel.sameMinute(instant, instant, timeZone: kolkata))
         #expect(!TimeTravel.sameMinute(instant, instant.addingTimeInterval(60), timeZone: kolkata))
     }
@@ -523,19 +515,8 @@ private func utc(
 /// twice and a skipped one never is. Transition discovery has to agree with it,
 /// or a hidden clock never gets the wake that would reveal it. See issue #14.
 @Suite struct ScheduleTransitionDSTTests {
-    let newYork = TimeZone(identifier: "America/New_York")!
-    let lordHowe = TimeZone(identifier: "Australia/Lord_Howe")!
-
-    private func utc(
-        _ year: Int, _ month: Int, _ day: Int,
-        _ hour: Int, _ minute: Int, _ second: Int = 0
-    ) -> Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        return calendar.date(
-            from: DateComponents(
-                year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
-    }
+    let newYork = zone("America/New_York")
+    let lordHowe = zone("Australia/Lord_Howe")
 
     private func window(_ start: Int, _ end: Int, _ days: Set<Weekday>) -> ActiveWindow {
         ActiveWindow(days: days, startMinute: start, endMinute: end)
@@ -651,7 +632,7 @@ private func utc(
 
     /// An edge covered by another window is not a visibility change, so it must
     /// not be reported as one.
-    @Test func anEdgeMaskedByAnotherWindowIsNotAFlip() {
+    @Test func anEdgeMaskedByAnotherWindowIsNotAFlip() throws {
         let windows = [
             window(540, 720, Weekday.everyDay),  // 09:00-12:00
             window(660, 840, Weekday.everyDay),  // 11:00-14:00, overlaps deliberately
@@ -661,7 +642,7 @@ private func utc(
         let next = ClockSchedule.nextTransition(
             after: utc(2026, 7, 22, 13, 0),
             windows: windows, timeZone: newYork)
-        let instant = try! #require(next)
+        let instant = try #require(next)
         assertFlips(
             instant, windows, newYork,
             becomes: ClockSchedule.isActive(
@@ -721,9 +702,9 @@ private func utc(
 
     /// A political offset change is not a DST change, but Foundation reports it
     /// through the same API and it can move a window's real instants.
-    @Test func aPoliticalOffsetChangeIsTreatedLikeAnyOtherJump() {
+    @Test func aPoliticalOffsetChangeIsTreatedLikeAnyOtherJump() throws {
         // Europe/Volgograd moved +04:00 to +03:00 at 2020-12-27 02:00 local.
-        let volgograd = TimeZone(identifier: "Europe/Volgograd")!
+        let volgograd = zone("Europe/Volgograd")
         #expect(
             volgograd.nextDaylightSavingTimeTransition(after: utc(2020, 12, 1, 0, 0))
                 == utc(2020, 12, 26, 22, 0))
@@ -731,7 +712,7 @@ private func utc(
         let next = ClockSchedule.nextTransition(
             after: utc(2020, 12, 26, 21, 0),
             windows: windows, timeZone: volgograd)
-        let instant = try! #require(next)
+        let instant = try #require(next)
         assertFlips(instant, windows, volgograd, becomes: true)
     }
 }

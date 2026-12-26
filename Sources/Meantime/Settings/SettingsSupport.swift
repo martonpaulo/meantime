@@ -10,12 +10,12 @@ enum ScheduleTime {
     /// zone-agnostic, so editing it here (and at runtime, in the clock's own zone)
     /// must both use one stable calendar; otherwise a local GMT offset shifts what
     /// the user types away from what is stored.
-    static let zone = TimeZone(identifier: "UTC")!
+    static let zone = TimeZone.gmt
 
     private static let labelFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = .current
-        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.timeZone = zone
         formatter.dateStyle = .none
         formatter.timeStyle = .short
         return formatter
@@ -23,13 +23,12 @@ enum ScheduleTime {
 
     private static var utcCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.timeZone = zone
         return calendar
     }
 
-    private static var referenceDay: Date {
-        utcCalendar.date(from: DateComponents(year: 2001, month: 1, day: 1))!
-    }
+    /// 2001-01-01 00:00 UTC, Foundation's own reference date.
+    private static let referenceDay = Date(timeIntervalSinceReferenceDate: 0)
 
     static func date(fromMinute minute: Int) -> Date {
         referenceDay.addingTimeInterval(TimeInterval(minute * 60))

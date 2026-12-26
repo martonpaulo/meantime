@@ -32,7 +32,7 @@ public enum Weekday: Int, Codable, Hashable, Sendable, CaseIterable, Comparable 
 
     /// The day before this one, wrapping across the week boundary.
     public var previous: Weekday {
-        Weekday(rawValue: (rawValue + 5) % 7 + 1)!
+        Weekday(rawValue: (rawValue + 5) % 7 + 1) ?? self
     }
 
     /// The days in the reading order of `calendar`, so a picker starts on the

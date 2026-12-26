@@ -11,7 +11,7 @@ public enum CivilDay {
             let targetDay = civilMidnightInUTC(of: date, zone: target)
         else { return 0 }
         var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(identifier: "UTC")!
+        utc.timeZone = .gmt
         return utc.dateComponents([.day], from: referenceDay, to: targetDay).day ?? 0
     }
 
@@ -22,7 +22,7 @@ public enum CivilDay {
         zoned.timeZone = zone
         let parts = zoned.dateComponents([.year, .month, .day], from: date)
         var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(identifier: "UTC")!
+        utc.timeZone = .gmt
         return utc.date(from: DateComponents(year: parts.year, month: parts.month, day: parts.day))
     }
 }

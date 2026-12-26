@@ -3,17 +3,6 @@ import Testing
 
 @testable import MeantimeKit
 
-private func utc(
-    _ year: Int, _ month: Int, _ day: Int,
-    _ hour: Int, _ minute: Int, _ second: Int
-) -> Date {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC")!
-    return calendar.date(
-        from: DateComponents(
-            year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
-}
-
 @Suite struct RegionFlagTests {
     @Test func mapsKnownZonesToFlags() {
         #expect(RegionFlag.emoji(for: "America/Los_Angeles") == "🇺🇸")
@@ -48,7 +37,7 @@ private func utc(
     let moment = utc(2026, 7, 23, 9, 47, 30)
 
     @Test func customPatternHonoredVerbatimInZone() {
-        let la = TimeZone(identifier: "America/Los_Angeles")!
+        let la = zone("America/Los_Angeles")
         #expect(formatter.string(for: moment, timeZone: la, format: .custom("HH:mm"), locale: posix) == "02:47")
         #expect(formatter.string(for: moment, timeZone: la, format: .custom("h:mm a"), locale: posix) == "2:47 AM")
     }
@@ -59,7 +48,7 @@ private func utc(
         var components = Locale.Components(identifier: "en_US")
         components.hourCycle = .oneToTwelve
         let twelveHourLocale = Locale(components: components)
-        let la = TimeZone(identifier: "America/Los_Angeles")!  // 02:47 at `moment`
+        let la = zone("America/Los_Angeles")  // 02:47 at `moment`
         #expect(
             formatter.string(
                 for: moment, timeZone: la, format: .custom("HH:mm"),
@@ -74,7 +63,7 @@ private func utc(
     }
 
     @Test func reusesFormatterInstanceForSameKey() {
-        let utcZone = TimeZone(identifier: "UTC")!
+        let utcZone = zone("UTC")
         _ = formatter.string(for: moment, timeZone: utcZone, format: .custom("HH:mm"), locale: posix)
         // Second call for the same key must produce the same result (cache hit).
         #expect(formatter.string(for: moment, timeZone: utcZone, format: .custom("HH:mm"), locale: posix) == "09:47")
@@ -87,7 +76,7 @@ private func utc(
             "yyyy/MM/dd", "dd-MM-yy", "EEE, d MMM · HH:mm:ss z",
             "'Meeting at' h:mm a", "'Sam''s time:' HH:mm",
         ]
-        let utcZone = TimeZone(identifier: "UTC")!
+        let utcZone = zone("UTC")
 
         for pattern in patterns {
             #expect(TimeFormatPattern.isValid(pattern), "Expected valid pattern: \(pattern)")
@@ -130,8 +119,8 @@ private func utc(
 /// nothing about what it displays, so cadence cannot decide completeness:
 /// `HH:ss` ticks every second and still renders 09:30 at 09:47:30. See #16.
 @Suite struct CompleteTimeOfDayTests {
-    let instant = ISO8601DateFormatter().date(from: "2026-07-23T09:47:30Z")!
-    let utc = TimeZone(identifier: "UTC")!
+    let instant = utc(2026, 7, 23, 9, 47, 30)
+    let utcZone = zone("UTC")
     let british = Locale(identifier: "en_GB")
 
     private func rendered(_ format: TimeFormat) -> String {

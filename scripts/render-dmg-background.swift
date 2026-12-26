@@ -15,7 +15,7 @@ let appsX: CGFloat = 475
 
 func draw() {
     NSGradient(colors: [NSColor(calibratedRed: 0.96, green: 0.97, blue: 1.0, alpha: 1),
-                        NSColor(calibratedRed: 0.90, green: 0.93, blue: 0.99, alpha: 1)])!
+                        NSColor(calibratedRed: 0.90, green: 0.93, blue: 0.99, alpha: 1)])?
         .draw(in: NSRect(x: 0, y: 0, width: width, height: height), angle: -90)
 
     let ink = NSColor(calibratedRed: 0.16, green: 0.20, blue: 0.48, alpha: 1)
@@ -54,10 +54,11 @@ func draw() {
 }
 
 func rep(scale: Int) -> NSBitmapImageRep {
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
                               pixelsWide: Int(width) * scale, pixelsHigh: Int(height) * scale,
                               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                              colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+                              colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+    else { fatalError("no bitmap at \(scale)x") }
     rep.size = NSSize(width: width, height: height)
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
@@ -69,5 +70,6 @@ func rep(scale: Int) -> NSBitmapImageRep {
 let image = NSImage(size: NSSize(width: width, height: height))
 image.addRepresentation(rep(scale: 1))
 image.addRepresentation(rep(scale: 2))
-try image.tiffRepresentation!.write(to: URL(fileURLWithPath: outputPath))
+guard let tiff = image.tiffRepresentation else { fatalError("no TIFF of the background") }
+try tiff.write(to: URL(fileURLWithPath: outputPath))
 print("wrote \(outputPath)")

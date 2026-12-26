@@ -9,7 +9,7 @@
     @MainActor
     enum PanelFormatDiagnostic {
         static func run() -> Bool {
-            let instant = ISO8601DateFormatter().date(from: "2026-07-23T09:47:30Z")!
+            let instant = Date(timeIntervalSince1970: 1_784_800_050)  // 2026-07-23 09:47:30 UTC
             let locale = Locale(identifier: "en_GB")
             let formatter = ClockFormatter()
             let clocks = [WorldClock(timeZoneID: "UTC", customLabel: "UTC")]

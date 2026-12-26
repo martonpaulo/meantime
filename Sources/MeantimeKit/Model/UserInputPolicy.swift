@@ -61,14 +61,14 @@ public enum ClockValidation {
 
         switch clock.adornmentStyle {
         case .emoji:
-            let emoji = clock.customEmoji?.meantime_trimmed ?? ""
+            let emoji = clock.customEmoji?.meantimeTrimmed ?? ""
             if emoji.isEmpty {
                 result.append(.emojiRequired)
             } else if !UserInputPolicy.isValidEmoji(emoji) {
                 result.append(.emojiMustBeSingleCharacter)
             }
         case .text:
-            let text = clock.customText?.meantime_trimmed ?? ""
+            let text = clock.customText?.meantimeTrimmed ?? ""
             if text.isEmpty {
                 result.append(.leadingTextRequired)
             } else if !UserInputPolicy.isValidLeadingText(text) {

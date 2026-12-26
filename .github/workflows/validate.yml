@@ -18,6 +18,10 @@ concurrency:
 env:
   XCODE_VERSION: "26.6"
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  # The SwiftLint pin: a release binary with a verified checksum. swift-format comes with the
+  # `lint` job's Swift image.
+  SWIFTLINT_VERSION: "0.65.1"
+  SWIFTLINT_SHA256: caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d
 
 jobs:
   # Repository invariants and the website's behavior tests cover markdown and the site too,
@@ -57,11 +61,37 @@ jobs:
           fi
           CHANGED=$(git diff --name-only "$BASE" "$HEAD_SHA")
           echo "changed files:"; echo "$CHANGED"
-          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Support/|scripts/|Makefile|Package\.swift|Package\.resolved|\.github/workflows/validate\.yml)'; then
+          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Support/|scripts/|Makefile|Package\.swift|Package\.resolved|\.swift-format|\.swiftlint\.yml|\.github/workflows/validate\.yml)'; then
             echo "swift=true" >> "$GITHUB_OUTPUT"
           else
             echo "swift=false" >> "$GITHUB_OUTPUT"
           fi
+
+  # SwiftLint and swift-format read every Swift file, the Mac-only ones too. They run here, because the
+  # pinned Xcode carries an older swift-format than the one the sources are formatted with (#27).
+  lint:
+    needs: scope
+    if: needs.scope.outputs.swift == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: swift:6.4.4-noble@sha256:e07ac763adda3fdc4ab1ae864b81310cfb4774d08528a8f34b1a26b6072e107f
+    defaults:
+      run:
+        shell: env -u DEVELOPER_DIR bash -e {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install what the image lacks
+        run: apt-get update -qq && apt-get install -y -qq make curl unzip
+      - name: Install the pinned SwiftLint
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/swiftlint.zip" \
+            "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/swiftlint_linux_amd64.zip"
+          echo "$SWIFTLINT_SHA256  $RUNNER_TEMP/swiftlint.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/swiftlint"
+          unzip -q "$RUNNER_TEMP/swiftlint.zip" -d "$RUNNER_TEMP/swiftlint"
+          echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
+      - name: Lint
+        run: make lint
 
   # The Kit and its tests on Linux, with the layer check (#53, swift-modules.md › Linux build), so a
   # change to the rules is proven without a Mac. Package.swift declares the app target and Sparkle on
@@ -110,7 +140,7 @@ jobs:
           key: swiftpm-noindex-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('Package.resolved') }}
       # A release build, the tests and validate, stopping at the first failure (swift-apps.md, #27).
       - name: Check (release build, tests, invariants)
-        run: make check CONFIGURATION=release
+        run: make check-mac CONFIGURATION=release
       # A test build, signed ad hoc: a release signs its own. package-app.sh refuses an app that does
       # not run on macOS 26 with either processor, and the app then starts on this macOS 26 runner (#57).
       - name: Check that the packaged app runs on macOS 26

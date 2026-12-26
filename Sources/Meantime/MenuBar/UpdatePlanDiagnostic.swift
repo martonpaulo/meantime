@@ -10,8 +10,11 @@
     enum UpdatePlanDiagnostic {
         static func run() -> Bool {
             let formatter = ClockFormatter()
-            let newYork = TimeZone(identifier: "America/New_York")!
-            let now = ISO8601DateFormatter().date(from: "2026-10-31T12:00:00Z")!
+            guard let newYork = TimeZone(identifier: "America/New_York") else {
+                CommandLineOutput.line("  FAIL  this system has no America/New_York time zone")
+                return false
+            }
+            let now = Date(timeIntervalSince1970: 1_793_448_000)  // 2026-10-31 12:00 UTC
 
             var passed = true
             func check(_ condition: Bool, _ label: String) {
@@ -54,8 +57,12 @@
                 after: now, visible: [menuBarOnly],
                 formatter: formatter)
             check(panelRow.granularity == .minute, "an open panel contributes a minute cadence")
-            check(open! < closed!, "closing the panel relaxes the wake (\(open!) -> \(closed!))")
-            check(closed!.timeIntervalSince(now) > 3_600, "the closed-panel wake is not per minute")
+            if let open, let closed {
+                check(open < closed, "closing the panel relaxes the wake (\(open) -> \(closed))")
+                check(closed.timeIntervalSince(now) > 3_600, "the closed-panel wake is not per minute")
+            } else {
+                check(false, "an open and a closed panel each plan a wake")
+            }
 
             // The search must stay a small candidate set, never a scan of the day.
             let started = DispatchTime.now().uptimeNanoseconds

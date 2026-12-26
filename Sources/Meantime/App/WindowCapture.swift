@@ -104,7 +104,7 @@
             preferences: Preferences, preview: SettingsPreview,
             formatter: ClockFormatter
         ) -> NSWindow {
-            let timeSource = TimeSource(now: ISO8601DateFormatter().date(from: "2026-07-23T15:11:00Z")!)
+            let timeSource = TimeSource(now: Date(timeIntervalSince1970: 1_784_819_460))  // 2026-07-23 15:11 UTC
             let root = PanelView(
                 formatter: formatter,
                 actions: PanelActions(openSettings: {}, quit: {})

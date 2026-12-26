@@ -14,9 +14,10 @@ try fileManager.createDirectory(atPath: iconsetPath, withIntermediateDirectories
 
 func render(pixels: Int) throws -> Data {
     let logicalSize = NSSize(width: 1024, height: 1024)
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
                               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                              colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+                              colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+    else { fatalError("no bitmap of \(pixels) pixels") }
     rep.size = logicalSize
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
@@ -36,12 +37,12 @@ func render(pixels: Int) throws -> Data {
     NSGraphicsContext.current?.restoreGraphicsState()
 
     NSGradient(colors: [NSColor(calibratedWhite: 0.99, alpha: 1),
-                        NSColor(calibratedWhite: 0.79, alpha: 1)])!.draw(in: body, angle: -90)
+                        NSColor(calibratedWhite: 0.79, alpha: 1)])?.draw(in: body, angle: -90)
 
     let lipRect = NSRect(x: bodyRect.minX, y: bodyRect.minY, width: bodyRect.width, height: 190)
     let lip = NSBezierPath(roundedRect: lipRect, xRadius: 92, yRadius: 92)
     NSGradient(colors: [NSColor(calibratedWhite: 0.72, alpha: 1),
-                        NSColor(calibratedWhite: 0.88, alpha: 1)])!.draw(in: lip, angle: -90)
+                        NSColor(calibratedWhite: 0.88, alpha: 1)])?.draw(in: lip, angle: -90)
     NSColor(calibratedWhite: 0.48, alpha: 0.7).setStroke()
     lip.lineWidth = 3
     lip.stroke()
@@ -51,7 +52,8 @@ func render(pixels: Int) throws -> Data {
                  hints: [.interpolation: NSImageInterpolation.high])
 
     NSGraphicsContext.restoreGraphicsState()
-    return rep.representation(using: .png, properties: [:])!
+    guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("no PNG of \(pixels) pixels") }
+    return png
 }
 
 let variants: [(String, Int)] = [

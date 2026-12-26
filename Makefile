@@ -13,6 +13,8 @@ SCRATCH := --scratch-path "$(SWIFT_SCRATCH)"
 FORCE ?=
 FORCE_FLAG := $(if $(filter 1,$(FORCE)),--force,)
 
+SWIFT_SOURCES ?= Sources Tests
+
 # An untracked .env (.env.example) holds optional settings; export hands them to the scripts.
 -include .env
 export
@@ -26,12 +28,21 @@ RESET := \033[0m
 
 # -- Development --------------------------------------------------------------
 
-.PHONY: build test run check validate
+.PHONY: build lint format test run check check-mac validate
 
 # Package.swift turns warnings into errors, but some Swift 6 diagnostics stay warnings, so
 # scripts/fail-on-warnings.sh also fails on any `warning:` line for a file of this repository (#27).
 build: ## Build (CONFIGURATION=debug|release); fails on any warning
 	@scripts/fail-on-warnings.sh -- $(SWIFT) build $(SCRATCH) -c $(CONFIGURATION)
+
+# Both tools read the repository-root .swiftlint.yml and .swift-format, unchanged copies of the shared
+# Workbench files; --strict turns every warning into a failure.
+lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
+	@swiftlint lint --strict --quiet
+	@$(SWIFT) format lint --strict --recursive $(SWIFT_SOURCES)
+
+format: ## Rewrite the sources with swift-format
+	@$(SWIFT) format format --in-place --recursive $(SWIFT_SOURCES)
 
 test: ## Run the domain-kit unit tests; fails on any warning
 	@scripts/fail-on-warnings.sh -- $(SWIFT) test $(SCRATCH)
@@ -48,14 +59,18 @@ validate: ## Check repository invariants
 	@python3 scripts/dry_check.py
 	@python3 scripts/sleep_guard.py .
 
-check: ## Build + test + validate
-	@printf '\n$(BOLD)[1/3] Building$(RESET)\n'
+check: ## Build + lint + test + validate
+	@printf '\n$(BOLD)[1/4] Building$(RESET)\n'
 	@$(MAKE) --no-print-directory build
-	@printf '\n$(BOLD)[2/3] Testing$(RESET)\n'
+	@printf '\n$(BOLD)[2/4] Linting$(RESET)\n'
+	@$(MAKE) --no-print-directory lint
+	@printf '\n$(BOLD)[3/4] Testing$(RESET)\n'
 	@$(MAKE) --no-print-directory test
-	@printf '\n$(BOLD)[3/3] Validating$(RESET)\n'
+	@printf '\n$(BOLD)[4/4] Validating$(RESET)\n'
 	@$(MAKE) --no-print-directory validate
 	@printf '\n$(GREEN)[ok] All checks passed$(RESET)\n\n'
+
+check-mac: build test validate ## The check without the lint, which CI runs in its pinned Swift image
 
 # -- Assets -------------------------------------------------------------------
 

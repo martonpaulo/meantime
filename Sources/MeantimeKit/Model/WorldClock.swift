@@ -56,7 +56,7 @@ public struct WorldClock: Codable, Identifiable, Hashable, Sendable {
         customText = try container.decodeIfPresent(String.self, forKey: .customText)
         adornmentStyle =
             try container.decodeIfPresent(ClockAdornmentStyle.self, forKey: .adornmentStyle)
-            ?? (customEmoji?.meantime_trimmed.isEmpty == false ? .emoji : .flag)
+            ?? (customEmoji?.meantimeTrimmed.isEmpty == false ? .emoji : .flag)
         renderMode = try container.decodeIfPresent(ClockRenderMode.self, forKey: .renderMode) ?? .flagAndTime
         isPinned = try container.decodeIfPresent(Bool.self, forKey: .isPinned) ?? true
         activeWindows = try container.decodeIfPresent([ActiveWindow].self, forKey: .activeWindows) ?? []
@@ -72,7 +72,7 @@ public struct WorldClock: Codable, Identifiable, Hashable, Sendable {
 
     /// The name to show: the custom label, else a humanized city name.
     public var displayLabel: String {
-        if let trimmed = customLabel?.meantime_trimmed, !trimmed.isEmpty { return trimmed }
+        if let trimmed = customLabel?.meantimeTrimmed, !trimmed.isEmpty { return trimmed }
         return CityLabel.name(for: timeZoneID)
     }
 
@@ -84,9 +84,9 @@ public struct WorldClock: Codable, Identifiable, Hashable, Sendable {
         case .flag:
             return RegionFlag.emoji(for: timeZoneID)
         case .emoji:
-            return customEmoji?.meantime_trimmed.nonEmpty
+            return customEmoji?.meantimeTrimmed.nonEmpty
         case .text:
-            return customText?.meantime_trimmed.nonEmpty
+            return customText?.meantimeTrimmed.nonEmpty
         case .none:
             return nil
         }
@@ -101,7 +101,7 @@ public struct WorldClock: Codable, Identifiable, Hashable, Sendable {
 
 extension String {
     /// Whitespace-trimmed copy. Named to avoid colliding with app-side helpers.
-    var meantime_trimmed: String {
+    var meantimeTrimmed: String {
         trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

@@ -157,6 +157,8 @@ grep -Fq "Download Meantime $PLIST_VERSION" site/index.html \
     || note "site/index.html must name the shipped version on its download button (Download Meantime $PLIST_VERSION)"
 grep -Fq "releases/tag/v$PLIST_VERSION" site/index.html \
     || note "site/index.html release notes link must point at releases/tag/v$PLIST_VERSION"
+grep -Fq "\"softwareVersion\": \"$PLIST_VERSION\"" site/index.html \
+    || note "site/index.html SoftwareApplication softwareVersion must be $PLIST_VERSION"
 
 # 1.5.0, the release the page offers, runs on Apple silicon only, so these texts change with the next
 # release and not before it (#57).

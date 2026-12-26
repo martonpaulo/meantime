@@ -113,9 +113,9 @@ jobs:
       - name: Check the layers
         run: python3 scripts/swift_layers.py
       - name: Build the Kit
-        run: swift build --target MeantimeKit
+        run: make build
       - name: Test the Kit
-        run: swift test
+        run: make test
 
   # The gate land.py finish leaves to CI (AGENTS.md, Gates on CI, #46).
   build-and-test:

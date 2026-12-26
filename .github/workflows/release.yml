@@ -22,7 +22,7 @@ jobs:
 
       - name: Tests and validation
         run: |
-          swift test
+          make test
           bash scripts/validate.sh
 
       - name: Derive version

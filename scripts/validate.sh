@@ -53,10 +53,8 @@ for stale in Support/AppIcon.icns scripts/make-icon.swift; do
     [ ! -e "$stale" ] || note "$stale is retired; Support/AppIcon.icon is the icon's source"
 done
 
-# The domain kit stays pure: no UI or Sparkle imports.
-if grep -rqE "import (SwiftUI|AppKit|Sparkle)" Sources/MeantimeKit; then
-    note "MeantimeKit must not import SwiftUI, AppKit, or Sparkle"
-fi
+# The domain kit stays pure (no UI, Sparkle or other Apple-only import): scripts/swift_layers.py, with
+# its rules in scripts/swift_layers.json, checks it in make validate and the Linux CI job (#53).
 
 # No signing material is ever committed.
 if git ls-files 2>/dev/null | grep -qiE '\.(p12|pem)$|_priv$'; then
@@ -97,6 +95,31 @@ bash scripts/release-notes.sh --check >/dev/null || note "CHANGELOG.md must pass
 # breadcrumbs and screenshot twins, owned by the canonical site validator.
 bash scripts/validate-site.sh --generated release-notes/ >/dev/null \
     || note "site/ must pass scripts/validate-site.sh"
+
+# The privacy page is the kit's (#50, url-standard.md section 8), written by Workbench's site.mjs
+# `build --output pages` from product.json and site-source/site.json: it shows product.json's summary
+# and contact, the sitemap lists it, the home page's privacy line links it, and the footer names it
+# (validate-site.sh holds every footer to index.html's).
+python3 - <<'PY' || note "site/privacy/index.html must be the kit's page for product.json (rebuild: make site-pages)"
+import json, re, sys
+product = json.load(open("product.json"))
+privacy = product["privacy"]
+page = open("site/privacy/index.html", encoding="utf-8").read()
+home = open("site/index.html", encoding="utf-8").read()
+checks = {
+    "the summary": privacy["summary"] in page,
+    "the contact": f'href="mailto:{privacy["contact"]}"' in page,
+    "the bug form": product["report_bug"].replace("&", "&amp;") in page,
+    "the sitemap entry": any(loc.endswith("//" + open("site/CNAME").read().strip() + "/privacy/")
+                             for loc in re.findall(r"<loc>([^<]+)</loc>", open("site/sitemap.xml").read())),
+    "the home page link": '<a href="/privacy/">Read the privacy policy</a>' in home,
+    "the footer link": '<a href="/privacy/">Privacy</a>' in home,
+}
+missing = [name for name, ok in checks.items() if not ok]
+if missing:
+    print("privacy page lacks: " + ", ".join(missing), file=sys.stderr)
+    sys.exit(1)
+PY
 
 # The release-notes pages exist only in the deploy's staged copy (#33): render them into a
 # throwaway copy, and the newest version must have the update page Sparkle's window shows.
@@ -149,12 +172,12 @@ while IFS= read -r line; do
 done < <(grep -hoE '<a [^>]*href="https?://[^"]+"[^>]*>[^<]*(<svg[^>]*>.*</svg>)?</a>' \
     site/index.html site/format/index.html site/404.html 2>/dev/null || true)
 # The one external-link arrow, drawn in CSS for every outward link (#35).
-grep -qF 'a[href^="http"]::after' site/styles/main.css \
-    || note "site/styles/main.css lacks the external-link arrow rule a[href^=\"http\"]::after"
+grep -qF 'a[href^="http"]::after' site/styles/site.css \
+    || note "site/styles/site.css lacks the external-link arrow rule a[href^=\"http\"]::after"
 # Forced colours repaint the arrow's currentColor background as Canvas, and `none` paints it in
 # the author's colour; only preserve-parent-color keeps the link's forced colour (#35).
-python3 - site/styles/main.css <<'PY' \
-    || note "site/styles/main.css: the external-link arrow lacks forced-color-adjust: preserve-parent-color"
+python3 - site/styles/site.css <<'PY' \
+    || note "site/styles/site.css: the external-link arrow lacks forced-color-adjust: preserve-parent-color"
 import re, sys
 text = re.sub(r"/\*.*?\*/", "", open(sys.argv[1]).read(), flags=re.S)
 block = re.search(r'a\[href\^="http"\]::after\s*\{([^}]*)\}', text)
@@ -163,9 +186,9 @@ PY
 
 # Website navigation stays identical across the landing page and builder.
 # The header nav carries this site's own destinations and no outward link; the
-# footer carries the outward links and no internal one.
+# footer carries the author and the outward links, then the privacy page (#50).
 expected_navigation="Features|Format Builder|Releases|Download"
-expected_footer="Source|Report a bug|Releases"
+expected_footer="Marton Paulo|Source|Report a bug|Releases|Privacy"
 for page in site/index.html site/format/index.html; do
     navigation=$(sed -n '/<nav aria-label="Page sections">/,/<\/nav>/p' "$page" \
         | sed -E 's/<svg[^>]*>.*<\/svg>//g' \
@@ -174,6 +197,7 @@ for page in site/index.html site/format/index.html; do
         || note "$page navigation order must be $expected_navigation"
     footer=$(sed -n '/<footer class="site-footer">/,/<\/footer>/p' "$page" \
         | sed -E 's/<svg[^>]*>.*<\/svg>//g' \
+        | sed -E 's/<span class="visually-hidden">[^<]*<\/span>//g' \
         | sed -E -n 's/.*>([^<]+)<\/a>.*/\1/p' | paste -sd '|' -)
     [ "$footer" = "$expected_footer" ] \
         || note "$page footer must be $expected_footer (got $footer)"
@@ -219,12 +243,12 @@ node scripts/test-demo.js || note "home page demo tests failed"
 
 # The stylesheet's token scale (#35): stacking order from --z-* tokens only, and
 # width queries only at the four breakpoints.
-if grep -nE 'z-index:[[:space:]]*-?[0-9]' site/styles/main.css; then
-    note "site/styles/main.css: a z-index takes a --z-* token, never a number"
+if grep -nE 'z-index:[[:space:]]*-?[0-9]' site/styles/site.css; then
+    note "site/styles/site.css: a z-index takes a --z-* token, never a number"
 fi
-if stray=$(grep -oE 'max-width:[[:space:]]*[0-9]+px\)' site/styles/main.css \
+if stray=$(grep -oE 'max-width:[[:space:]]*[0-9]+px\)' site/styles/site.css \
     | grep -vE 'max-width:[[:space:]]*(1024|820|640|520)px\)'); then
-    note "site/styles/main.css: width queries use only 1024, 820, 640 or 520px: $stray"
+    note "site/styles/site.css: width queries use only 1024, 820, 640 or 520px: $stray"
 fi
 grep -q 'demo-toggle" type="button"' site/scripts/demo.js && grep -q 'src="/scripts/demo.js" defer' site/index.html \
     || note "the home page hero must load the live demo with its Pause/Play button"
@@ -232,7 +256,7 @@ if grep -q 'const now = new Date' site/format/index.html \
     || grep -q 'scheduleRefresh' site/format/index.html; then
     note "format builder preview must use a fixed illustrative date without a refresh timer"
 fi
-if ! grep -q ':focus-visible' site/styles/main.css; then
+if ! grep -q ':focus-visible' site/styles/site.css; then
     note "website must expose a deliberate keyboard focus treatment"
 fi
 if ! grep -q 'screenshots/settings-clocks.webp' site/index.html; then
@@ -260,7 +284,7 @@ for image_and_width in \
 done
 # An image already carrying the window's own corner and shadow must not get a
 # second one from CSS: that clips at the wrong radius and stacks two shadows.
-if grep -A3 -E '^\.(hero|settings)-shot' site/styles/main.css \
+if grep -A3 -E '^\.(hero|settings)-shot' site/styles/site.css \
     | grep -Eq 'border-radius|box-shadow'; then
     note "screenshots must not be given a second corner radius or shadow in CSS"
 fi

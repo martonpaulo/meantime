@@ -48,9 +48,15 @@ public enum WeekdayLabel {
             formatter.locale = locale
             // Symbol arrays are indexed by Gregorian weekday - 1, which is
             // exactly `Weekday`'s raw-value convention.
-            veryShort = formatter.veryShortWeekdaySymbols ?? []
-            short = formatter.shortWeekdaySymbols ?? []
-            full = formatter.weekdaySymbols ?? []
+            veryShort = Self.orEmpty(formatter.veryShortWeekdaySymbols)
+            short = Self.orEmpty(formatter.shortWeekdaySymbols)
+            full = Self.orEmpty(formatter.weekdaySymbols)
+        }
+
+        /// Apple's Foundation types the symbol arrays `[String]!`, Linux's
+        /// `[String]`; one optional parameter takes both without a warning (#53).
+        private static func orEmpty(_ symbols: [String]?) -> [String] {
+            symbols ?? []
         }
     }
 

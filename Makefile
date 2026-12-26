@@ -26,6 +26,7 @@ run: ## Run the debug app from the terminal (unbundled)
 
 validate: ## Check repository invariants
 	@bash scripts/validate.sh
+	@python3 scripts/swift_layers.py
 	@python3 scripts/text_check.py .
 	@python3 scripts/croqui_check.py site
 	@python3 scripts/issue_links.py . --repo martonpaulo/meantime
@@ -43,7 +44,10 @@ check: ## Build + test + validate
 
 # -- Assets -------------------------------------------------------------------
 
-.PHONY: icon installer-assets regions web-assets screenshots
+.PHONY: icon installer-assets regions web-assets screenshots site-pages
+
+# Workbench's checkout, whose site kit writes the template pages (#50); set SKILL_DECK in .env.
+SKILL_DECK ?= ../workbench
 
 ICTOOL ?= $(shell xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool
 
@@ -78,6 +82,10 @@ social-card: ## Render site/social-card.jpg from design/social-card/social-card.
 		"file://$(CURDIR)/design/social-card/social-card.html" $(TMPDIR)meantime-card.png
 	@magick $(TMPDIR)meantime-card.png -strip -quality 92 -sampling-factor 4:4:4 -interlace Plane site/social-card.jpg
 	@rm -f $(TMPDIR)meantime-card.png
+
+site-pages: ## Rewrite the kit's template pages (/privacy/) from product.json and site-source/
+	@node "$(SKILL_DECK)/skills/bench-setup/scripts/site.mjs" build --output pages
+	@node "$(SKILL_DECK)/skills/bench-setup/scripts/site.mjs" build --output pages --check
 
 screenshots: ## Refresh README/website screenshots from the real app
 	@bash scripts/capture-screenshots.sh

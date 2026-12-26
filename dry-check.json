@@ -22,7 +22,10 @@
    "scripts/social-card.sh",
    "scripts/verify-dmg-branding.sh",
    "scripts/verify-minimum-macos.sh",
-   "scripts/verify-release-identity.sh"
+   "scripts/verify-release-identity.sh",
+   "scripts/swift_layers.py",
+   "site/scripts/main.js",
+   "site/styles/main.css"
   ],
   "counts": {
    "scripts/capture-screenshots.sh": {
@@ -60,7 +63,10 @@
    "scripts/social-card.sh",
    "scripts/verify-dmg-branding.sh",
    "scripts/verify-minimum-macos.sh",
-   "scripts/verify-release-identity.sh"
+   "scripts/verify-release-identity.sh",
+   "scripts/swift_layers.py",
+   "site/scripts/main.js",
+   "site/styles/main.css"
   ],
   "counts": {
    "Sources": 2

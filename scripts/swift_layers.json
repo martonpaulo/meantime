@@ -1,0 +1,10 @@
+{
+  "layers": [
+    {"name": "logic", "targets": ["MeantimeKit"], "may_depend_on": [],
+     "forbidden_imports": ["AppKit", "UIKit", "SwiftUI", "Sparkle", "IOKit", "CoreServices", "ServiceManagement", "os"]},
+    {"name": "app", "targets": ["Meantime"], "may_depend_on": ["logic"]}
+  ],
+  "adapters": [],
+  "helpers": {},
+  "allowed": []
+}

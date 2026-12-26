@@ -30,6 +30,24 @@ Tests target the domain kit. Keep the SwiftPM structure standard (package
 manifest at root, one library target for the kit, one executable for the app,
 one test target). Do not add extra targets or top-level folders for symmetry.
 
+The domain kit and its tests build and run on Linux too ([#53](https://github.com/martonpaulo/meantime/issues/53)): the manifest
+declares the app target and Sparkle under `#if os(macOS)`, CI's `kit-linux` job
+builds and tests the kit on Ubuntu, and `scripts/swift_layers.py` (Workbench's
+copy, unchanged; rules in `scripts/swift_layers.json`) fails when the kit imports
+an Apple-only module. A Foundation API whose type differs on Linux takes a form
+both accept; never change a test's expectation to fit one platform. A Linux
+build deletes `Package.resolved`, which holds only the macOS-only Sparkle:
+restore it with `git checkout Package.resolved`.
+
+The website's own pages (home, Format Builder, 404) load `styles/site.css` and
+`scripts/site.js`. The template pages, now `/privacy/`, come from Workbench's
+site kit ([#50](https://github.com/martonpaulo/meantime/issues/50)): `make site-pages` writes them, with the kit's
+`styles/main.css`, `styles/accent.css` and `scripts/main.js`, from
+`product.json` (`privacy`, `report_bug`) and `site-source/site.json` (colors,
+header links, footer). Change those sources and rebuild, never the output.
+Every footer stays the kit's, so a footer link changes in `site-source/site.json`
+and in each own page together.
+
 ## Design system
 
 - **All visual constants come from design tokens**: spacing, padding, sizes,

@@ -63,6 +63,25 @@ jobs:
             echo "swift=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # The Kit and its tests on Linux, with the layer check (#53, swift-modules.md › Linux build), so a
+  # change to the rules is proven without a Mac. Package.swift declares the app target and Sparkle on
+  # macOS only. The runner image's own Swift builds it; the manifest needs 6.2 or later.
+  kit-linux:
+    needs: scope
+    if: needs.scope.outputs.swift == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Show the Swift version
+        run: swift --version
+      - name: Check the layers
+        run: python3 scripts/swift_layers.py
+      - name: Build the Kit
+        run: swift build --target MeantimeKit
+      - name: Test the Kit
+        run: swift test
+
   # The gate land.py finish leaves to CI (AGENTS.md, Gates on CI, #46).
   build-and-test:
     needs: scope

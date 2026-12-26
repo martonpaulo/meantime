@@ -52,3 +52,20 @@ require_developer_id() {
   codesign --verify --deep --strict -R "=$requirement and certificate leaf[subject.OU] = \"$DEVELOPER_TEAM\"" "$1" >&2 \
     || die "$1 is not signed with a Developer ID Application certificate of team $DEVELOPER_TEAM"
 }
+# Stops unless $1 is a provisioning profile of the team $2 for exactly the bundle identifier $3 (#3222):
+# a wildcard cannot hold a capability, and macOS does not start an app whose profile is another's.
+# Sets PROFILE_EVERY_MAC, true for a Developer ID profile. PlistBuddy cannot read a pipe, so the
+# decoded list is a file for a moment.
+require_profile() {
+  local list team application
+  [[ -f $1 ]] || die "no provisioning profile at $1"
+  list=$(mktemp)
+  security cms -D -i "$1" >"$list" 2>/dev/null || { rm -f "$list"; die "$1 is not a provisioning profile"; }
+  team=$("$PLIST_BUDDY" -c 'Print :TeamIdentifier:0' "$list" 2>/dev/null || true)
+  application=$("$PLIST_BUDDY" -c 'Print :Entitlements:com.apple.application-identifier' "$list" 2>/dev/null || true)
+  # shellcheck disable=SC2034  # verify-release-identity.sh reads it
+  PROFILE_EVERY_MAC=$("$PLIST_BUDDY" -c 'Print :ProvisionsAllDevices' "$list" 2>/dev/null || true)
+  rm -f "$list"
+  [[ $team == "$2" ]] || die "the profile $1 is of team ${team:-none}, not $2"
+  [[ $application == "$2.$3" ]] || die "the profile $1 is for ${application:-no application}, not $2.$3"
+}

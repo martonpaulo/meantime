@@ -42,6 +42,7 @@ migration and its downstream effects.
 - Gates on CI: `gate` by `.github/workflows/validate.yml`: for every Swift-relevant push its `lint` job runs `make lint` and its `build-and-test` job runs `make check-mac CONFIGURATION=release` on a hosted macOS runner, and its `validate` job runs `make validate` for every push, so `land.py finish` leaves the gate to that run and the issue closes only on it green ([#46](https://github.com/martonpaulo/meantime/issues/46)).
 - Push policy: push to `origin/main` automatically after committing. A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there, and never for a change under a `mac_paths` entry of `.github/cloud.json`, which needs the Mac's Swift and Xcode toolchain and is handed off (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
 - Cloud hand-off: on (owner, 2026-11-28): a cloud session also delivers the `[cloud]` Tasks of a split issue, on `cloud/<issue>` when it cannot push `main`.
+- Rule questions: on
 - Product versioning: user-visible SemVer, canonical in the app's
   `CFBundleShortVersionString` (with a derived numeric `CFBundleVersion`).
   Increments only during an explicitly requested release, which also updates

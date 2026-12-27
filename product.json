@@ -39,5 +39,27 @@
   "ways": [{"words": "Download for Mac", "url": "https://github.com/martonpaulo/meantime/releases/latest"}],
   "counts": ["downloads", "stars"],
   "facts": [{"label": "version"}, {"label": "released"}, {"label": "macOS", "value": "26+"}],
-  "states": [{"label": "validate"}, {"label": "deploy"}]
+  "states": [{"label": "validate"}, {"label": "deploy"}],
+  "frozen": [
+    {
+      "what": "bundle identifier",
+      "value": "com.martonpaulo.meantime",
+      "files": [
+        "Support/Info.plist",
+        "scripts/validate.sh"
+      ],
+      "state": "kept",
+      "reason": "macOS keys the settings, the grants and the signed identity of installed copies to it"
+    },
+    {
+      "what": "public address",
+      "value": "https://meantime.martonpaulo.com",
+      "files": [
+        "Support/Info.plist",
+        "site-source/site.json"
+      ],
+      "state": "kept",
+      "reason": "installed copies read their update feed at /appcast.xml under it, and links point to it"
+    }
+  ]
 }

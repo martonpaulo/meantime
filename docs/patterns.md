@@ -39,12 +39,15 @@ both accept; never change a test's expectation to fit one platform. A Linux
 build deletes `Package.resolved`, which holds only the macOS-only Sparkle:
 restore it with `git checkout Package.resolved`.
 
-The website's own pages (home, Format Builder, 404) load `styles/site.css` and
-`scripts/site.js`. The template pages, now `/privacy/`, come from Workbench's
-site kit ([#50](https://github.com/martonpaulo/meantime/issues/50)): `make site-pages` writes them, with the kit's
-`styles/main.css`, `styles/accent.css` and `scripts/main.js`, from
-`product.json` (`privacy`, `report_bug`) and `site-source/site.json` (colors,
-header links, footer). Change those sources and rebuild, never the output.
+The website's own pages (home, Format Builder) load `styles/site.css` and
+`scripts/site.js`. The template pages, `/privacy/`, `/help/`, the 404 and the 410,
+come from Workbench's site kit ([#50](https://github.com/martonpaulo/meantime/issues/50), [#52](https://github.com/martonpaulo/meantime/issues/52)): `make site-pages` writes them, with
+the kit's `styles/main.css`, `styles/accent.css` and `scripts/main.js`, from
+`product.json` (`paths`, `privacy`, `report_bug`), `site-source/help.json` (the help
+text) and `site-source/site.json` (colors, header links, footer, and the shipped
+`version` the kit requires beside `downloadUrl`, which `make validate` holds to
+`CFBundleShortVersionString`). Change those sources and rebuild, never the output.
+The deploy's release-notes pages take their chrome from the kit's 404.
 Every footer stays the kit's, so a footer link changes in `site-source/site.json`
 and in each own page together.
 

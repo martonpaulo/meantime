@@ -96,28 +96,36 @@ bash scripts/release-notes.sh --check >/dev/null || note "CHANGELOG.md must pass
 bash scripts/validate-site.sh --generated release-notes/ >/dev/null \
     || note "site/ must pass scripts/validate-site.sh"
 
-# The privacy page is the kit's (#50, url-standard.md section 8), written by Workbench's site.mjs
-# `build --output pages` from product.json and site-source/site.json: it shows product.json's summary
-# and contact, the sitemap lists it, the home page's privacy line links it, and the footer names it
-# (validate-site.sh holds every footer to index.html's).
-python3 - <<'PY' || note "site/privacy/index.html must be the kit's page for product.json (rebuild: make site-pages)"
+# The privacy and help pages and the 404 are the kit's (#50, #52, url-standard.md section 8), written by
+# Workbench's site.mjs `build --output pages` from product.json, site-source/site.json and site-source/help.json:
+# the privacy page shows product.json's summary and contact, the help page help.json's summary, the sitemap lists
+# both, the home page's privacy line links it, and the footer names it (validate-site.sh holds every footer to
+# index.html's).
+python3 - <<'PY' || note "site/privacy/, site/help/ and site/404.html must be the kit's pages for product.json (rebuild: make site-pages)"
 import json, re, sys
 product = json.load(open("product.json"))
 privacy = product["privacy"]
 page = open("site/privacy/index.html", encoding="utf-8").read()
+help_page = open("site/help/index.html", encoding="utf-8").read()
+not_found = open("site/404.html", encoding="utf-8").read()
 home = open("site/index.html", encoding="utf-8").read()
+locs = re.findall(r"<loc>([^<]+)</loc>", open("site/sitemap.xml").read())
+host = open("site/CNAME").read().strip()
 checks = {
+    "every template path in product.json": all(p in product["paths"] for p in ("/privacy/", "/help/", "/404.html")),
+    "the help summary": json.load(open("site-source/help.json"))["summary"] in help_page,
+    "the help sitemap entry": any(loc.endswith("//" + host + "/help/") for loc in locs),
+    "the kit's 404": '<h1 id="result-title">Page not found</h1>' in not_found,
     "the summary": privacy["summary"] in page,
     "the contact": f'href="mailto:{privacy["contact"]}"' in page,
     "the bug form": product["report_bug"].replace("&", "&amp;") in page,
-    "the sitemap entry": any(loc.endswith("//" + open("site/CNAME").read().strip() + "/privacy/")
-                             for loc in re.findall(r"<loc>([^<]+)</loc>", open("site/sitemap.xml").read())),
+    "the sitemap entry": any(loc.endswith("//" + host + "/privacy/") for loc in locs),
     "the home page link": '<a href="/privacy/">Read the privacy policy</a>' in home,
     "the footer link": '<a href="/privacy/">Privacy</a>' in home,
 }
 missing = [name for name, ok in checks.items() if not ok]
 if missing:
-    print("privacy page lacks: " + ", ".join(missing), file=sys.stderr)
+    print("template pages lack: " + ", ".join(missing), file=sys.stderr)
     sys.exit(1)
 PY
 
@@ -155,6 +163,10 @@ grep -Eq '^[^#]*scripts/version-site-assets[.]sh --site' .github/workflows/deplo
 PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Support/Info.plist)
 grep -Fq "Download Meantime $PLIST_VERSION" site/index.html \
     || note "site/index.html must name the shipped version on its download button (Download Meantime $PLIST_VERSION)"
+# The kit reads the same version from site-source/site.json, which names it beside downloadUrl (#52).
+SITE_VERSION=$(python3 -c 'import json; print(json.load(open("site-source/site.json"))["product"].get("version", ""))')
+[ "$SITE_VERSION" = "$PLIST_VERSION" ] \
+    || note "site-source/site.json product.version must be the shipped version $PLIST_VERSION (got ${SITE_VERSION:-none})"
 
 # The update feed is served at the site, https://<host>/appcast.xml (url-standard.md E2): the app reads it
 # there and the deploy copies the committed feed into the staged site.
@@ -217,7 +229,7 @@ PY
 # The header nav carries this site's own destinations and no outward link; the
 # footer carries the author and the outward links, then the privacy page (#50).
 expected_navigation="Features|Format Builder|Releases|Download"
-expected_footer="Marton Paulo|Source|Report a bug|Releases|Privacy"
+expected_footer="Marton Paulo|Source|Report a bug|Releases|Help|Privacy"
 for page in site/index.html site/format/index.html; do
     navigation=$(sed -n '/<nav aria-label="Page sections">/,/<\/nav>/p' "$page" \
         | sed -E 's/<svg[^>]*>.*<\/svg>//g' \

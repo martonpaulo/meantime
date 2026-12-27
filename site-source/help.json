@@ -1,0 +1,33 @@
+{
+  "summary": "Install Meantime, add your first clocks, and fix a clock that does not show. Each answer is short, and a bug report is one click away.",
+  "install": [
+    "Download the disk image from the home page, open it, and drag Meantime to Applications. Meantime needs macOS 26 or later, on Apple silicon or Intel.",
+    "Open Meantime from Applications. It has no window or Dock icon: it lives in the menu bar."
+  ],
+  "first_steps": [
+    "Click Meantime's clock in the menu bar to open its panel, then choose Add a clock… and pick a time zone.",
+    "Give the clock a name, choose what comes before the time (a country flag, an emoji, short text or nothing), and choose Add Clock.",
+    "Open Settings… from the panel to reorder clocks, choose one menu bar item per clock or one combined item, and change the time format.",
+    "To see one moment in every time zone, use Time Travel in the panel: pick a day, type a time, and choose Now to return.",
+    "To open Meantime when you log in, turn on Open Meantime at login in Settings › General."
+  ],
+  "shortcuts": [
+    { "keys": "⌘ ,", "action": "opens Settings." },
+    { "keys": "Return", "action": "adds or saves the clock you are editing." },
+    { "keys": "Esc", "action": "leaves the clock editor; Meantime asks before it drops a change." },
+    { "keys": "⌘ Q", "action": "quits Meantime." }
+  ],
+  "problems": [
+    { "question": "A clock is not in the menu bar.", "answer": "Open Settings › Clocks and see that Show in menu bar is on for it. A clock with Only show at scheduled hours hides itself outside those hours and days; it stays in the panel." },
+    { "question": "Meantime does not open at login.", "answer": "Open Settings › General, turn on Open Meantime at login, and allow Meantime in System Settings › General › Login Items if macOS asks." },
+    { "question": "The menu bar shows too little or too much.", "answer": "Open Settings › Format and pick another preset, or build your own pattern with the Format Builder on this site." }
+  ],
+  "uninstall": [
+    "Quit Meantime from its panel, then move Meantime from Applications to the Trash.",
+    "To remove your clocks and settings too, run defaults delete com.martonpaulo.meantime in Terminal."
+  ],
+  "faq": [
+    { "question": "Does Meantime send my clocks anywhere?", "answer": "No. Your clocks and settings stay on your Mac. Its only network request is the update check, which the privacy page describes." },
+    { "question": "Why does the time change only once a minute?", "answer": "Meantime wakes only as often as what you show changes, to save energy. Add seconds to the format and it updates every second." }
+  ]
+}

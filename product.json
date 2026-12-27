@@ -4,10 +4,15 @@
   "paths": [
     "/",
     "/privacy/",
+    "/help/",
     "/release-notes/",
     "/release-notes/<version>/update/",
+    "/404.html",
     "/robots.txt",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/.well-known/security.txt",
+    "/build.txt",
+    "/appcast.xml"
   ],
   "privacy": {
     "summary": "Meantime has no account, no analytics and no tracking. Your clocks and settings stay on your Mac.",

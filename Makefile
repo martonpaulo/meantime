@@ -110,7 +110,7 @@ web-assets: icon ## Regenerate the website's app-icon sizes
 social-card: ## Render site/social-card.jpg from design/social-card/social-card.html
 	@bash scripts/social-card.sh
 
-site-pages: ## Rewrite the kit's template pages (/privacy/) from product.json and site-source/
+site-pages: ## Rewrite the kit's template pages (/privacy/, /help/, 404) from product.json and site-source/
 	@node "$(SKILL_DECK)/skills/bench-setup/scripts/site.mjs" build --output pages
 	@node "$(SKILL_DECK)/skills/bench-setup/scripts/site.mjs" build --output pages --check
 

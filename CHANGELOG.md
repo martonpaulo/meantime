@@ -15,6 +15,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The website's footer links to Report a bug, which opens the bug form with its title started, in place of the bare issue list.
 - The website's "Page not found" page matches the privacy and help pages.
+- Meantime Help in the Help menu opens the website's help page, `https://meantime.martonpaulo.com/help/`, instead of the home page.
 - Meantime checks for updates at `https://meantime.martonpaulo.com/appcast.xml`, Meantime's own website, instead of a file on GitHub.
 
 ## [1.6.0] - 2026-12-22

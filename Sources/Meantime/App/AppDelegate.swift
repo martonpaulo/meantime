@@ -197,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let helpMenu = NSMenu(title: String(localized: "Help"))
         helpMenu.addItem(
             menuItem(
-                title: "Meantime Help", action: #selector(openWebsiteFromMenu),
+                title: "Meantime Help", action: #selector(openHelpFromMenu),
                 keyEquivalent: "?"))
         helpMenu.addItem(
             menuItem(
@@ -231,8 +231,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showSettings(pane: .about)
     }
 
-    @objc private func openWebsiteFromMenu() {
-        open("https://meantime.martonpaulo.com/")
+    @objc private func openHelpFromMenu() {
+        open("https://meantime.martonpaulo.com/help/")
     }
 
     @objc private func openFormatGuideFromMenu() {

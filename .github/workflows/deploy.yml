@@ -41,7 +41,7 @@ jobs:
       - name: Draw the counts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --installers '^Meantime-[0-9.]+\.dmg$'
+        run: bash scripts/render-download-count.sh --site "$RUNNER_TEMP/site" --installers '^Meantime-[0-9.]+([.]dmg|-Installer[.]zip)$'
       - name: Record the deployed commit
         run: git rev-parse HEAD > "$RUNNER_TEMP/site/build.txt"
       # Last step on the staged copy: every local asset address gets ?v=<md5>, so a browser never

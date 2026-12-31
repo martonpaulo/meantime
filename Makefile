@@ -58,6 +58,8 @@ validate: ## Check repository invariants
 	@python3 scripts/issue_links.py . --repo martonpaulo/meantime
 	@python3 scripts/dry_check.py
 	@python3 scripts/sleep_guard.py .
+	@python3 scripts/rules_check.py check
+	@python3 scripts/header_check.py
 
 check: ## Build + lint + test + validate
 	@printf '\n$(BOLD)[1/4] Building$(RESET)\n'

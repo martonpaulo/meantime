@@ -1,6 +1,7 @@
 # Meantime patterns
 
-The rules this app's code, site and tests repeat, moved out of `AGENTS.md` when it took the
+How this app's code, site and tests are written; the rules themselves, each with an ID, are in
+[`rules/`](rules/) and are checked by `scripts/rules_check.py`. Moved out of `AGENTS.md` when it took the
 route map of the Workbench baseline ([#29](https://github.com/martonpaulo/meantime/issues/29)). `AGENTS.md` routes here before an
 edit under `Sources/`, `Tests/` or `site/`. A change that breaks one of these patterns or
 establishes a new one follows the pattern-break protocol below.
@@ -53,53 +54,25 @@ and in each own page together.
 
 ## Design system
 
-- **All visual constants come from design tokens**: spacing, padding, sizes,
-  corner radii, font sizes/weights, colors, animation durations. No hardcoded
-  magic numbers in views. Prefer semantic token names over raw values.
-- **Compose, don't duplicate.** Anything that looks the same twice becomes one
-  reusable view built by composition. A clock row, a format-preset chip, a
-  labeled control: one definition, reused.
-- **Respect the platform.** Preserve native semantics, keyboard navigation,
-  focus, hover/pressed/disabled states, Dynamic Type, contrast, reduced
-  motion, and safe areas. Follow the current macOS HIG and design language.
-- Before any UI change, briefly critique the current UI, then plan layout,
-  controls, states, accessibility, and validation.
+The rules are UI-1 to UI-3 in [`rules/interface.md`](rules/interface.md). In this code:
+
+- The tokens are in `Sources/Meantime/UI/DesignTokens.swift`, with names that say the use, not the value.
+- A clock row, a format-preset chip and a labeled control each have one definition.
+- Before a change to a screen, look at the current one, then plan its layout, controls, states and
+  accessibility, and how each is checked.
 
 ## Time & Energy contract (the core differentiator)
 
-- **Single time source:** the system clock (`Date`), which macOS keeps
-  NTP-synced. Never maintain a private counter that can drift.
-- **Per-target-zone formatting** through the shared formatter, with formatters
-  cached per (time zone, pattern, locale). No formatter allocation on the hot
-  path.
-- **Granularity drives cadence.** Compute the coarsest field that any *visible*
-  clock displays (seconds → minutes → hours). Schedule exactly one update
-  aligned to the next boundary of that field; re-arm on each fire. If nothing
-  visible shows time (e.g. all menu-bar items are glyph-only or hidden), run no
-  timer at all.
-- **Boundary alignment, not intervals.** Fire at the next real minute/hour
-  boundary so the menu bar flips exactly on time with no accumulated drift.
-- **Resync immediately** on system clock change, time-zone change, and wake
-  from sleep. Correctness beats battery every time.
+The rules are TIME-1 to TIME-5 in [`rules/time.md`](rules/time.md), and
+[`architecture.md`](architecture.md#time-and-energy) describes the planner that keeps them. When a
+clock's format gains a field, its change instant joins the planner, never a timer of its own.
 
 ## Feature defaults and configurability
 
-For every new user-facing behavior:
-
-- Define its default explicitly.
-- Decide whether it is user-configurable and record why. Prefer a setting when
-  both states are legitimate preferences; do not add settings for bug fixes,
-  mandatory accessibility behavior, or single-outcome details.
-- Store defaults in one place (the preferences defaults). Do not duplicate
-  fallback values in views, controllers, tests, or migrations.
-- Persist configurable preferences through the typed preferences layer, which
-  is the runtime source of truth.
-- Preserve existing user choices on upgrade; migrate a stored value only when
-  the old representation is invalid.
-- Register every configurable preference so Restore Defaults resets it. Reset
-  must not touch identity, permissions, or non-preference user data.
-
-A missing configurability decision is a review failure.
+The rules are PRD-3 and PRD-4 in [`rules/product.md`](rules/product.md) and UI-4 in
+[`rules/interface.md`](rules/interface.md). Prefer a setting when both states are reasonable
+preferences. Add none for a bug fix, required accessibility behavior or a detail with one right
+outcome. Fallback values are never copied into views, controllers, tests or migrations.
 
 ## Conventions
 
@@ -118,11 +91,6 @@ A missing configurability decision is a review failure.
 
 ## Pattern-break protocol
 
-This file is the source of truth for how Meantime is built. **If a task seems
-to require breaking an established pattern**: introducing a second way to
-format, a hardcoded dimension, a parallel persistence path, a new dependency, a
-per-item timer, business logic in a view, or a new architectural layer;
-**stop and confirm with the user before either forcing the change into the old
-pattern or defining a new one.** Name the pattern in tension, the options, and
-the tradeoff. Silent divergence is a defect. When a genuinely new pattern is
-agreed, document it here in the same turn.
+Rule ARC-5 in [`rules/architecture.md`](rules/architecture.md) applies. Examples of a break: a second
+way to format, a fixed dimension in a view, a second persistence path, a new dependency, a timer for
+one item, business logic in a view, a new layer. A silent difference is a defect.

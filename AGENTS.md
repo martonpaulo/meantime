@@ -57,8 +57,8 @@ migration and its downstream effects.
 - Secret protection: GitHub secret scanning and push protection enabled.
 - GitHub topics: `clock`, `macos`, `menu-bar`, `productivity`, `sparkle`, `swift`,
   `swiftui`, `time-travel`, `timezone`, `world-clock`.
-- Skills baseline revision: `7cfc324fcded57145c36cc678977c070ed800692`
-- Skills baseline applied: `2026-09-09`
+- Skills baseline revision: `845530b65a5aec1844dff71274d0bca7e2b58139`
+- Skills baseline applied: `2027-01-01`
 - Delete branches after merge: enabled (bot PRs are the only branches)
 - Release, signing, and secret storage: see **Distribution & signing** below
 
@@ -126,7 +126,7 @@ cannot establish them; never report those checks from DOM assertions alone.
   replace native controls with custom UI unless there is clear product value
   and accessibility is preserved.
 - **Correct time is non-negotiable, and idle cost must be near zero.** See the
-  Time & Energy contract below. Never trade correctness for battery, and never
+  rules in `docs/rules/time.md`. Never trade correctness for battery, and never
   wake more often than the coarsest visible format actually changes.
 - **No polling or timers while nothing visible changes.** Drive updates from a
   single boundary-aligned scheduler and from system change notifications
@@ -146,7 +146,8 @@ Before editing under a path, read the file its row names. A module with rules of
 
 | Path | Read first |
 | :--- | :--- |
-| `Sources/`, `Tests/`, `site/` | `docs/patterns.md` |
+| `Sources/`, `Tests/`, `site/` | `docs/patterns.md`, and the rules `python3 scripts/rules_check.py for <path>` prints |
+| `docs/rules/` | `docs/decisions.md`: a changed rule adds its row there |
 | `scripts/`, `.github/workflows/`, `appcast.xml` | `docs/distribution.md` |
 
 ## Git and completion

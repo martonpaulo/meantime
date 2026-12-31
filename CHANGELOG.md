@@ -16,6 +16,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The website's footer links to Report a bug, which opens the bug form with its title started, in place of the bare issue list.
 - The website's "Page not found" page matches the privacy and help pages.
 - Meantime checks for updates at `https://meantime.martonpaulo.com/appcast.xml`, Meantime's own website, instead of a file on GitHub.
+- Report a Bug… in the Help menu and in About opens the bug form with Meantime's version and your macOS version filled in. You read it before you send it.
 
 ## [1.6.0] - 2026-12-22
 

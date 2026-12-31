@@ -6,8 +6,9 @@ is kept here, one JSON file per write, named by when it was queued, so the order
 
   {"id", "at", "method", "path", "payload", "error"}
 
-A payload with a `body` carries the operation marker `<!-- skd-op:<id> -->` at its end. GitHub stays
-the source of truth; the outbox is only a delay.
+A payload with a `body` carries the visible operation line ``**Outbox (outbox.py):** `<id>` `` at its end
+(#3474); the old hidden `skd-op` marker is still read. GitHub stays the source of truth; the
+outbox is only a delay.
 
   python3 outbox.py list      # one `queued <id> <method> <path> <at>` line each; exit 0 when empty, 1 when not
   python3 outbox.py replay    # sends the queue in order, at least 1 s apart
@@ -53,19 +54,23 @@ def folder(environ=None) -> Path | None:
     return state_home.state(env) / "gh-outbox"
 
 
+LINE = "**Outbox (outbox.py):**"  # `markers.line("Outbox", "outbox.py")`, kept here so `marked` needs no import
+
+
 @functools.cache
 def marker() -> re.Pattern:
-    """The op marker in both spellings, imported on first use: gh_rest.py imports this module, and a
-    tree that copies only this skill's scripts still loads it (#2536)."""
+    """The op line, or the old hidden op marker in both spellings (#3474), imported on first use: gh_rest.py
+    imports this module, and a tree that copies only this skill's scripts still loads it (#2536)."""
     if str(CLI_DIR) not in sys.path:
         sys.path.append(str(CLI_DIR))
     import markers  # noqa: PLC0415  the marker prefixes: read both, write one (#2536)
-    return re.compile(r"\n*" + markers.OPEN + r"op:([0-9a-z-]+) -->\s*\Z")
+    return re.compile(r"\n*(?:" + markers.OPEN + r"op:([0-9a-z-]+) -->|" + re.escape(markers.line("Outbox", "outbox.py"))
+                      + r" `([0-9a-z-]+)`)\s*\Z")
 
 
 def marked(body: str, op: str) -> str:
-    """`body` ending with the marker of `op`, in place of any marker it had."""
-    return marker().sub("", body).rstrip("\n") + f"\n\n<!-- skd-op:{op} -->"
+    """`body` ending with the visible line of `op`, in place of any op line or marker it had (#3474)."""
+    return marker().sub("", body).rstrip("\n") + f"\n\n{LINE} `{op}`"
 
 
 def unmarked(body: str | None) -> str:

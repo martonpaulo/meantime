@@ -42,7 +42,11 @@ WRAPPERS = {"sudo": "ugChpRrTtUD", "command": "", "exec": "a", "nohup": "", "bui
 TIMED = {"timeout", "gtimeout", "heavy.sh"}  # their first operand is a number of seconds
 SSH_VALUE = set("BbcDEeFIiJLlmOoPpQRSWw")
 SECRET_WORD = r"(?:TOKEN|SECRET|PASSWORD|PASSWD|PASSPHRASE|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY|CREDENTIALS?)"
-SECRET_NAME = re.compile(rf"(?:^|.*_){SECRET_WORD}(?:_[A-Z0-9]+)?$")
+# Any case (#3305), but a lowercase name that starts with one plain secret word and ends in no other is a loop's
+# `$token` or `$token_count`, never a secret: `$api_key`, `$secret_key` and `$gh_token_2` stay secret (#3307).
+PLAIN_WORD = r"(?:token|secret|password|passwd|passphrase|credentials?)"
+SECRET_NAME = re.compile(rf"(?!(?-i:{PLAIN_WORD}(?:_(?!(?:\w*_)?(?:key|{PLAIN_WORD})(?:_|$))[a-z0-9_]+)?$))"
+                         rf"(?:^|.*_){SECRET_WORD}(?:_[A-Z0-9]+)?$", re.I)
 SAFE_ENV_NAMES = 'the names alone, `env | cut -s -d= -f1`, or a test of one: `[ -n "$NAME" ] && echo set`'
 SAFE_CAPTURE = ("hand it straight to the program that needs it, `x=$(COMMAND)` or `COMMAND | PROGRAM`, and never print it; "
                 "to test that it exists, `COMMAND >/dev/null 2>&1 && echo present`")
@@ -577,8 +581,8 @@ def _part(command: Command, part: str, depth: int, tainted: set[str]) -> Found:
 # A command line without any of these holds nothing to judge: most calls stop here.
 TRIGGER = re.compile(
     r"\b(?:printenv|env|export|declare|typeset|rclone|security|secret-tool|gcloud|op|bws?|aws|az|pass|gpg2?)\b|\bset\s*(?:$|[|;&\n])"
-    r"|\bauth\b|\bcredential|\.env\b|hosts\.yml|\.ssh\b|\bid_(?:rsa|dsa|ecdsa|ed25519)|netrc|\.pgpass|\.p8\b|\.docker/config\.json"
-    r"|\$\{?[A-Za-z_0-9]*" + SECRET_WORD)
+    r"|\bauth\b|credential|\.env\b|hosts\.yml|\.ssh\b|\bid_(?:rsa|dsa|ecdsa|ed25519)|netrc|\.pgpass|\.p8\b|\.docker/config\.json"
+    r"|\$\{?[A-Za-z_0-9]*(?i:" + SECRET_WORD + ")")  # `credential` after `_` and a lowercase name too (#3305)
 
 
 def judge(command: str) -> Found | None:

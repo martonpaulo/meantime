@@ -60,12 +60,30 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.second.outputs.page_url || steps.third.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
+      # GitHub can list a run's artifact some seconds after its upload, and the deployment then fails. So a
+      # failed try is made again after a wait, twice at most; only the last one fails the job (#29).
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Wait before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy to GitHub Pages, second try
+        id: second
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Wait before the third try
+        if: steps.second.outcome == 'failure'
+        run: sleep 90
+      - name: Deploy to GitHub Pages, third try
+        id: third
+        if: steps.second.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
       - name: Check out the read-back check
@@ -79,3 +97,26 @@ jobs:
       # A green upload is not what the site serves: read the commit back, with a query no cache has seen.
       - name: Read the live site back
         run: python3 scripts/live_build_check.py https://meantime.martonpaulo.com/build.txt "${{ github.event.workflow_run.head_sha || github.sha }}" --timeout 300
+
+  # A failed deployment leaves one open issue, «Deploy red on main at <commit>», and the next one that
+  # passes closes it. A job of its own, so the job that publishes holds no token that writes issues (#29).
+  record:
+    needs: deploy
+    if: ${{ !cancelled() && (needs.deploy.result == 'failure' || needs.deploy.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open, update or close the issue of a failed deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.deploy.result }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '{"deploy": {"result": "%s"}}' "$RESULT" | python3 scripts/upstream_check.py alert \
+            --repo "$GITHUB_REPOSITORY" --workflow Deploy --run-url "$RUN_URL" --results - --sha "$SHA"

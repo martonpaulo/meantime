@@ -12,6 +12,7 @@ REST shape has (#971), does it answer these forms through REST, with the same ou
 
   issue view <N> [--repo R] --json <fields>
   issue list [--repo R] [--state open|closed|all] [--limit N] [--label L]... [--search TERMS] --json <fields>
+             (TERMS may be clauses `in:title WORD` or `label:"NAME"` joined by ` OR `, #3505)
   issue edit <N> [--repo R] (--body-file - | --body B | --title T | --add-label L | --remove-label L)...  (labels: #905)
   issue comment <N> [--repo R] (--body-file - | --body B)
   issue close <N> [--repo R] [--reason completed|"not planned"|duplicate] [--duplicate-of D]
@@ -40,7 +41,7 @@ Either way it prints the CCR shape, a thread named by the REST ids of its review
   python3 gh_rest.py review-threads <PR> [--repo R] --unresolve <comment id>
 
 `--search` lists every issue page by page and keeps those whose title or body holds every term,
-ignoring case; a `key:value` qualifier is not supported and is refused.
+ignoring case, the title alone with `in:title`; any other `key:value` qualifier is refused.
 
 `gh_rest.py workflow run FILE --proof N [--repo R] [--ref B]` dispatches N proof runs, each in its
 own concurrency group, and refuses a workflow whose group does not read `inputs.proof` (#2747).
@@ -64,6 +65,7 @@ fresh one, in `Rest.call`, a conditional GET and `run()` alike (`fresh_on_401`, 
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import functools
 import hashlib
@@ -89,11 +91,12 @@ REFUSAL = "GitHub GraphQL is not available from Claude Code sessions"
 UNKNOWN_FIELD = re.compile(r'Unknown JSON field: "(\w+)"')
 PER_PAGE = 100
 READERS = 8  # parallel `gh api` reads in one listing, kept low for the rate limit
+EITHER = re.compile(r'in:title (?P<word>[^\s:"]+)|label:(?:"(?P<quoted>[^"]+)"|(?P<label>[^\s"]+))')  # one clause of an OR search (#3505)
 STATE_REASONS = {"completed": "completed", "not planned": "not_planned", "duplicate": "duplicate"}
 SUPPORTED_FIELDS = {
     "number", "title", "body", "url", "state", "stateReason", "createdAt", "updatedAt", "closedAt",
     "labels", "author", "assignees", "milestone", "comments", "blockedBy", "blocking", "parent", "id",
-    "subIssues", "subIssuesSummary", "closedByPullRequestsReferences",
+    "subIssues", "subIssuesSummary", "closedByPullRequestsReferences", "issueType",
 }
 
 PR_FIELDS = {"number", "title", "body", "url", "state", "headRefName", "headRefOid", "baseRefName", "createdAt",
@@ -460,7 +463,7 @@ def app_token() -> str | None:
     return found
 
 
-WORKFLOWS = ".github/workflows/"  # the files a cloud session hands to the Mac (#1839); the App pushes them (#1843)
+WORKFLOWS = ".github/workflows/"  # the files a cloud session hands to a local computer (#1839, #3338); the App pushes them (#1843)
 
 
 APP_TOKEN_PREFIX = "ghs_"  # a GitHub App installation token; the owner's login is `gho_` or `ghp_`
@@ -486,10 +489,13 @@ SCOPE_ENV = "BENCH_GH_REPO"  # gh_app_token.SCOPE_ENV: a lane's one repository (
 def rescope(repo: str) -> bool:
     """Make this process work on `repo` (#2424): a lane's App token scoped by SCOPE_ENV to another repository
     is dropped and SCOPE_ENV names `repo`, then `gh_env` mints the App's token for it, or leaves the lane's
-    no-token marker (#2354), so every later `gh` call and `git push` reaches `repo`. It changes `os.environ`,
+    no-token marker (#2354), so every later `gh` call and `git push` reaches `repo`. A scope taken from a lane
+    worktree's folder (`lane_scope`) is exchanged the same way. It changes `os.environ`,
     which the mint reads; any other environment, a token the owner set included, stays. True when it changed."""
-    scope = os.environ.get(SCOPE_ENV, "").strip()
-    if os.environ.get(IDENTITY) != APP or not scope or scope.lower() == repo.lower():
+    if os.environ.get(IDENTITY) != APP:
+        return False
+    scope = os.environ.get(SCOPE_ENV, "").strip() or lane_scope() or ""
+    if not scope or scope.lower() == repo.lower():
         return False
     os.environ.pop("GH_TOKEN", None)
     os.environ.pop(IDENTITY, None)
@@ -497,6 +503,66 @@ def rescope(repo: str) -> bool:
     _app_token.clear()  # this process's cached token is the old scope's
     os.environ.update(gh_env())
     return True
+
+
+@contextlib.contextmanager
+def kept_scope():
+    """Run the block, then give this process back the token and scope it had (#3507): a `publish.main` run in
+    this process rescopes it to the repository it posts on, and a landing's later fetch and push must keep
+    the checkout's token."""
+    names = ("GH_TOKEN", IDENTITY, SCOPE_ENV)
+    saved, cached = {name: os.environ.get(name) for name in names}, list(_app_token)
+    try:
+        yield
+    finally:
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        _app_token[:] = cached
+
+
+REACH_ENV = "BENCH_GH_ISSUE_REPO"  # the other repository a landing's issues live in, set by land.py (#3507)
+_reach_tokens: dict[str, list] = {}  # {repository: [token, until]} minted for REACH_ENV in this process
+
+
+def names_repo(args: list[str], repo: str) -> bool:
+    """`gh ARGS` names `repo` (`repos/OWNER/NAME/...`, `--repo OWNER/NAME`, `repo:OWNER/NAME`), never a longer
+    name it begins."""
+    return bool(re.search(r"(?<![\w.-])%s(?![\w.-])" % re.escape(repo), " ".join(args), re.IGNORECASE))
+
+
+def reach_token(env: dict[str, str], args: list[str]) -> str | None:
+    """The App's token for REACH_ENV's repository when `gh ARGS` names it and the lane's scope is another
+    (#3507): a lane landing that repository's issue from its code's checkout claims, reads and posts there,
+    while every other call, its fetch and push included, keeps the checkout's token. None otherwise, or when
+    the mint fails, so the call goes as before.
+
+    shortcut: a call that names the repository only in its stdin body keeps the checkout's token; read the
+    body too when one is met."""
+    home = env.get(REACH_ENV, "").strip()
+    scope = env.get(SCOPE_ENV, "").strip() or lane_scope() or ""
+    if not home or not scope or scope.lower() == home.lower() or not names_repo(args, home):
+        return None
+    held = _reach_tokens.get(home.lower())
+    if held and held[1] > time.time():
+        return held[0]
+    found = mint_for(home)
+    if found:
+        _reach_tokens[home.lower()] = [found, time.time() + APP_TOKEN_SECONDS]
+    return found
+
+
+def mint_for(repo: str) -> str | None:
+    """The App's lane token for `repo` and the Inbox, as a lane scoped there mints it; None when it cannot be had."""
+    sys.path.insert(0, str(TOKEN_SCRIPT_DIR))
+    try:
+        import gh_app_token  # noqa: PLC0415
+        return gh_app_token.token(repos=[repo, f"{repo.split('/')[0]}/{gh_app_token.INBOX_REPO}"],
+                                  permissions=gh_app_token.LANE_PERMISSIONS)
+    except Exception:  # noqa: BLE001  no checkout, key, network or store: the call keeps the checkout's token
+        return None
 
 
 def gh_env(environ: dict[str, str] | None = None, args: list[str] | None = None) -> dict[str, str]:
@@ -538,6 +604,10 @@ def gh_env(environ: dict[str, str] | None = None, args: list[str] | None = None)
             env.update({"GH_TOKEN": found, IDENTITY: APP})
         elif marker := lane_no_token():
             env.update({"GH_TOKEN": marker, IDENTITY: APP})
+    if args is not None and env.get(IDENTITY) == APP and as_app:
+        reached = reach_token(env, args)  # a landing's issue in another repository (#3507)
+        if reached:
+            env["GH_TOKEN"] = reached
     return env
 
 
@@ -602,12 +672,20 @@ def default_runner(command: list[str], **kwargs) -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(command, NOT_FOUND, "", f"no `{command[0]}` command on this machine")
 
 
+def holds_app() -> bool:
+    """Whether this process speaks as the App: marked so, or holding an inherited App token with no mark,
+    as `gh_env` reads it (#1688, #2245)."""
+    return os.environ.get(IDENTITY) == APP or os.environ.get("GH_TOKEN", "").startswith(APP_TOKEN_PREFIX)
+
+
 def fresh_on_401(runner: Runner, command: list[str], stdin: str | None) -> subprocess.CompletedProcess:
     """`runner(command)`, sent once more with a fresh App token when it met a 401 with the App's token:
-    a long `land.py finish` outlives the token it minted or inherited (#2054, #2245)."""
+    a long `land.py finish` outlives the token it minted or inherited (#2054, #2245). An inherited App token
+    with no IDENTITY mark counts as the App's, as `gh_env` reads it (#1688)."""
     result = runner(command, input=stdin)
-    if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and os.environ.get(IDENTITY) == APP:
+    if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and holds_app():
         _app_token.clear()
+        _reach_tokens.clear()
         result = runner(command, input=stdin)
     return result
 
@@ -839,7 +917,7 @@ class Rest:
             command += ["--input", "-"]
             stdin = json.dumps(payload)
         result = self.send(command, stdin)
-        if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and os.environ.get(IDENTITY) == APP:
+        if result.returncode != 0 and UNAUTHORIZED.search(output_of(result)) and holds_app():
             _app_token.clear()  # the App's token went stale: one try with a fresh one, never more (#2054)
             result = self.send(command, stdin)
         if result.returncode != 0 and MOVED.search(f"{result.stderr or ''}{result.stdout or ''}"):
@@ -876,7 +954,7 @@ class Rest:
         never sent twice; one it cannot ask about, or that fails every try, goes to the outbox (#2054)."""
         for wait in RETRY_WAITS:
             pause(wait)
-            if os.environ.get(IDENTITY) == APP:
+            if holds_app():
                 _app_token.clear()
             state, found = self.landed(method, path, payload)
             if state:
@@ -953,6 +1031,7 @@ class Rest:
             "authorAssociation": item.get("author_association"),
             "body": item.get("body") or "",
             "createdAt": item.get("created_at"),
+            "includesCreatedEdit": item.get("updated_at") != item.get("created_at"),  # `by_time` reads it (#3581)
             "url": item.get("html_url"),
         } for item in self.pages(f"repos/{repo}/issues/{number}/comments")]
 
@@ -1099,6 +1178,9 @@ class Rest:
                                          "percentCompleted": int(children.get("percent_completed") or 0),
                                          "total": int(children.get("total") or 0)},
             "closedByPullRequestsReferences": lambda: self.closed_by(repo, item["number"]),
+            # REST's `type` object, or null for an issue with no type (#3255).
+            "issueType": lambda: ({"id": item["type"].get("node_id"), "name": item["type"].get("name"),
+                                   "description": item["type"].get("description") or ""} if item.get("type") else None),
         }
         return {field: simple[field]() for field in fields}
 
@@ -1286,7 +1368,12 @@ class Rest:
         state = options.pop("state", ["open"])[-1]
         limit = int(options.pop("limit", ["30"])[-1])
         labels = options.pop("label", [])
-        terms = options.pop("search", [""])[-1].split()
+        search = options.pop("search", [""])[-1]
+        either = self.either(search) if " OR " in search and not labels else None
+        terms = [] if either else search.split()
+        title_only = "in:title" in terms  # the one search qualifier answered here (#3320)
+        if title_only:
+            terms = [term.strip('"') for term in terms if term != "in:title"]
         if state not in ("open", "closed", "all") or any(":" in term for term in terms):
             raise Unsupported()
         fields = self.fields(options)
@@ -1295,11 +1382,11 @@ class Rest:
             query += "&labels=" + ",".join(quote(label) for label in labels)
         found = []
         # With a search, every issue is read and filtered here, because search/issues is refused.
-        for item in self.pages(query, None if terms else limit):
+        for item in self.pages(query, None if terms or either else limit):
             if "pull_request" in item:
                 continue
-            text = f"{item.get('title') or ''}\n{item.get('body') or ''}".lower()
-            if all(term.lower() in text for term in terms):
+            text = f"{item.get('title') or ''}\n{'' if title_only else item.get('body') or ''}".lower()
+            if self.any_of(either, item) if either else all(term.lower() in text for term in terms):
                 found.append(item)
             if len(found) >= limit:
                 break
@@ -1312,6 +1399,30 @@ class Rest:
         with ThreadPoolExecutor(max_workers=READERS) as pool:
             shaped = list(pool.map(lambda item: self.shape(repo, item, fields, parents, known), found))
         return json.dumps(shaped) + "\n"
+
+    @staticmethod
+    def either(search: str) -> tuple[list[str], list[str]]:
+        """The title words and label names of a search of `in:title WORD` and `label:"NAME"` clauses joined by ` OR `,
+        which GitHub's search answers in one call (#3505); any other clause keeps the refusal."""
+        words, labels = [], []
+        for clause in search.split(" OR "):
+            match = EITHER.fullmatch(clause.strip())
+            if match is None:
+                raise Unsupported()
+            if match["word"]:
+                words.append(match["word"].lower())
+            else:
+                labels.append((match["quoted"] or match["label"]).lower())
+        return words, labels
+
+    @staticmethod
+    def any_of(either: tuple[list[str], list[str]], item: dict) -> bool:
+        """Whether ITEM's title holds one of the words or ITEM carries one of the labels; a word inside a longer one
+        matches too, a superset of GitHub's word search."""
+        words, labels = either
+        title = (item.get("title") or "").lower()
+        return any(word in title for word in words) or any((label.get("name") or "").lower() in labels
+                                                            for label in item.get("labels") or [])
 
     @staticmethod
     def text(options: dict, stdin: str | None, name: str = "body") -> str | None:

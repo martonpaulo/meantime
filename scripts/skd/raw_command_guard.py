@@ -47,11 +47,13 @@ and `GIT_CONFIG_KEY_<n>=core.hooksPath` or `GIT_CONFIG_PARAMETERS` naming it; a 
 config --get core.hooksPath` passes (#1283).
 
 A third: a typed `git push` that rewrites the remote branch (`-f`, `--force`, `--force-with-lease`,
-a `+` refspec, `--mirror`, a mirror remote, #815) is refused with a pointer to the one force push allowed (#507, #773). gh's inherited
+a `+` refspec, `--mirror`, a mirror remote, #815) is refused with a pointer to the one force push allowed (#507, #773). So is
+one that writes a ref GitHub's branch list omits, as `X:refs/archive/Y` or `refs/wip/*`, which `ref_rule.py` defines; its
+delete passes (#3359). gh's inherited
 `-R`/`--repo` is dropped before a `gh` command meets the map, wherever it stands (#773).
 
 A fourth: a typed `gh pr merge` is refused, because only the owner's ask, `bench-cleanup`'s
-per-item yes or a level-high `bench-backlog` lane after a passing review may merge (the merge rule
+per-item yes or an away-run `bench-backlog` lane after a passing review may merge (the merge rule
 in `issue-closure.md`); the command cannot show which, so the bypass reason names it (#773). In a
 Claude Code cloud session one merge passes with no bypass: `gh pr merge <N> --merge` of a Dependabot
 pull request `unattended.py` would merge there, read from GitHub first (owner D146 B, #953).
@@ -79,6 +81,9 @@ An eighth: a typed launch of Chrome, Chrome for Testing or Chromium with `--head
 `--use-mock-keychain` or `--password-store=basic` is refused, since macOS then asks the owner's
 keychain for confidential information; `headless.mjs` in bench-owner-inbox passes both (#2762).
 
+Also with no bypass: a typed launch of one of those browsers, or of `headless.mjs`, on an address of the owner's Gmail,
+which `mail_rule.py` knows (#3391). `open` and `xdg-open` pass: they show the owner a page and drive nothing.
+
 A ninth, with no bypass: a typed `gh pr merge` with `-d` or `--delete-branch` (also in a cluster such
 as `-md`) is refused, because gh then removes the linked worktree that holds the head branch, an
 agent's working folder included; the merge's approval is not that removal's (#2704).
@@ -93,6 +98,21 @@ refused with `bench workflow apply N --repo OWNER/NAME`, only in a repository wh
 `packages/workflow/src/writes.json` (#3253). The repository is `-R`/`--repo`, the issue's address, else the folder's
 `origin`. Any other label, a repository whose switch is off, and a copy of this guard without the workflow package
 pass; a switch file that cannot be read refuses such an edit, since it cannot tell.
+
+A typed `ssh`, `scp`, `sftp` or `rsync` aimed at a registry guest that is off is refused (#3379): the SSH configuration
+routes a guest through `ProxyCommand <guest> connect`, which starts it, and an agent that starts a guest must stop it (#3374).
+A guest is a registry machine with `inside` set, read by `catalog.py`, and it is off when its own command answers `status`
+with `off`; `ssh -G`, `-V`, `-Q` and `-O` read only and pass. The refusal names `bench vm check NAME`, which never starts a
+guest, and `bench vm start NAME`. A guest that runs, one with no command of its own, a status that cannot be read, a registry
+with no guest and a copy of this guard without the catalog pass; its bypass is logged as a record, `guest start`.
+
+A typed command that asks for an administrator on this computer is refused (#3027): `admin-prompts.json` beside this file
+lists them per system (`sudo`, `pkexec` and `run0` on Linux; `sudo`, `sfltool`, an install by `softwareupdate` and
+`osascript` with administrator privileges on macOS), each with why it asks and the other way; on Linux that way is
+`root_queue.py add`, one queue and one password for every root step (#3362). Wrapper words count (`env sudo`,
+`xargs sudo`); a form that asks nothing and runs nothing as root (`sudo -n true`, `sudo -k`, `--version`) passes, and so
+do `ssh HOST sudo ...`, a script's own `sudo`, a cloud session, which has no window, and a copy without the list. The
+owner's approval is the bypass, logged as a record, `administrator prompt`.
 
 A command prefixed with `BENCH_ALLOW_RAW="<reason>"` passes after the owner approved it; the guard
 appends the time, directory, reason and command to `lan/raw-command-bypass.log` in the
@@ -136,6 +156,7 @@ ROOT = HERE.parents[2] if HERE.name == "src" else HERE.parents[1]
 sys.path[:0] = [str(HERE), *([str(HERE.parents[1] / "catalog" / "src")] if HERE.name == "src" else [])]
 sys.dont_write_bytecode = True  # a hook leaves no __pycache__ in the tree it runs from
 from hook_output import error as hook_error, refuse, unreadable  # one form for every hook (#1679)
+import ref_rule  # noqa: E402  where a push may write (#3359)
 try:  # the bypass's old spelling still counts (#705); a copy without the table takes the new one alone
     from legacy_env import spellings
 except ImportError:
@@ -152,6 +173,10 @@ try:  # what would show a secret (#3166); a copy made before that rule has none
     import secret_commands
 except ImportError:
     secret_commands = None
+try:  # the owner's Gmail (#3391); a copy of this guard in another repository does not know its address
+    import mail_rule
+except ImportError:
+    mail_rule = None
 try:  # the Screen Guard (#2948); a copy of this guard in another repository's cloud sessions has no screen to keep
     import screen_commands
 except ImportError:
@@ -170,11 +195,23 @@ except (OSError, ValueError, KeyError, TypeError) as error:
         raise
     unreadable(__file__, OWN_SCRIPTS, error)
     sys.exit(2)  # a guard that cannot judge blocks, never passes (#2325)
+ADMIN_PROMPTS = HERE / "admin-prompts.json"  # the commands that ask for an administrator, per system (#3027)
+try:  # a copy of this guard made before the list has none, and skips the rule
+    ADMIN = json.loads(ADMIN_PROMPTS.read_text(encoding="utf-8"))["systems"]
+except FileNotFoundError:
+    ADMIN = {}
+except (OSError, ValueError, KeyError, TypeError) as error:
+    if __name__ != "__main__":
+        raise
+    unreadable(__file__, ADMIN_PROMPTS, error)
+    sys.exit(2)
+SYSTEM = sys.platform  # the list's key for this computer
 # What only a part above this one knows, handed in by the hook that starts this guard (`scripts/bench/hooks/`, #3090).
 # Each stays None in the copy another repository commits, which has none of them.
 short_of: Callable[[str], list[str]] | None = None  # a script's name -> the `bench` entries that run it (#2754)
 waiter_rules: Callable[[], ModuleType | None] | None = None  # -> bench-backlog's `waiters.py` (#1344)
 cloud_merge: Callable[[str | None, str, str], bool] | None = None  # (repository, pull request, folder) -> may merge (#953)
+in_cloud: Callable[[], bool] | None = None  # whether this is a cloud session (#3027)
 # `mcp__<server>__<tool>`: a tool name holds no `__`, so the server is everything before the last one.
 MCP_TOOL = re.compile(r"mcp__(?P<server>.+)__(?P<tool>[A-Za-z0-9-]+(?:_[A-Za-z0-9-]+)*)")
 READERS = {"Read", "Grep"}  # the tools that show a file's text (#3166)
@@ -200,6 +237,7 @@ API_LABELS = re.compile(r"^/?repos/(?P<repo>[^/]+/[^/]+)/issues/(?P<number>\d+)(
 ISSUE_URL = re.compile(r"^https://github\.com/(?P<repo>[^/]+/[^/]+)/issues/(?P<number>\d+)")
 GITHUB_ORIGIN = re.compile(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?\s*$")
 LABEL_FLAGS = ("--add-label", "--remove-label")
+GUEST_KIND = "guest off"  # the kind of the refusal row of an ssh to a guest that is off (#3379)
 COMPUTED_KIND = "computed label"  # the kind of the refusal row of a computed label edit
 # The workflow package beside this guard (#3253), absent from a flat copy another repository commits.
 WORKFLOW_SRC = HERE.parents[1] / "workflow" / "src" if HERE.name == "src" else None
@@ -254,10 +292,11 @@ FORCE = {
     "usage": "push without --force; the one force push allowed purges sensitive data from history, "
              "on the owner's approval of that exact push (bench-github-publishing, section 2, #507)",
 }
+HIDDEN = {"script": None, "usage": ref_rule.USAGE}
 MERGE = {
     "script": None,
     "usage": "merge only as the merge rule allows: the owner's ask, bench-cleanup's per-item yes, or a "
-             "level-high bench-backlog lane after a passing bench-issue-review "
+             "away-run bench-backlog lane after a passing bench-issue-review "
              "(bench-github-publishing, references/issue-closure.md, #476, #712)",
 }
 # gh 2.x's `pr merge --delete-branch` removes a linked worktree that holds the head branch, an agent's
@@ -283,6 +322,17 @@ HEADLESS_CHROME = {
     "script": None,
     "usage": HEADLESS_USAGE,
 }
+HEADLESS_SCRIPT = "headless.mjs"
+# A browser an agent starts on the owner's Gmail: no bypass, `mail_rule.py` holds the text (#3391).
+MAIL = {"script": None, "usage": ""}
+# The programs that reach a guest through its SSH route, which starts a guest that is off (#3379, #3374).
+SSH_PROGRAMS = {"ssh", "scp", "sftp", "rsync"}
+SSH_VALUE = {"ssh": set("BbcDEeFIiJLlmOopQRSWw"), "sftp": set("BbcDFiJloPRSsX")}  # the options whose value is the next word
+SSH_READS = set("GVQO")  # `ssh -G` prints the configuration, `-V` the version, `-Q` a name list, `-O` asks a master that runs
+REMOTE_OPERAND = re.compile(r"^(?:[^@/\s:]+@)?(?P<host>[A-Za-z0-9][A-Za-z0-9._-]*):(?!:)")  # scp and rsync `host:path`
+GUEST_SECONDS = 5  # a guest's own `status` the guard waits for
+GUEST_RULE = "guest start"
+ADMIN_KIND = "administrator prompt"  # the kind and the bypass record of a command that asks for an administrator (#3027)
 WAITER = {
     "script": None,
     "usage": "run the work itself in the background, or nothing: the harness wakes you when your own "
@@ -380,7 +430,7 @@ PGREP_LONG_VALUE = {"--delimiter", "--pidfile", "--group", "--pgroup", "--parent
 SIGNAL_WORDS = {name for sig in signal.Signals if sig.name.startswith("SIG")
                 for name in (sig.name, sig.name[3:])}
 # Rules no script will ever own: their bypass is the owner's approval, kept as a record (#773).
-OWNER_RULES = {id(HOOKS): "hook skip", id(FORCE): "force push", id(MERGE): "merge",
+OWNER_RULES = {id(HOOKS): "hook skip", id(FORCE): "force push", id(HIDDEN): "hidden ref", id(MERGE): "merge",
                id(PROCESS): "process by name", id(WAITER): "background waiter",
                id(TRASH_BUILD): "build output to the Trash", id(HEADLESS_CHROME): "headless chrome", **{id(row): "owner setting" for row in OWNER_SETTINGS},
                **{id(row): "prompting shell form" for row in PROMPT_FORMS.values()}}
@@ -986,6 +1036,24 @@ def force_push(words: list[str], cwd: str = ".") -> bool:
     command, rest, _ = git_command(words)
     if command != "push":
         return False
+    forced, deleting, operands = push_parts(rest)
+    forced = forced or any(refspec.startswith("+") for refspec in operands[1:])
+    if not forced and not deleting and len(operands) <= 1:
+        forced = mirror_config(words[1:len(words) - len(rest) - 1], operands[:1], cwd)
+    return forced and not deleting
+
+
+def hidden_push(words: list[str]) -> bool:
+    """Whether a `git push` writes a ref GitHub's branch list omits (#3359); a delete, `:dst` or `--delete`, passes."""
+    command, rest, _ = git_command(words)
+    if command != "push":
+        return False
+    _, deleting, operands = push_parts(rest)
+    return not deleting and any(ref_rule.hidden(ref_rule.destination(refspec)) for refspec in operands[1:])
+
+
+def push_parts(rest: list[str]) -> tuple[bool, bool, list[str]]:
+    """(forced, deleting, the remote and refspecs) of a `git push`'s words after `push`, from its options alone."""
     forced, deleting, operands, index = False, False, [], 0
     while index < len(rest):
         word = rest[index]
@@ -1014,10 +1082,7 @@ def force_push(words: list[str], cwd: str = ".") -> bool:
         else:
             operands.append(word)
         index += 1
-    forced = forced or any(refspec.startswith("+") for refspec in operands[1:])
-    if not forced and not deleting and len(operands) <= 1:
-        forced = mirror_config(words[1:len(words) - len(rest) - 1], operands[:1], cwd)
-    return forced and not deleting
+    return forced, deleting, operands
 
 
 def mirror_config(options: list[str], remote: list[str], cwd: str) -> bool:
@@ -1256,6 +1321,16 @@ def headless_chrome(words: list[str]) -> bool:
     return not all(flag in words[1:] for flag in CHROME_KEYCHAIN_FLAGS)
 
 
+def opens_mail(words: list[str]) -> bool:
+    """A Chrome launch or `headless.mjs` with an address of the owner's Gmail as a word or an option's value (#3391).
+    An address inside a Node or Python program is not seen."""
+    if mail_rule is None or not words:
+        return False
+    if Path(words[0]).name.lower() not in CHROME_NAMES and not any(Path(word).name == HEADLESS_SCRIPT for word in words[:2]):
+        return False
+    return any(mail_rule.typed(word.partition("=")[2] if word.startswith("--") else word) for word in words[1:])
+
+
 def trashes_build(words: list[str]) -> bool:
     """`trash` or `gio trash` of a build folder, or `mv` of one into a Trash (#2596): the Trash frees no space."""
     if not words:
@@ -1335,7 +1410,7 @@ def workflow_part():
     if WORKFLOW_SRC is None or not (WORKFLOW_SRC / "workflow_switch.py").is_file():
         return None
     if str(WORKFLOW_SRC) not in sys.path:
-        sys.path.append(str(WORKFLOW_SRC))
+        sys.path.insert(0, str(WORKFLOW_SRC))  # first: never an older copy on PYTHONPATH (#3529)
     import workflow_apply  # noqa: PLC0415  loaded only for a label edit
     import workflow_switch  # noqa: PLC0415
     return workflow_apply, workflow_switch
@@ -1448,6 +1523,110 @@ def computed_label(words: list[str], folder: str | None) -> dict | None:
             "usage": f"bench workflow apply {number or 'N'} --repo {repo}, which writes the computed labels from the "
                      "issue's facts; to change what the next step needs, change the marks of its next open Task or its "
                      "Needs: line first"}
+
+
+def catalog_part():
+    """The catalog module beside this guard, or None in a copy without it or one that cannot load it (#3379)."""
+    try:
+        import catalog  # noqa: PLC0415  loaded only for a command that reaches a host
+    except ImportError:
+        return None
+    return catalog
+
+
+def options_apart(words: list[str], valued: set[str]) -> list[str] | None:
+    """The words of an `ssh`-style command that are no option and no option's value; None when an option only reads."""
+    found, index = [], 1
+    while index < len(words):
+        word = words[index]
+        if word == "--":
+            return found + words[index + 1:]
+        if not word.startswith("-") or word == "-":
+            found.append(word)
+            index += 1
+            continue
+        index += 1
+        for place, letter in enumerate(word[1:], 1):
+            if letter in SSH_READS:
+                return None
+            if letter in valued:
+                index += 1 if place == len(word) - 1 else 0  # the value is the next word, or the rest of this one
+                break
+    return found
+
+
+def host_of(operand: str) -> str:
+    """The host an `ssh` destination names: `user@host`, `ssh://user@host:22/` and `host` all give `host`."""
+    word = operand.split("://", 1)[-1].rpartition("@")[2]
+    return word.split("/", 1)[0].split(":", 1)[0]
+
+
+def hosts_reached(words: list[str]) -> list[str]:
+    """Each host a typed ssh, scp, sftp or rsync command connects to, none for another program or a read-only option."""
+    program = Path(words[0]).name if words else ""
+    if program not in SSH_PROGRAMS:
+        return []
+    if program in ("scp", "rsync"):  # a remote operand is `host:path`; the options' values hold no such text
+        return [found["host"] for word in words[1:] if (found := REMOTE_OPERAND.match(word))]
+    operands = options_apart(words, SSH_VALUE[program])
+    return [host_of(operands[0])] if operands else []
+
+
+def guest_is_off(machine) -> bool:
+    """Whether the guest's own command answers `status` with `off`: it starts nothing, unlike `connect` (#3379)."""
+    found = shutil.which(machine.typed) or shutil.which(machine.typed, path=str(Path.home() / ".local" / "bin"))
+    if found is None:
+        return False
+    try:
+        done = subprocess.run([found, "status"], capture_output=True, text=True, timeout=GUEST_SECONDS, check=False,
+                              stdin=subprocess.DEVNULL, cwd="/")
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0 and done.stdout.strip() == "off"
+
+
+def guest_off(words: list[str]) -> dict | None:
+    """The refusal of a typed ssh, scp, sftp or rsync to a registry guest that is off (#3379), else None. Anything the
+    registry or the guest's command cannot tell passes: this guard keeps agents on the scripts, it is no security boundary."""
+    hosts = hosts_reached(words)
+    part = catalog_part() if hosts else None
+    if part is None:
+        return None
+    try:
+        found = part.machines()
+        for host in hosts:
+            key = part.resolve(found, host)
+            if key is not None and found[key].inside and guest_is_off(found[key]):
+                name = found[key].typed
+                return {"script": None, "kind": GUEST_KIND, "rule": GUEST_RULE,
+                        "what": f"connects to {name}, which is off: its SSH route runs `{name} connect`, which starts it (#3374)",
+                        "usage": f"`bench vm check {name}` reads whether it runs and never starts it; `bench vm start {name}` only for "
+                                 "work that is destructive or risky to this computer or that needs its system, and stop it when "
+                                 "that work ends"}
+    except (part.Broken, OSError, ValueError, LookupError, TypeError):
+        return None
+    return None
+
+
+def admin_prompt(words: list[str]) -> dict | None:
+    """The refusal of a typed command that asks for an administrator on this computer, from `admin-prompts.json` (#3027),
+    else None. It reads the wrapper words too, so `env sudo dnf upgrade`, `sudo -u x cmd` and `xargs sudo rm` count. A cloud
+    session opens no window, and `ssh HOST sudo ...` is an ssh."""
+    entries = ADMIN.get(SYSTEM, {})
+    _, rest = strip_prefix(words)
+    for index in range(len(words) - len(rest) + bool(rest)):  # the wrappers, xargs included, and the command
+        entry = entries.get(Path(words[index]).name)
+        if entry is None:
+            continue
+        arguments = words[index + 1:]
+        if arguments in entry["never_asks"] or entry.get("asks_with") and not re.search(entry["asks_with"], " ".join(arguments)):
+            return None
+        if in_cloud is not None and in_cloud():
+            return None
+        return {"script": None, "kind": ADMIN_KIND, "rule": ADMIN_KIND, "usage": entry["instead"],
+                "shown": " ".join(shlex.quote(part) for part in words[index:]),
+                "what": f"asks for an administrator: {entry['why']} (#3027)"}
+    return None
 
 
 def api_write(words: list[str], rows: list[dict]) -> dict | None:
@@ -1738,6 +1917,8 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
             row = HOOKS
         if row is None and index < len(typed) and force_push(rest, folder or cwd or os.getcwd()):
             row = FORCE
+        if row is None and index < len(typed) and hidden_push(rest):
+            row = HIDDEN
         if row is None and index < len(typed) and merge_deletes_branch(rest):
             refused.append((" ".join(shlex.quote(word) for word in rest), DELETE_BRANCH))  # no bypass (#2704)
             continue
@@ -1746,6 +1927,9 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
             row = MERGE
         if row is None and index < len(typed) and by_name(rest):
             row = PROCESS
+        if index < len(typed) and opens_mail(rest):
+            refused.append((" ".join(shlex.quote(word) for word in rest), MAIL))  # no bypass (#3391)
+            continue
         if row is None and index < len(typed) and headless_chrome(rest):
             row = HEADLESS_CHROME
         if row is None and index < len(typed) and trashes_build(rest):
@@ -1754,12 +1938,16 @@ def verdict(command: str, rows: list[dict], cwd: str | None = None,
             row = owner_setting(rest)
         if row is None and index < len(typed):
             row = computed_label(rest, folder or cwd)
+        if row is None and index < len(typed):
+            row = guest_off(rest)
+        if row is None and index < len(typed):
+            row = admin_prompt(words)
         if row is None:
             continue
-        shown = " ".join(shlex.quote(word) for word in rest)
+        shown = row.get("shown") or " ".join(shlex.quote(word) for word in rest)
         reason = bypass_reason(assignments)
         if reason:
-            bypassed.append((shown, reason, OWNER_RULES.get(id(row), "")))
+            bypassed.append((shown, reason, OWNER_RULES.get(id(row)) or row.get("rule", "")))
         else:
             refused.append((shown, row))
     return refused, bypassed
@@ -1780,6 +1968,8 @@ def log_bypasses(bypassed: list[tuple[str, str, str]], cwd: str) -> None:
 
 def refusal(refused: list[tuple[str, dict]]) -> str:
     lines = []
+    if any(row is MAIL for _, row in refused):
+        return mail_rule.REFUSAL
     for shown, row in refused:
         if row is HOOKS:
             lines += [
@@ -1791,6 +1981,12 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
         if row is FORCE:
             lines += [
                 f"Refused: `{shown}` rewrites the remote branch's history (#773).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row is HIDDEN:
+            lines += [
+                f"Refused: `{shown}` writes a ref GitHub's branch list omits, so the work in it is forgotten (#3359).",
                 f"  instead: {row['usage']}",
             ]
             continue
@@ -1825,6 +2021,12 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
             lines += [
                 f"Refused: `{shown}` moves build output to the Trash, where it keeps its space until the Trash"
                 " is emptied (#2596).",
+                f"  instead: {row['usage']}",
+            ]
+            continue
+        if row.get("kind") in (GUEST_KIND, ADMIN_KIND):
+            lines += [
+                f"Refused: `{shown}` {row['what']}.",
                 f"  instead: {row['usage']}",
             ]
             continue
@@ -1880,9 +2082,9 @@ def refusal(refused: list[tuple[str, dict]]) -> str:
         ]) + "\n"
     if all(row is DELETE_BRANCH for _, row in refused):
         return "\n".join(lines) + "\n"
-    if all(id(row) in OWNER_RULES for _, row in refused):
+    if all(id(row) in OWNER_RULES or row.get("rule") for _, row in refused):
         return "\n".join(lines + [
-            "Only the owner may approve this, or for a merge the merge rule's level-high exception; then rerun",
+            "Only the owner may approve this, or for a merge the merge rule's away-run exception; then rerun",
             f'that exact command as `{BYPASS}="<reason>" <command>`, the reason naming who approved it.',
         ]) + "\n"
     if all(row is SEARCH for _, row in refused):
@@ -1970,6 +2172,8 @@ def main(argv: list[str]) -> int:
         log_bypasses(bypassed, cwd)
     if action == "check" and screen_commands is not None:
         kind, what = screen_commands.judge(command, cwd, sys.modules[__name__])
+        if kind == screen_commands.VAULT:
+            return refuse(screen_commands.vault_window.refusal(*what.split("\t")))
         if kind == screen_commands.TERMINAL:
             return refuse(screen_commands.refusal(what))
         if kind:

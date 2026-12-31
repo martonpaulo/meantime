@@ -46,9 +46,45 @@ def git(checkout: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(checkout), *args], capture_output=True, text=True, check=False)
 
 
+# The checkout reads a run repeats, kept while one is on (#2969): `land.py` turns it on for its run, where
+# origin's URL and origin/HEAD never move, and read each a few times a landing; every other caller reads Git
+# each time, as a long-lived watcher must.
+READS: dict[tuple, subprocess.CompletedProcess] | None = None
+
+
+def remembered(checkout: Path, *args: str) -> subprocess.CompletedProcess:
+    """`git(checkout, *args)`, read once per checkout while `READS` is on."""
+    if READS is None:
+        return git(checkout, *args)
+    key = (str(Path(checkout).resolve()), *args)
+    if key not in READS:
+        READS[key] = git(checkout, *args)
+    return READS[key]
+
+
+GIT_DIRS = ("rev-parse", "--absolute-git-dir", "--path-format=absolute", "--git-common-dir")
+
+
+def git_dirs(checkout: Path | str) -> tuple[Path, Path] | None:
+    """(the checkout's Git folder, the one its worktrees share), read once per checkout while `READS` is on, so
+    claims, render_evidence, landing_rate, local_pass, run_state and cloud_gate share one `git` start a land.py
+    run (#2969). None while `READS` is off or Git cannot read them: the caller then reads Git its own way, as
+    before. A failed read is not kept, so a checkout the run makes later is read again."""
+    if READS is None:
+        return None
+    key = (str(Path(checkout).resolve()), *GIT_DIRS)
+    if key not in READS:
+        READS[key] = git(Path(checkout), *GIT_DIRS)
+    lines = READS[key].stdout.splitlines() if READS[key].returncode == 0 else []
+    if len(lines) != 2 or not all(line.strip() for line in lines):
+        del READS[key]
+        return None
+    return Path(lines[0].strip()), Path(lines[1].strip())
+
+
 def origin_repo(checkout: Path | str = ".") -> str:
     """OWNER/NAME of the checkout's `origin`, under its name today (`gh_rest.current_repo`)."""
-    result = git(Path(checkout), "remote", "get-url", "origin")
+    result = remembered(Path(checkout), "remote", "get-url", "origin")
     name = gh_rest.origin_name(result.stdout) if result.returncode == 0 else None
     if not name:
         raise OriginUnreadable(f"{checkout}: origin names no GitHub repository")
@@ -65,11 +101,11 @@ def default_branch(checkout: Path | str) -> str:
     origin/HEAD (#1000, #1220); else `main`. bench-checkpoint's `checkpoint_records.default_branch`
     reads the same way, with no import from another skill (#1235)."""
     checkout = Path(checkout)
-    name = git(checkout, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD").stdout.strip()
+    name = remembered(checkout, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD").stdout.strip()
     if "/" in name:
         return name.split("/", 1)[1]
     for branch in ("main", "master"):
-        if git(checkout, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{branch}").returncode == 0:
+        if remembered(checkout, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{branch}").returncode == 0:
             return branch
     return "main"
 
@@ -299,23 +335,31 @@ def runs_on(repo: str | None, branch: str, workflow: str, fields: str = RUN_FIEL
     return gh_list_runs(["--branch", branch] + (["--workflow", workflow] if workflow else []), repo, fields, limit, runner)
 
 
-def dispatch(repo: str | None, workflow: str, ref: str, runner=None) -> None:
-    """Start a workflow on `ref` through REST; without `repo`, gh resolves `{owner}/{repo}`."""
+def dispatch(repo: str | None, workflow: str, ref: str, runner=None, inputs: dict[str, str] | None = None) -> None:
+    """Start a workflow on `ref` with `inputs` through REST; without `repo`, gh resolves `{owner}/{repo}`."""
     path = f"repos/{repo or '{owner}/{repo}'}/actions/workflows/{workflow}/dispatches"
-    result = (runner or gh_rest.default_runner)(["gh", "api", "-X", "POST", path, "-f", f"ref={ref}"], input=None)
+    given = [part for name, value in (inputs or {}).items() for part in ("-f", f"inputs[{name}]={value}")]
+    result = (runner or gh_rest.default_runner)(["gh", "api", "-X", "POST", path, "-f", f"ref={ref}", *given], input=None)
     if result.returncode != 0:
         raise Failed(f"dispatching {workflow} on {ref} failed: {(result.stderr or '').strip() or result.returncode}")
 
 
 def file(repo: str, path: str, ref: str | None = None, runner=None) -> str | None:
-    """A file's text at `ref` (default branch when None), or None when GitHub has no such file."""
+    """A file's text at `ref` (default branch when None), or None when GitHub has no such file. A file that is
+    not text, or begins with git-crypt's header, raises Failed: a git-crypt repository holds it encrypted (#3288)."""
     query = f"?ref={quote(ref, safe='')}" if ref else ""
     answer = rest(runner).call("GET", f"repos/{repo}/contents/{quote(path)}{query}", missing_ok=True)
     if answer is None:
         return None
     if not isinstance(answer, dict) or answer.get("encoding") != "base64":
         raise Failed(f"repos/{repo}/contents/{path}: not a file")
-    return base64.b64decode(answer["content"]).decode("utf-8")
+    raw = base64.b64decode(answer["content"])
+    if raw.startswith(b"\0GITCRYPT\0"):
+        raise Failed(f"repos/{repo}/contents/{path}: not text (encrypted?); read its unlocked checkout")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise Failed(f"repos/{repo}/contents/{path}: not text (encrypted?); read its unlocked checkout") from error
 
 
 # --- the scanner's reads ------------------------------------------------------------------------
@@ -388,6 +432,14 @@ def command(args: list[str], stdin: str | None = None, timeout: int | None = Non
     `api graphql`; `label create|edit|delete`), under `gh_env()`; never raises for a gh failure."""
     return subprocess.run(gh_argv(args), input=stdin, capture_output=True, text=True, check=False,
                           timeout=timeout, env=gh_rest.gh_env(args=args))
+
+
+def routed(args: list[str], stdin: str | None = None, timeout: int | None = None) -> subprocess.CompletedProcess:
+    """`gh <args>` through `gh_rest.run`, so a form the cloud's gh or proxy refuses gets its REST answer, with
+    `timeout` seconds on each call it makes; the `command` a part's reader is handed (#3255)."""
+    def runner(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+        return gh_rest.default_runner(argv, timeout=timeout, **kwargs)
+    return gh_rest.run(args, stdin=stdin, runner=runner)
 
 
 def rate_limit() -> dict:

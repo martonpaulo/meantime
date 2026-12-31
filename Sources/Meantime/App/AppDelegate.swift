@@ -205,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         helpMenu.addItem(.separator())
         helpMenu.addItem(
             menuItem(
-                title: "Report an Issue…", action: #selector(openIssueReporterFromMenu)))
+                title: "Report a Bug…", action: #selector(openBugFormFromMenu)))
         let helpMenuItem = NSMenuItem(title: String(localized: "Help"), action: nil, keyEquivalent: "")
         helpMenuItem.submenu = helpMenu
         mainMenu.addItem(helpMenuItem)
@@ -239,8 +239,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         open("https://meantime.martonpaulo.com/format/")
     }
 
-    @objc private func openIssueReporterFromMenu() {
-        NSWorkspace.shared.open(ReportBugLink.url)
+    @objc private func openBugFormFromMenu() {
+        NSWorkspace.shared.open(AppVersion.reportBugURL)
     }
 
     private func open(_ address: String) {

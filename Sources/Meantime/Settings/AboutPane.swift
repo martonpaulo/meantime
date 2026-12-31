@@ -1,4 +1,3 @@
-import MeantimeKit
 import SwiftUI
 
 /// Identity, version, and project links.
@@ -6,14 +5,6 @@ struct AboutPane: View {
     /// The bundle's `NSHumanReadableCopyright`, one or two lines; Info.plist is
     /// its only source. A `swift run` build has no bundle plist and shows none.
     var credit: String? = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
-
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-    }
-
-    private var build: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
-    }
 
     var body: some View {
         Form {
@@ -35,7 +26,7 @@ struct AboutPane: View {
                     }
                 }
                 .padding(.vertical, Token.Space.xs)
-                LabeledContent("Version", value: "\(version) (build \(build))")
+                LabeledContent("Version", value: "\(AppVersion.version) (build \(AppVersion.build))")
                 LabeledContent(
                     "Bundle identifier",
                     value: Bundle.main.bundleIdentifier ?? "com.martonpaulo.meantime")
@@ -49,8 +40,8 @@ struct AboutPane: View {
                     "Meantime on GitHub",
                     destination: URL(string: "https://github.com/martonpaulo/meantime")!)
                 Link(
-                    "Report an Issue",
-                    destination: ReportBugLink.url)
+                    "Report a Bug…",
+                    destination: AppVersion.reportBugURL)
                 Link(
                     "Latest Release",
                     destination: URL(string: "https://github.com/martonpaulo/meantime/releases/latest")!)

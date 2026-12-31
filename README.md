@@ -28,9 +28,9 @@ clocks one glance away**, right in the menu bar: one item per clock or every clo
 the format you chose, each hidden outside the hours you actually care about it.
 
 It is a **native macOS menu bar app with no account, no sync and no telemetry**. The time comes
-straight from the system clock, the app wakes only as often as what you show changes, and the only
-network request it ever makes is checking this repository for updates through
-[Sparkle](https://sparkle-project.org).
+straight from the system clock, the app wakes only as often as what you show changes, and it uses
+the network for two things alone: checking for updates through [Sparkle](https://sparkle-project.org),
+and finding the city you type when you add a clock, through Apple's place search.
 
 ---
 

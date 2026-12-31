@@ -17,6 +17,15 @@ public struct ClockEditDraft: Equatable, Sendable {
         clock = WorldClock(timeZoneID: newTimeZoneID)
     }
 
+    /// A new clock for a city, labelled with the city. A name that is already the zone's own stays the
+    /// default label.
+    public init(place: Place) {
+        self.init(newTimeZoneID: place.timeZoneID)
+        if place.name != clock.displayLabel {
+            clock.customLabel = UserInputPolicy.truncated(place.name, limit: UserInputPolicy.labelLimit)
+        }
+    }
+
     public var isNew: Bool { original == nil }
     public var hasChanges: Bool { original.map { $0 != clock } ?? true }
     public var validationIssues: [ClockValidationIssue] {

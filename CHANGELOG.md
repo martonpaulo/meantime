@@ -10,6 +10,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The website has a privacy page, linked from the home page and every footer: Meantime has no account, no analytics and no tracking, and your clocks and settings stay on your Mac.
 - The website has a help page, linked from every footer: how to install Meantime, add your first clocks, its keyboard shortcuts, common problems, how to uninstall it, and a link to report a bug.
+- Add a clock for any city: type its name, such as Rio de Janeiro or Barcelona, and choose it. The clock takes the city's name and its time zone. Meantime sends the text you type to Apple's place search, and nothing else.
 
 ### Changed
 

@@ -61,6 +61,16 @@ if git ls-files 2>/dev/null | grep -qiE '\.(p12|pem)$|_priv$'; then
     note "signing material must not be committed"
 fi
 
+# A release signs with the certificate whose public leaf is committed, selected by fingerprint and never
+# by name, and checks the signed app against the committed identity (#36).
+for fixture in ReleaseCertificate.cer ExpectedDesignatedRequirement.txt; do
+    [ -s "Support/$fixture" ] || note "Support/$fixture must record the release identity"
+done
+if ! grep -q 'want=$(openssl x509 -inform DER -in Support/ReleaseCertificate.cer' .github/workflows/release.yml \
+    || [ "$(grep -c 'scripts/verify-release-identity.sh --app' .github/workflows/release.yml)" -ne 2 ]; then
+    note "release.yml must select the identity by fingerprint and check the app and the disk image's app"
+fi
+
 # Dependabot must cover both runtime packages and pinned GitHub Actions.
 if [ ! -f .github/dependabot.yml ]; then
     note "Dependabot configuration is required"

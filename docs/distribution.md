@@ -31,6 +31,14 @@ an edit under `scripts/`, `.github/workflows/` or `appcast.xml`.
 - **Every build runs on macOS 26, on Apple silicon and Intel** ([#57](https://github.com/martonpaulo/meantime/issues/57)).
   `scripts/verify-minimum-macos.sh`, which `package-app.sh` runs on every build, refuses an app with a
   binary that needs a newer macOS or lacks a processor. CI opens the packaged app on both processors.
+- **The release identity is recorded, never guessed** ([#36](https://github.com/martonpaulo/meantime/issues/36)). `Support/ReleaseCertificate.cer`
+  is the public leaf of the renewed Developer ID certificate (SHA-1
+  `1777CD2919E7C9F26D389D24A7F7C8FEFD5E16C7`, Developer ID G2 Sub-CA, expires 2028-01-02), which signs
+  releases since 1.6.0; the workflow selects the certificate by that fingerprint. With
+  `Support/ExpectedDesignatedRequirement.txt` it is what `scripts/verify-release-identity.sh` holds the
+  packaged app and the disk image's app to. Releases up to 1.5.0 carry the older leaf and the same
+  designated requirement, so an update keeps the app's identity. A renewal changes both files as that
+  script's header says.
 - **Local notarization is a rehearsal.** `scripts/notarize.sh` is the owner's
   canonical copy shared by every macOS app; keep it byte-for-byte unchanged and
   put project-specific steps in its callers. Locally it uses the `notarytool`

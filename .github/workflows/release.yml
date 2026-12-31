@@ -77,7 +77,8 @@ jobs:
           fi
 
       # Official releases require an Apple-issued Developer ID Application
-      # certificate, imported into a temporary keychain on the ephemeral runner.
+      # certificate, imported into a temporary keychain on the ephemeral runner. The identity is
+      # selected by the SHA-1 fingerprint of the committed public leaf, never by its name (#36).
       - name: Import Developer ID certificate
         env:
           CERT: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
@@ -107,21 +108,31 @@ jobs:
           rm -f cert.p12 cert-extracted.pem cert-compatible.p12
           trap - EXIT
           security set-key-partition-list -S apple-tool:,apple: -s -k ci "$KEYCHAIN"
-          IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" \
-            | awk -F'"' '/Developer ID Application:/ {print $2; exit}')
-          case "$IDENTITY" in
-            "Developer ID Application:"*) ;;
-            *) echo "Official release blocked: P12 does not contain a valid Developer ID Application identity." >&2; exit 1 ;;
-          esac
-          echo "DEVELOPER_ID_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
-          echo "signing as: $IDENTITY"
+          want=$(openssl x509 -inform DER -in Support/ReleaseCertificate.cer -noout -fingerprint -sha1 \
+            | cut -d= -f2 | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          if ! printf '%s\n' "$want" | grep -Eq '^[0-9A-F]{40}$'; then
+            echo "error: no SHA-1 fingerprint could be read from Support/ReleaseCertificate.cer" >&2
+            exit 1
+          fi
+          listing=$(security find-identity -v -p codesigning "$KEYCHAIN")
+          matches=$(printf '%s\n' "$listing" \
+            | awk -v want="$want" '$2 == want && /"Developer ID Application: / { n++ } END { print n + 0 }')
+          if [ "$matches" != 1 ]; then
+            echo "error: $matches valid Developer ID Application identities have SHA-1 $want; expected exactly 1" >&2
+            printf '%s\n' "$listing" >&2
+            exit 1
+          fi
+          echo "DEVELOPER_ID_IDENTITY=$want" >> "$GITHUB_ENV"
+          echo "signing with the Developer ID Application identity of SHA-1 $want"
 
       # scripts/package-app.sh signs with DEVELOPER_ID_IDENTITY (hardened runtime).
       - name: Build and package
         env:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD: ${{ steps.version.outputs.build }}
-        run: scripts/package-app.sh --version "$VERSION" --build-number "$BUILD"
+        run: |
+          scripts/package-app.sh --version "$VERSION" --build-number "$BUILD"
+          scripts/verify-release-identity.sh --app build/Meantime.app
 
       # The team App Store Connect API key is written to a private temporary file
       # for scripts/notarize.sh and removed by the always-run step at the end.
@@ -192,6 +203,7 @@ jobs:
           trap 'hdiutil detach "$MOUNT" -quiet || true; rmdir "$MOUNT" || true' EXIT
           codesign --verify --deep --strict --verbose=2 "$MOUNT/Meantime.app"
           spctl --assess --type execute --verbose=2 "$MOUNT/Meantime.app"
+          scripts/verify-release-identity.sh --app "$MOUNT/Meantime.app"
 
       # scripts/publish-release.sh stages the assets in a draft, checks them by name, size and
       # SHA-256, publishes, and checks the public release again, because the appcast step below

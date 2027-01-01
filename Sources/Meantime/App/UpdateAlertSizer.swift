@@ -91,9 +91,12 @@ final class UpdateAlertSizer {
     }
 
     private func measure(_ webView: WKWebView, in window: NSWindow) {
-        webView.evaluateJavaScript(Self.contentHeightScript) { result, _ in
+        // Sparkle turns the page's own JavaScript off, and WebKit then refuses a script in the page's
+        // world. The app's own world still runs it.
+        webView.evaluateJavaScript(Self.contentHeightScript, in: nil, in: .defaultClient) { result in
+            let measured = (try? result.get() as? NSNumber)?.doubleValue
             MainActor.assumeIsolated {
-                guard let height = (result as? NSNumber)?.doubleValue,
+                guard let height = measured,
                     let screen = window.screen ?? NSScreen.main
                 else { return }
                 let frame = UpdateAlertSizing.fittedFrame(

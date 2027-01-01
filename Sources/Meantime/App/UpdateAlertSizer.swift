@@ -8,8 +8,10 @@ import WebKit
 ///
 /// Public API only: the window is found by the frame autosave name Sparkle gives
 /// it, and the notes by their `WKWebView`. When either is missing (another Sparkle
-/// version, no notes), nothing happens and Sparkle's own size stays. The load is
-/// observed, never polled, and the observation ends when the window closes.
+/// version, no notes), nothing happens and Sparkle's own size stays. Sparkle adds the
+/// web view only once it has downloaded the notes, after the window is open. Its
+/// arrival and the load are observed, never polled, and the observation ends when
+/// the window closes.
 @MainActor
 final class UpdateAlertSizer {
     /// `SUUpdateAlert`'s frame autosave name in Sparkle 2.
@@ -21,6 +23,7 @@ final class UpdateAlertSizer {
     private static let contentHeightScript =
         "Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + window.scrollY)"
 
+    private var arriving: (any NSObjectProtocol)?
     private var loading: NSKeyValueObservation?
     private var closing: (any NSObjectProtocol)?
 
@@ -36,19 +39,22 @@ final class UpdateAlertSizer {
             let window = NSApp.windows.first(where: {
                 $0.frameAutosaveName == Self.windowAutosaveName
             }),
-            let contentView = window.contentView,
-            let webView = Self.webView(in: contentView)
+            let contentView = window.contentView
         else {
             return
         }
-        // Every finished load of a web page is measured: the window can appear
-        // before its notes start loading, when `isLoading` is false for a blank page.
-        loading = webView.observe(\.isLoading, options: [.initial, .new]) {
-            [weak self] webView, _ in
-            MainActor.assumeIsolated {
-                guard !webView.isLoading, webView.url?.scheme?.hasPrefix("http") == true
-                else { return }
-                self?.measure(webView, in: window)
+        if let webView = Self.webView(in: contentView) {
+            follow(webView, in: window)
+        } else {
+            // Sparkle sizes the web view to the notes area as it adds it to the window.
+            arriving = NotificationCenter.default.addObserver(
+                forName: NSView.frameDidChangeNotification, object: nil, queue: nil
+            ) { [weak self] notification in
+                guard let webView = notification.object as? WKWebView else { return }
+                MainActor.assumeIsolated {
+                    guard webView.window === window else { return }
+                    self?.follow(webView, in: window)
+                }
             }
         }
         closing = NotificationCenter.default.addObserver(
@@ -58,7 +64,27 @@ final class UpdateAlertSizer {
         }
     }
 
+    /// Every finished load of a web page is measured: the web view arrives
+    /// before its notes start loading, when `isLoading` is false for a blank page.
+    private func follow(_ webView: WKWebView, in window: NSWindow) {
+        stopWaiting()
+        loading = webView.observe(\.isLoading, options: [.initial, .new]) {
+            [weak self] webView, _ in
+            MainActor.assumeIsolated {
+                guard !webView.isLoading, webView.url?.scheme?.hasPrefix("http") == true
+                else { return }
+                self?.measure(webView, in: window)
+            }
+        }
+    }
+
+    private func stopWaiting() {
+        if let arriving { NotificationCenter.default.removeObserver(arriving) }
+        arriving = nil
+    }
+
     private func detach() {
+        stopWaiting()
         loading = nil
         if let closing { NotificationCenter.default.removeObserver(closing) }
         closing = nil

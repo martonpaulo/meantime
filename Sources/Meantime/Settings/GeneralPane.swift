@@ -75,9 +75,11 @@ struct GeneralPane: View {
                         .foregroundStyle(Token.Color.secondaryText)
                 }
             } footer: {
-                Text("Update checks use GitHub and are Meantime's only network activity. No accounts or telemetry.")
-                    .font(Token.Font.secondary)
-                    .foregroundStyle(Token.Color.secondaryText)
+                Text(
+                    "Update checks use GitHub. The only other network use is the city you type to add a clock, which goes to Apple. No accounts or telemetry."
+                )
+                .font(Token.Font.secondary)
+                .foregroundStyle(Token.Color.secondaryText)
             }
 
             Section {

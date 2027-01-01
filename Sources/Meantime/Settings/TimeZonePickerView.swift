@@ -2,13 +2,17 @@ import MeantimeKit
 import SwiftUI
 
 /// The first stage of Add Clock, embedded in the Clocks settings pane. Search
-/// covers every place-bearing time zone and selecting one opens its draft.
+/// covers every time zone at once and, after a pause in the typing, any city that
+/// Apple's place search finds (#48). Selecting a row opens its draft.
 struct TimeZonePickerView: View {
+    let finder: any PlaceFinding
     let onSelect: (String) -> Void
+    let onSelectPlace: (Place) -> Void
     let onCancel: () -> Void
 
     @State private var query = ""
     @State private var entries: [TimeZoneCatalog.Entry] = []
+    @State private var placeState = PlaceSearch.State.idle
 
     private var filtered: [TimeZoneCatalog.Entry] {
         entries.filter { TimeZoneCatalog.matches($0, query: query) }
@@ -27,15 +31,31 @@ struct TimeZonePickerView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            if filtered.isEmpty {
+            if filtered.isEmpty, !hasPlaces {
                 emptyState
             } else {
-                zoneList
+                resultList
             }
         }
         .onAppear {
             entries = TimeZoneCatalog.entries()
         }
+        .task(id: query) { await searchPlaces() }
+    }
+
+    private var hasPlaces: Bool {
+        if case .found = placeState { true } else { false }
+    }
+
+    /// One search for each pause in the typing. A newer text cancels this task, whose answer is then dropped.
+    private func searchPlaces() async {
+        guard let request = PlaceSearch.request(for: query) else {
+            placeState = .idle
+            return
+        }
+        placeState = .searching
+        do { try await Task.sleep(for: PlaceSearch.typingPause) } catch { return }
+        if let state = await PlaceSearch.result(for: request, from: finder) { placeState = state }
     }
 
     /// The back control sits inline with the title, as a leading chevron, rather
@@ -56,26 +76,47 @@ struct TimeZonePickerView: View {
                 Text("Choose a Time Zone").font(.headline)
                 Spacer()
             }
-            SearchField(text: $query, prompt: "City, time zone, or abbreviation")
+            SearchField(text: $query, prompt: "Any city, time zone, or abbreviation")
         }
         .padding(Token.Space.lg)
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No Matching Time Zones", systemImage: "globe")
-        } description: {
-            Text("Try a city, IANA identifier, GMT offset, or abbreviation.")
+        Group {
+            switch placeState {
+            case .searching:
+                ProgressView("Searching for cities…")
+            case .failed:
+                ContentUnavailableView {
+                    Label("City Search Is Not Available", systemImage: "wifi.slash")
+                } description: {
+                    Text(Self.failedMessage)
+                }
+            case .idle, .found, .nothingFound:
+                ContentUnavailableView {
+                    Label("No Matching Cities or Time Zones", systemImage: "globe")
+                } description: {
+                    Text("Try a city, IANA identifier, GMT offset, or abbreviation.")
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var zoneList: some View {
+    private static let failedMessage =
+        "Check your internet connection, or type a time zone, such as Europe/Madrid."
+
+    private var resultList: some View {
         List {
+            citySection
             ForEach(sections, id: \.region) { section in
                 Section(section.region) {
                     ForEach(section.entries) { entry in
-                        ZoneRow(entry: entry) { onSelect(entry.id) }
+                        PickerRow(
+                            flag: RegionFlag.emoji(for: entry.id), title: entry.city,
+                            offsetSeconds: entry.offsetSeconds,
+                            accessibilityName: "\(entry.city), \(entry.region)"
+                        ) { onSelect(entry.id) }
                     }
                 }
             }
@@ -83,11 +124,51 @@ struct TimeZonePickerView: View {
         .listStyle(.inset)
         .scrollIndicators(.hidden)
     }
+
+    /// The cities stand above the time zones, which stay usable while a search runs or fails.
+    @ViewBuilder private var citySection: some View {
+        switch placeState {
+        case .idle, .nothingFound:
+            EmptyView()
+        case .searching:
+            Section("Cities") { Note("Searching for cities…") }
+        case .failed:
+            Section("Cities") { Note("City search is not available. \(Self.failedMessage)") }
+        case .found(let places):
+            Section("Cities") {
+                ForEach(places) { place in
+                    PickerRow(
+                        flag: RegionFlag.emoji(for: place.timeZoneID), title: place.name, detail: place.detail,
+                        offsetSeconds: place.offsetSeconds,
+                        accessibilityName: "\(place.name), \(place.detail)"
+                    ) { onSelectPlace(place) }
+                }
+            }
+        }
+    }
+
 }
 
-/// One selectable place: flag, city, and current GMT offset.
-private struct ZoneRow: View {
-    let entry: TimeZoneCatalog.Entry
+/// Quiet text: a second line, or what the city search is doing.
+private struct Note: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Token.Font.secondary)
+            .foregroundStyle(Token.Color.secondaryText)
+    }
+}
+
+/// One selectable result: flag, name, an optional second line, and current GMT offset.
+private struct PickerRow: View {
+    let flag: String
+    let title: String
+    var detail = ""
+    let offsetSeconds: Int
+    let accessibilityName: String
     let select: () -> Void
 
     @State private var isHovering = false
@@ -95,11 +176,16 @@ private struct ZoneRow: View {
     var body: some View {
         Button(action: select) {
             HStack(spacing: Token.Space.md) {
-                Text(RegionFlag.emoji(for: entry.id))
-                Text(entry.city)
-                    .foregroundStyle(Token.Color.primaryText)
+                Text(flag)
+                VStack(alignment: .leading, spacing: Token.Space.xxxs) {
+                    Text(title)
+                        .foregroundStyle(Token.Color.primaryText)
+                    if !detail.isEmpty {
+                        Note(detail).lineLimit(1)
+                    }
+                }
                 Spacer()
-                Text(ZoneOffset.caption(offsetSeconds: entry.offsetSeconds))
+                Text(ZoneOffset.caption(offsetSeconds: offsetSeconds))
                     .font(Token.Font.secondary.monospacedDigit())
                     .foregroundStyle(Token.Color.secondaryText)
             }
@@ -113,6 +199,6 @@ private struct ZoneRow: View {
                 .fill(isHovering ? Token.Color.rowHighlight : .clear)
         )
         .onHover { isHovering = $0 }
-        .accessibilityLabel("\(entry.city), \(entry.region)")
+        .accessibilityLabel(accessibilityName)
     }
 }

@@ -144,13 +144,13 @@
         }
       }
     },
-    "Report an Issue…" : {
+    "Report a Bug…" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report an Issue…"
+            "value" : "Report a Bug…"
           }
         }
       }

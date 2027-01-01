@@ -26,11 +26,11 @@ struct ClocksPane: View {
             case .list:
                 listDestination
             case .picker:
-                TimeZonePickerView { identifier in
-                    editingSession.beginAdding(timeZoneID: identifier)
-                } onCancel: {
-                    editingSession.requestExit(to: .list)
-                }
+                TimeZonePickerView(
+                    finder: MapPlaceFinder(),
+                    onSelect: { editingSession.beginAdding(timeZoneID: $0) },
+                    onSelectPlace: { editingSession.beginAdding(place: $0) },
+                    onCancel: { editingSession.requestExit(to: .list) })
             case .editor:
                 ClockEditorView(formatter: formatter)
             }

@@ -20,12 +20,13 @@
     "kept": "Your clocks, their schedules and your settings stay on your Mac, in Meantime's own preferences. Meantime reads your Mac's clock, time zone and language to show the time, and sends none of them anywhere. This website keeps only the appearance you choose on this page, in your browser's storage.",
     "services": [
       "GitHub serves the download and the update check, and GitHub Pages serves this website and the release notes the update window shows. GitHub receives each request, with your IP address, as its privacy statement describes. You can turn off Automatically check for updates in Settings › General.",
+      "In versions after 1.6.0, the city you type when you add a clock goes to Apple's place search, only while you type it, so Meantime can find any city. Apple receives the text and your IP address, as its privacy policy describes. Your clocks and settings are not sent.",
       "The links in the app, such as Meantime Help and Open Format Builder, open this website or GitHub in your browser."
     ],
     "retention": "Meantime keeps no data about you, so it deletes none. Your clocks and settings stay on your Mac until you remove them.",
     "rights": "Meantime holds no data about you, so there is nothing to see, correct or delete here. To remove your clocks and settings, quit Meantime, move it to the Trash, and run defaults delete com.martonpaulo.meantime in Terminal.",
     "contact": "info+meantime@martonpaulo.com",
-    "changed": "2026-12-26"
+    "changed": "2027-01-01"
   },
   "report_bug": "https://github.com/martonpaulo/meantime/issues/new?template=bug_report.yml&title=Meantime%3A%20",
   "model": "install",

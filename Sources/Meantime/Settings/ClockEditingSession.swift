@@ -50,7 +50,15 @@ final class ClockEditingSession {
     }
 
     func beginAdding(timeZoneID: String) {
-        draft = ClockEditDraft(newTimeZoneID: timeZoneID)
+        beginAdding(ClockEditDraft(newTimeZoneID: timeZoneID))
+    }
+
+    func beginAdding(place: Place) {
+        beginAdding(ClockEditDraft(place: place))
+    }
+
+    private func beginAdding(_ newDraft: ClockEditDraft) {
+        draft = newDraft
         destination = .editor
         previewDraft()
         refreshScheduleAnalysis()

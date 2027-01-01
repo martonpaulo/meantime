@@ -30,7 +30,8 @@ import Testing
         #expect(draft.clock.timeZoneID == "America/Sao_Paulo")
 
         let preferences = Preferences(store: TestPreferenceStore())
-        #expect(draft.commit(to: preferences))
+        let isAdded = draft.commit(to: preferences)
+        #expect(isAdded)
         #expect(preferences.clocks.last?.displayLabel == "Rio de Janeiro")
     }
 
